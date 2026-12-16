@@ -449,11 +449,11 @@ export default function Hero({ initialData = null }: { initialData?: Record<stri
                   active:scale-[0.97] hover:scale-[1.02]
                   transition-all duration-[170ms] ease-out will-change-transform"
               >
-                Résumé <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                Resume <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </a>
             ) : (
               <button disabled className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3.5 border border-red-200/50 text-red-400/70 rounded-full cursor-not-allowed opacity-50 text-xs sm:text-sm">
-                No Résumé <FileX className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                No Resume <FileX className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
             )}
 

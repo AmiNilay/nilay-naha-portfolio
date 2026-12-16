@@ -3,6 +3,7 @@ import { connectToDB } from "@/lib/connectToDB";
 import Post from "@/models/Post";
 import { clientIp } from "@/lib/adminAuth";
 import { hit, rateLimit, HOUR, MINUTE } from "@/lib/rateLimit";
+import { PUBLISHED_POST } from "@/lib/visibility";
 
 export const dynamic = "force-dynamic";
 
@@ -14,14 +15,14 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     // String-only slug: an object like {"$ne": null} would otherwise match any post.
     const slug = typeof body?.slug === "string" ? body.slug.slice(0, 200) : "";
+    if (!slug) return NextResponse.json({ error: "Slug is required" }, { status: 400 });
     if (hit("view-slug", `${clientIp(req)}:${slug}`, 1, 30 * MINUTE)) return NextResponse.json({ success: true });
     await connectToDB();
 
-    if (!slug) return NextResponse.json({ error: "Slug is required" }, { status: 400 });
-
-    // Find the post and increment the views by 1
+    // Increment views on published posts only — drafts are never public, so
+    // guessed draft slugs neither gain views nor reveal a view count.
     const updatedPost = await Post.findOneAndUpdate(
-      { slug },
+      { slug, ...PUBLISHED_POST },
       { $inc: { views: 1 } },
       { new: true }
     );

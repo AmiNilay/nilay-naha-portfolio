@@ -479,6 +479,9 @@ my-portfolio/
    - Direct `drive.google.com/uc?export=view` links are throttled or blocked by Google. Always format them to `thumbnail?id=...` or `lh3.googleusercontent.com` using the helper in API routes.
 5. **DOMPurify / ESM Crash:**
    - Do not reintroduce `isomorphic-dompurify` directly in client components; it causes server-side rendering crashes in Vercel Node 18/20 environments. Use the unified pipeline or lightweight regex sanitizers.
+6. **Server-only modules:**
+   - Server modules in `src/lib` (DB, content pipeline, chat/job engines, MCP, audit, caches, visibility, OpenAPI) start with `import "server-only";`, so importing one from a `"use client"` component fails the build instead of shipping server code to the browser. Add it to any new server module.
+   - Exceptions: `adminAuth.ts` and `rateLimit.ts` are imported by Edge middleware, so they stay unguarded; `utils.ts`, `driveMedia.ts`, `clientCache.ts`, `sessionKeys.ts`, `topics.ts`, `skillData.ts`, `semanticSearch.ts` are shared with the browser.
 
 ---
 

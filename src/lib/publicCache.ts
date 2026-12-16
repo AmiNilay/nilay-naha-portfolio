@@ -1,3 +1,4 @@
+import "server-only";
 import { unstable_cache } from "next/cache";
 
 /** Tag on every cached public dataset; purged by revalidatePublicPages(). */

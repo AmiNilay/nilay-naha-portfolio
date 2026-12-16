@@ -1,3 +1,4 @@
+import "server-only";
 import { connectToDB } from "@/lib/connectToDB";
 import Hero from "@/models/Hero";
 import About from "@/models/About";

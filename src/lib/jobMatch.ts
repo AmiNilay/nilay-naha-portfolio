@@ -1,3 +1,4 @@
+import "server-only";
 import { getPublicKnowledge, searchPortfolio, stripPortfolioHtml, portfolioProjectTech, type PortfolioHit } from "@/lib/chatEngine";
 
 /**

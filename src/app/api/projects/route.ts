@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { connectToDB } from "@/lib/connectToDB";
 import { revalidatePublicPages } from "@/lib/revalidate";
 import { cachedPublic } from "@/lib/publicCache";
-import { audit } from "@/lib/audit";
+import { audit, writeErrorResponse } from "@/lib/audit";
 import { includeDrafts, PUBLISHED_PROJECT } from "@/lib/visibility";
 import Project from "@/models/Project";
 import { uploadToGithub } from "@/lib/githubUpload";
@@ -97,7 +97,8 @@ export async function GET(req: Request  ) {
     const projects = await Project.find(scope).sort({ publishDate: -1, createdAt: -1 });
     return NextResponse.json({ projects: projects || [] });
   } catch (error: any) {
-    return NextResponse.json({ error: "Server Error", details: error.message }, { status: 500 });
+    console.error("GET Projects Error:", error);
+    return NextResponse.json({ error: "Server Error" }, { status: 500 });
   }
 }
 
@@ -144,7 +145,7 @@ export async function POST(req: Request) {
     await audit(req, { actor: "admin", action: "project.create" });
     return NextResponse.json({ project: newProject }, { status: 201 });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return writeErrorResponse(error, "Failed to create project", "POST Projects");
   }
 }
 
@@ -198,7 +199,7 @@ export async function PUT(req: Request) {
     await audit(req, { actor: "admin", action: "project.update" });
     return NextResponse.json({ project }, { status: 200 });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return writeErrorResponse(error, "Failed to update project", "PUT Projects");
   }
 }
 

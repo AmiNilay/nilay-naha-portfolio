@@ -1,3 +1,4 @@
+import { NextResponse } from "next/server";
 import { connectToDB } from "@/lib/connectToDB";
 import { clientIp, hashIp } from "@/lib/adminAuth";
 import AuditLog from "@/models/AuditLog";
@@ -44,3 +45,18 @@ export function pickFields(body: unknown, allowed: readonly string[]): Record<st
 }
 
 export const isObjectId = (id: unknown): id is string => typeof id === "string" && /^[0-9a-fA-F]{24}$/.test(id);
+
+/**
+ * Safe JSON error for CMS writes: validation problems and duplicate slugs get a
+ * readable 400; anything else is logged server-side and returned as a generic
+ * 500 so database/driver internals never reach the client.
+ */
+export function writeErrorResponse(error: any, fallback: string, label = "CMS write"): NextResponse {
+  if (error?.code === 11000) return NextResponse.json({ error: "Slug already exists." }, { status: 400 });
+  if (error?.name === "ValidationError" || error?.name === "CastError") {
+    const fields = error?.errors ? Object.keys(error.errors).join(", ") : error?.path;
+    return NextResponse.json({ error: fields ? `Invalid or missing field(s): ${fields}` : "Invalid input" }, { status: 400 });
+  }
+  console.error(`${label} error:`, error);
+  return NextResponse.json({ error: fallback }, { status: 500 });
+}

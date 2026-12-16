@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { connectToDB } from "@/lib/connectToDB";
 import { revalidatePublicPages } from "@/lib/revalidate";
 import { cachedPublic } from "@/lib/publicCache";
-import { audit } from "@/lib/audit";
+import { audit, writeErrorResponse } from "@/lib/audit";
 import Post from "@/models/Post";
 import { uploadToGithub } from "@/lib/githubUpload";
 import { driveImageUrl } from "@/lib/driveMedia";
@@ -49,7 +49,8 @@ export async function GET(req: Request  ) {
     const posts = await Post.find(scope).sort({ publishDate: -1, createdAt: -1 });
     return NextResponse.json({ posts: posts || [] });
   } catch (error: any) {
-    return NextResponse.json({ error: "Internal Server Error", details: error.message }, { status: 500 });
+    console.error("GET Blog Error:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
 
@@ -92,8 +93,7 @@ export async function POST(req: Request) {
     await audit(req, { actor: "admin", action: "post.create" });
     return NextResponse.json({ post: newPost }, { status: 201 });
   } catch (error: any) {
-    if (error.code === 11000) return NextResponse.json({ error: "Slug already exists." }, { status: 400 });
-    return NextResponse.json({ error: "Failed to save post" }, { status: 500 });
+    return writeErrorResponse(error, "Failed to save post", "POST Blog");
   }
 }
 
@@ -134,7 +134,7 @@ export async function PUT(req: Request) {
     await audit(req, { actor: "admin", action: "post.update" });
     return NextResponse.json({ post }, { status: 200 });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return writeErrorResponse(error, "Failed to update post", "PUT Blog");
   }
 }
 

@@ -5,7 +5,7 @@ import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import PageNavigation from "@/components/layout/PageNavigation";
 import CommandPalette from "@/components/ui/CommandPalette"; // ✅ Added Command Palette Import
-import Chatbot from "@/components/ui/Chatbot"; // ✅ Added Chatbot Import
+import Chatbot from "@/components/chatbot/Chatbot"; // ✅ Added Chatbot Import
 import CursorTrail from "@/components/ui/CursorTrail";
 import ContentProtection from "@/components/ui/ContentProtection"; // ✅ Added Ghost Cursor Trail Background
 import PageFlowTracker from "@/components/analytics/PageFlowTracker"; // ✅ Phase 3: user-flow analytics

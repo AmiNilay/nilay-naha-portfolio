@@ -6,7 +6,7 @@ import { Moon, Sun, Menu, X, Sparkles } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
 import { motion, AnimatePresence } from "framer-motion";
-import PushNotificationButton from "@/components/ui/PushNotificationButton";
+import PushNotificationButton from "@/components/features/PushNotificationButton";
 
 // Apple-standard fluid spring physics
 const appleSpring = {

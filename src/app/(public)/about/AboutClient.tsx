@@ -39,7 +39,7 @@ import {
   Compass,
   User,
 } from "lucide-react";
-import SkillKeyboard from "@/components/ui/SkillKeyboard";
+import SkillKeyboard from "@/components/features/SkillKeyboard";
 import { safeUrl } from "@/lib/utils";
 
 interface EducationEntry {

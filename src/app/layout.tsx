@@ -4,10 +4,10 @@ import "./globals.css";
 
 import Navbar from "@/components/layout/Navbar";
 import PageNavigation from "@/components/layout/PageNavigation";
-import CommandPalette from "@/components/ui/CommandPalette"; // ✅ Added Command Palette Import
+import CommandPalette from "@/components/features/CommandPalette"; // ✅ Added Command Palette Import
 import Chatbot from "@/components/chatbot/Chatbot"; // ✅ Added Chatbot Import
-import CursorTrail from "@/components/ui/CursorTrail";
-import ContentProtection from "@/components/ui/ContentProtection"; // ✅ Added Ghost Cursor Trail Background
+import CursorTrail from "@/components/effects/CursorTrail";
+import ContentProtection from "@/components/features/ContentProtection"; // ✅ Added Ghost Cursor Trail Background
 import PageFlowTracker from "@/components/analytics/PageFlowTracker"; // ✅ Phase 3: user-flow analytics
 import CacheWarmer from "@/components/providers/CacheWarmer"; // ✅ Idle-time prefetch of public page data
 import ChunkErrorReload from "@/components/providers/ChunkErrorReload"; // Recover from stale-deploy chunk 404s

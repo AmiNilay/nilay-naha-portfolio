@@ -86,11 +86,16 @@ my-portfolio/
     │   └── api/                 # REST Route Handlers for Auth, CRUD, Push, and Views
     ├── components/              # Modular UI components
     │   ├── admin/               # CMS forms, sidebars, headers, and live preview editors
+    │   ├── analytics/           # PageFlowTracker (visitor journey beacon)
     │   ├── blog/                # Reading progress, TOC, search & category controls
-    │   ├── layout/              # Navbar, Footer, PageNavigation gestures
+    │   ├── chatbot/             # Chatbot widget, mascot, message renderer, sounds
+    │   ├── effects/             # CursorTrail, GhostCursor (decorative pointer effects)
+    │   ├── features/            # CommandPalette, ContentProtection, PushNotificationButton, SkillKeyboard
+    │   ├── layout/              # Navbar, PageNavigation gestures
+    │   ├── projects/            # ProjectCaseStudy, ProjectDemo
     │   ├── providers/           # ThemeProvider wrapper
     │   ├── sections/            # Hero, FeaturedProjects, Skills, ContactCTA
-    │   └── ui/                  # Buttons, Cards, Chatbot, CommandPalette, Modals, etc.
+    │   └── ui/                  # Primitives: Button, Toast, MediaFrame, ScrollRow, CompanyLogo
     ├── lib/                     # Database connector, GitHub API client, Markdown parser, Auth
     ├── models/                  # Active Mongoose schemas (About, Post, Project, Hero, etc.)
     └── types/                   # Shared TypeScript interfaces (IProject, IBlog)
@@ -152,7 +157,7 @@ my-portfolio/
   - **Reload persistence (2026-10-22):** the home slider writes the active slide to the URL hash (`/#projects`, `/#blog`, `/#about`, `/#contact`) via `history.replaceState` and saves the slide's scroll offset in `sessionStorage` (`home_slide_scroll`); on load both are restored, so a refresh stays on the same section.
 
 ### 6. Web Push Notification Lifecycle
-* **Location:** [`public/push-sw.js`](file:///e:/my-portfolio/public/push-sw.js), [`src/components/ui/PushNotificationButton.tsx`](file:///e:/my-portfolio/src/components/ui/PushNotificationButton.tsx), [`src/app/api/push/`](file:///e:/my-portfolio/src/app/api/push/)
+* **Location:** [`public/push-sw.js`](file:///e:/my-portfolio/public/push-sw.js), [`src/components/features/PushNotificationButton.tsx`](file:///e:/my-portfolio/src/components/features/PushNotificationButton.tsx), [`src/app/api/push/`](file:///e:/my-portfolio/src/app/api/push/)
 * **Logic:**
   1. Button checks support first and shows a specific message when push can't work: insecure origin, unsupported browser, or iPhone/iPad not opened from the Home Screen (iOS only allows web push for installed PWAs, iOS 16.4+).
   2. Requests notification permission, then registers the **dedicated** worker `public/push-sw.js` on scope `/push/` and waits for it to activate.
@@ -163,7 +168,7 @@ my-portfolio/
 * **Mobile UI:** below the `sm` breakpoint the button is an icon-only bell (`h-9 w-9`) so it doesn't crowd the navbar.
 
 ### 7. Content Protection & Anti-Theft Guard
-* **Location:** [`src/components/ui/ContentProtection.tsx`](file:///e:/my-portfolio/src/components/ui/ContentProtection.tsx)
+* **Location:** [`src/components/features/ContentProtection.tsx`](file:///e:/my-portfolio/src/components/features/ContentProtection.tsx)
 * **Logic:**
   - Prevents casual theft and uncredited copying of project content and images.
   - Overrides `contextmenu` (blocks right-click).
@@ -411,14 +416,14 @@ my-portfolio/
 * [`ProjectsSection.tsx`](file:///e:/my-portfolio/src/components/sections/ProjectsSection.tsx): Modular project listing section.
 * [`Skills.tsx`](file:///e:/my-portfolio/src/components/sections/Skills.tsx): Category-based skill grid with technology icons and proficiency badges.
 
-#### UI Components (`src/components/ui/`)
+#### UI, Feature & Effect Components (`src/components/ui/` primitives, `features/` widgets, `effects/` cursor effects)
 * [`Button.tsx`](file:///e:/my-portfolio/src/components/ui/Button.tsx): Reusable button with variants (`primary`, `outline`, `ghost`, `secondary`).
 * [`Chatbot.tsx`](file:///e:/my-portfolio/src/components/chatbot/Chatbot.tsx): Portfolio assistant widget with the human avatar (`src/components/chatbot/`), Claude-style chat window, emotions and optional sounds. Answers come from `/api/chat` (see Core Subsystem 4).
-* [`CommandPalette.tsx`](file:///e:/my-portfolio/src/components/ui/CommandPalette.tsx): Global `Cmd+K` / `Ctrl+K` spotlight modal search for instant page navigation and blog search.
-* [`ContentProtection.tsx`](file:///e:/my-portfolio/src/components/ui/ContentProtection.tsx): Anti-theft module disabling context menu, text selection, image drag, and devtools shortcut keys.
-* [`PushNotificationButton.tsx`](file:///e:/my-portfolio/src/components/ui/PushNotificationButton.tsx): "Get Notified" button (icon-only on mobile). Registers `public/push-sw.js`, handles permission/iOS/unsupported cases with specific messages, and saves the subscription.
-* [`CursorTrail.tsx`](file:///e:/my-portfolio/src/components/ui/CursorTrail.tsx) / [`GhostCursor.tsx`](file:///e:/my-portfolio/src/components/ui/GhostCursor.tsx): Theme-aware Three.js smoke trail following the pointer site-wide. Bloom is intentionally disabled (it forced full-viewport alpha and broke page rendering).
-* [`SkillKeyboard.tsx`](file:///e:/my-portfolio/src/components/ui/SkillKeyboard.tsx): Interactive virtual keyboard where pressing physical or on-screen keys triggers skill highlights.
+* [`CommandPalette.tsx`](file:///e:/my-portfolio/src/components/features/CommandPalette.tsx): Global `Cmd+K` / `Ctrl+K` spotlight modal search for instant page navigation and blog search.
+* [`ContentProtection.tsx`](file:///e:/my-portfolio/src/components/features/ContentProtection.tsx): Anti-theft module disabling context menu, text selection, image drag, and devtools shortcut keys.
+* [`PushNotificationButton.tsx`](file:///e:/my-portfolio/src/components/features/PushNotificationButton.tsx): "Get Notified" button (icon-only on mobile). Registers `public/push-sw.js`, handles permission/iOS/unsupported cases with specific messages, and saves the subscription.
+* [`CursorTrail.tsx`](file:///e:/my-portfolio/src/components/effects/CursorTrail.tsx) / [`GhostCursor.tsx`](file:///e:/my-portfolio/src/components/effects/GhostCursor.tsx): Theme-aware Three.js smoke trail following the pointer site-wide. Bloom is intentionally disabled (it forced full-viewport alpha and broke page rendering).
+* [`SkillKeyboard.tsx`](file:///e:/my-portfolio/src/components/features/SkillKeyboard.tsx): Interactive virtual keyboard where pressing physical or on-screen keys triggers skill highlights.
 * [`Toast.tsx`](file:///e:/my-portfolio/src/components/ui/Toast.tsx): Lightweight toast notification component for alerts.
 
 ---

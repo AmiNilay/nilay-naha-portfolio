@@ -151,7 +151,7 @@ When Claude Code or any agent compacts or summarizes conversation context, the f
 1. **Answer Engine Standards:**
    - Answers come from [`src/lib/chatEngine.ts`](file:///e:/my-portfolio/src/lib/chatEngine.ts) via `POST /api/chat` — free, no LLM or API key. Factual answers must be composed from live CMS data, never hardcoded facts; curated `Chatbot` rules cover soft questions.
    - Never make the assistant claim something the portfolio content doesn't support; unknown topics get an honest "not on the portfolio" reply.
-   - Any modification must preserve the instant résumé trigger (`resume`, `cv`, `résumé`) in [`Chatbot.tsx`](file:///e:/my-portfolio/src/components/ui/Chatbot.tsx), which uses the live résumé from `/api/hero`.
+   - Any modification must preserve the instant résumé trigger (`resume`, `cv`, `résumé`) in [`Chatbot.tsx`](file:///e:/my-portfolio/src/components/chatbot/Chatbot.tsx), which uses the live résumé from `/api/hero`.
 
 ### I. API Documentation
 1. Every API route is documented in [`src/lib/openapi.ts`](file:///e:/my-portfolio/src/lib/openapi.ts) (served at `/api/openapi.json`, UI at `/api-docs`). When adding or changing a route, update the spec in the same change.

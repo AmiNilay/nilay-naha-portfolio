@@ -2,7 +2,7 @@
 
 > **CRITICAL DIRECTIVE:**
 > Every time you are instructed to add, update, debug, or refactor anything in this project:
-> 1. Consult and follow [**`CLAUDE.md`**](file:///e:/my-portfolio/CLAUDE.md) & [**`RULES.md`**](file:///e:/my-portfolio/RULES.md) for strict architectural rules.
+> 1. Consult and follow [**`CLAUDE.md`**](file:///e:/my-portfolio/CLAUDE.md) & [**`docs/RULES.md`**](file:///e:/my-portfolio/docs/RULES.md) for strict architectural rules.
 > 2. Consult [**`CODEBASE_MAP.md`**](file:///e:/my-portfolio/CODEBASE_MAP.md) to understand existing file logic, models, and dependencies.
 > 3. Verify changes with `npx tsc --noEmit` before marking any task as complete.
 

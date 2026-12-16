@@ -329,7 +329,7 @@ html.dark .admin-root .ql-editor.ql-blank::before {
 /* ==========================================================================
    Rich content — blog posts, project write-ups, About bio, /ai page.
    Ready-made classes authors (or AI) can use in Markdown/HTML content.
-   Documented in AI_CONTENT_PROMPT.md. Scoped to .rich-content; light + dark.
+   Documented in docs/AI_CONTENT_PROMPT.md. Scoped to .rich-content; light + dark.
    ========================================================================== */
 .rich-content {
   --rc-accent: #0891b2;

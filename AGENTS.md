@@ -2,7 +2,7 @@
 
 > **MANDATORY FOR ALL CODING AGENTS (Antigravity, Claude Code, Cursor, Windsurf):**
 > Before adding, editing, or refactoring anything in this project, you **MUST** read and strictly adhere to:
-> 1. [**`CLAUDE.md`**](file:///e:/my-portfolio/CLAUDE.md) / [**`RULES.md`**](file:///e:/my-portfolio/RULES.md) (Engineering Rules & Protocol)
+> 1. [**`CLAUDE.md`**](file:///e:/my-portfolio/CLAUDE.md) / [**`docs/RULES.md`**](file:///e:/my-portfolio/docs/RULES.md) (Engineering Rules & Protocol)
 > 2. [**`CODEBASE_MAP.md`**](file:///e:/my-portfolio/CODEBASE_MAP.md) (File Logic Dictionary & Architecture)
 
 ---

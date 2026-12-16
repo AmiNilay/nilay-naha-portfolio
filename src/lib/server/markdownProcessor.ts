@@ -28,7 +28,7 @@ import { driveGifUrl, driveImageUrl, drivePreviewUrl, extractDriveId, mediaKindF
  *
  * Styling for the ready-made content classes (.callout, .card, .grid-2, …)
  * lives in globals.css under "Rich content". Documented for authors in
- * AI_CONTENT_PROMPT.md.
+ * docs/AI_CONTENT_PROMPT.md.
  */
 
 // ── Slug IDs ─────────────────────────────────────────────────────────────────

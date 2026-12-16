@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SafeEmbed } from "@/components/ui/MediaFrame";
+import { safeUrl } from "@/lib/utils";
 
 interface Project {
   _id: string;
@@ -281,9 +282,9 @@ export default function ProjectsClient() {
                     <ArrowRight size={14} />
                   </Link>
 
-                  {featuredProject.liveLink && (
+                  {safeUrl(featuredProject.liveLink) && (
                     <a
-                      href={featuredProject.liveLink}
+                      href={safeUrl(featuredProject.liveLink)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 shadow-xs active:scale-[0.98] transition-all"
@@ -292,9 +293,9 @@ export default function ProjectsClient() {
                     </a>
                   )}
 
-                  {featuredProject.githubLink && (
+                  {safeUrl(featuredProject.githubLink) && (
                     <a
-                      href={featuredProject.githubLink}
+                      href={safeUrl(featuredProject.githubLink)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="p-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 shadow-xs active:scale-[0.98] transition-all"
@@ -523,9 +524,9 @@ export default function ProjectsClient() {
                         </Link>
 
                         <div className="flex items-center gap-2">
-                          {project.githubLink && (
+                          {safeUrl(project.githubLink) && (
                             <a
-                              href={project.githubLink}
+                              href={safeUrl(project.githubLink)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 transition-colors"
@@ -534,9 +535,9 @@ export default function ProjectsClient() {
                               <Github size={14} />
                             </a>
                           )}
-                          {project.liveLink && (
+                          {safeUrl(project.liveLink) && (
                             <a
-                              href={project.liveLink}
+                              href={safeUrl(project.liveLink)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 transition-colors"

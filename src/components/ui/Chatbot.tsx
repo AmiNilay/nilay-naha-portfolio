@@ -9,6 +9,7 @@ import ChatbotMascot, { type AvatarEmotion } from "@/components/chatbot/ChatbotM
 import MessageContent from "@/components/chatbot/MessageContent";
 import { playSound, isSoundEnabled, setSoundEnabled, type SoundName } from "@/components/chatbot/sounds";
 import { fetchWithSessionCache } from "@/lib/clientCache";
+import { safeUrl } from "@/lib/utils";
 import {
   LANGUAGES,
   type ChatLang,
@@ -137,18 +138,20 @@ const toDriveView = (url: string) => {
 };
 
 function LinkChip({ link }: { link: LinkItem }) {
-  // Render only site-relative or http(s) links; anything else (e.g. javascript:) is dropped.
-  if (!/^\/(?!\/)/.test(link.url) && !/^https?:\/\//i.test(link.url)) return null;
-  const internal = link.url.startsWith("/");
+  // safeUrl keeps http(s), mailto:, tel: and site-relative links and drops anything
+  // else (e.g. javascript:). The old check also dropped mailto:, hiding the "Email" chip.
+  const href = safeUrl(link.url);
+  if (!href) return null;
+  const internal = href.startsWith("/");
   const className =
     "inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[13px] border border-[#D97757]/35 text-[#B4532F] dark:text-[#E8957A] hover:bg-[#D97757]/10 transition-colors";
   return internal ? (
-    <Link href={link.url} className={className}>
+    <Link href={href} className={className}>
       {link.label}
       <ArrowUpRight className="w-3 h-3" />
     </Link>
   ) : (
-    <a href={link.url} target="_blank" rel="noopener noreferrer" className={className}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
       {link.label}
       <ExternalLink className="w-3 h-3" />
     </a>

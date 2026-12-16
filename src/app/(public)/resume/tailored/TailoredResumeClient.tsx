@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Download, ArrowLeft, Loader2 } from "lucide-react";
 import { TAILORED_JD_KEY } from "../../match/MatchClient";
+import { safeUrl } from "@/lib/utils";
 
 interface Resume {
   name: string;
@@ -104,7 +105,7 @@ export default function TailoredResumeClient() {
               <p className="mt-1 text-[11.5px] text-[#4B5563] flex flex-wrap gap-x-3 gap-y-0.5">
                 {resume.location && <span>{resume.location}</span>}
                 {resume.contact.map((c) => (
-                  <a key={c.url} href={c.url} className="hover:underline">{c.label}</a>
+                  <a key={c.url} href={safeUrl(c.url)} className="hover:underline">{c.label}</a>
                 ))}
               </p>
             </header>
@@ -151,7 +152,7 @@ export default function TailoredResumeClient() {
                 {resume.projects.map((p) => (
                   <div key={p.title} className="mb-2 break-inside-avoid">
                     <p className="font-semibold">
-                      <a href={p.url} className="hover:underline">{p.title}</a>
+                      <a href={safeUrl(p.url)} className="hover:underline">{p.title}</a>
                       {p.tech.length > 0 && <span className="font-normal text-[#6B7280]"> · {p.tech.join(", ")}</span>}
                     </p>
                     <p className="text-[#374151]">{p.summary}</p>

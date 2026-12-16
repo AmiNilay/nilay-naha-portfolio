@@ -40,6 +40,7 @@ import {
   User,
 } from "lucide-react";
 import SkillKeyboard from "@/components/ui/SkillKeyboard";
+import { safeUrl } from "@/lib/utils";
 
 interface EducationEntry {
   degree: string;
@@ -541,9 +542,9 @@ export default function AboutClient() {
                         </h3>
                         <p className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 mt-1 flex items-center gap-1.5 flex-wrap">
                           <MapPin className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
-                          {exp.companyLinkedin ? (
+                          {safeUrl(exp.companyLinkedin) ? (
                             <a
-                              href={exp.companyLinkedin}
+                              href={safeUrl(exp.companyLinkedin)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1.5 hover:text-[#0A66C2] transition-colors"
@@ -645,9 +646,9 @@ export default function AboutClient() {
                             {edu.location}
                           </span>
                         )}
-                        {edu.institutionLinkedin && (
+                        {safeUrl(edu.institutionLinkedin) && (
                           <a
-                            href={edu.institutionLinkedin}
+                            href={safeUrl(edu.institutionLinkedin)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 text-[#0A66C2] dark:text-[#5AA9F0] hover:underline"
@@ -775,9 +776,9 @@ export default function AboutClient() {
                     <span className="text-xs font-bold text-zinc-400">
                       {cert.date}
                     </span>
-                    {cert.url && (
+                    {safeUrl(cert.url) && (
                       <a
-                        href={cert.url}
+                        href={safeUrl(cert.url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:underline active:scale-95 transition-transform"

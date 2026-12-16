@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { connectToDB } from "@/lib/connectToDB";
-import { revalidatePublicPages } from "@/lib/revalidate";
-import { cachedPublic } from "@/lib/publicCache";
+import { connectToDB } from "@/lib/server/connectToDB";
+import { revalidatePublicPages } from "@/lib/server/revalidate";
+import { cachedPublic } from "@/lib/server/publicCache";
 import Hero from "@/models/Hero";
-import { audit } from "@/lib/audit";
-import { uploadToGithub, deleteFromGithub } from "@/lib/githubUpload";
-import { sanitizeHeroHtml } from "@/lib/markdownProcessor";
+import { audit } from "@/lib/server/audit";
+import { uploadToGithub, deleteFromGithub } from "@/lib/server/githubUpload";
+import { sanitizeHeroHtml } from "@/lib/server/markdownProcessor";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

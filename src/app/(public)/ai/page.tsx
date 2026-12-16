@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Sparkles, ArrowLeft } from "lucide-react";
-import { connectToDB } from "@/lib/connectToDB";
+import { connectToDB } from "@/lib/server/connectToDB";
 import About from "@/models/About";
-import { processContent } from "@/lib/markdownProcessor";
+import { processContent } from "@/lib/server/markdownProcessor";
 import { SKILL_CATEGORIES } from "@/lib/skillData";
 
 export const revalidate = 60;

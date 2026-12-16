@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import HomeClient from "./HomeClient";
-import { getHeroData } from "@/lib/publicData";
-import { getProfile, SITE_URL } from "@/lib/profileData";
+import { getHeroData } from "@/lib/server/publicData";
+import { getProfile, SITE_URL } from "@/lib/server/profileData";
 
 export const revalidate = 60; // Revalidate every minute or on on-demand purge
 

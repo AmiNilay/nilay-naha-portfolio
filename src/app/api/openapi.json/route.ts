@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { buildOpenApiSpec } from "@/lib/openapi";
+import { buildOpenApiSpec } from "@/lib/server/openapi";
 
 // Public OpenAPI 3.1 document for the portfolio API (rendered at /api-docs).
 export const revalidate = 3600;

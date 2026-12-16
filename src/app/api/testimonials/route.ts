@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDB } from "@/lib/connectToDB";
-import { revalidatePublicPages } from "@/lib/revalidate";
-import { cachedPublic } from "@/lib/publicCache";
+import { connectToDB } from "@/lib/server/connectToDB";
+import { revalidatePublicPages } from "@/lib/server/revalidate";
+import { cachedPublic } from "@/lib/server/publicCache";
 import Testimonial from "@/models/Testimonial";
 import { isAdminRequest } from "@/lib/adminAuth";
-import { audit, isObjectId, sanitizeMongo } from "@/lib/audit";
+import { audit, isObjectId, sanitizeMongo } from "@/lib/server/audit";
 
 export const dynamic = "force-dynamic";
 

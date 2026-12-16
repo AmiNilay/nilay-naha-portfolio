@@ -1,6 +1,6 @@
 import "server-only";
 import { NextResponse } from "next/server";
-import { connectToDB } from "@/lib/connectToDB";
+import { connectToDB } from "@/lib/server/connectToDB";
 import { clientIp, hashIp } from "@/lib/adminAuth";
 import AuditLog from "@/models/AuditLog";
 

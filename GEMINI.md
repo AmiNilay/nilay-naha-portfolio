@@ -9,9 +9,9 @@
 ---
 
 ## 📌 Non-Negotiable Invariants:
-- **Database:** Only `@/lib/connectToDB` (never `@/lib/db`). Active models from `@/models/*` (never `src/lib/models/*`).
+- **Database:** Only `@/lib/server/connectToDB` (never `@/lib/db`). Active models from `@/models/*` (never `src/lib/models/*`).
 - **Middleware:** Register any new public mutation API routes in `publicApiRoutes` in `src/middleware.ts`.
-- **Assets:** GitHub upload via `uploadToGithub` in `@/lib/githubUpload.ts`. Delete old files with `deleteFromGithub`.
+- **Assets:** GitHub upload via `uploadToGithub` in `@/lib/server/githubUpload.ts`. Delete old files with `deleteFromGithub`.
 - **Security:** Maintain `ContentProtection.tsx`.
 - **Documentation:** Keep `CODEBASE_MAP.md` synchronized whenever file purposes or routes change.
 - **Autonomous Execution:** Proactively perform standard file edits, verifications, and git syncs without asking basic permissions. Only pause for confirmation on truly destructive operations (DB drops, force resets).

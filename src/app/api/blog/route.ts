@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { connectToDB } from "@/lib/connectToDB";
-import { revalidatePublicPages } from "@/lib/revalidate";
-import { cachedPublic } from "@/lib/publicCache";
-import { audit, writeErrorResponse } from "@/lib/audit";
+import { connectToDB } from "@/lib/server/connectToDB";
+import { revalidatePublicPages } from "@/lib/server/revalidate";
+import { cachedPublic } from "@/lib/server/publicCache";
+import { audit, writeErrorResponse } from "@/lib/server/audit";
 import Post from "@/models/Post";
-import { uploadToGithub, deleteFromGithub } from "@/lib/githubUpload";
+import { uploadToGithub, deleteFromGithub } from "@/lib/server/githubUpload";
 import { driveImageUrl } from "@/lib/driveMedia";
-import { includeDrafts, PUBLISHED_POST } from "@/lib/visibility";
-import { processContent } from "@/lib/markdownProcessor";
+import { includeDrafts, PUBLISHED_POST } from "@/lib/server/visibility";
+import { processContent } from "@/lib/server/markdownProcessor";
 import { rateLimit, MINUTE } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";

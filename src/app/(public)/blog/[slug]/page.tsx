@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { driveImageUrl } from "@/lib/driveMedia";
 import { cache } from "react";
 import BlogPostClient from "./BlogPostClient";
-import { connectToDB } from "@/lib/connectToDB";
-import { getHeroData } from "@/lib/publicData";
+import { connectToDB } from "@/lib/server/connectToDB";
+import { getHeroData } from "@/lib/server/publicData";
 import Post from "@/models/Post";
-import { processContent } from "@/lib/markdownProcessor";
+import { processContent } from "@/lib/server/markdownProcessor";
 import { notFound } from "next/navigation";
-import { PUBLISHED_POST } from "@/lib/visibility";
+import { PUBLISHED_POST } from "@/lib/server/visibility";
 
 // Cached and regenerated at most once a minute; CMS saves purge it immediately
 // via revalidatePublicPages().

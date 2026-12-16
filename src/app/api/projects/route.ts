@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
-import { connectToDB } from "@/lib/connectToDB";
-import { revalidatePublicPages } from "@/lib/revalidate";
-import { cachedPublic } from "@/lib/publicCache";
-import { audit, writeErrorResponse } from "@/lib/audit";
-import { includeDrafts, PUBLISHED_PROJECT } from "@/lib/visibility";
+import { connectToDB } from "@/lib/server/connectToDB";
+import { revalidatePublicPages } from "@/lib/server/revalidate";
+import { cachedPublic } from "@/lib/server/publicCache";
+import { audit, writeErrorResponse } from "@/lib/server/audit";
+import { includeDrafts, PUBLISHED_PROJECT } from "@/lib/server/visibility";
 import { canonicalIframe } from "@/lib/driveMedia";
 import Project from "@/models/Project";
-import { processContent } from "@/lib/markdownProcessor";
+import { processContent } from "@/lib/server/markdownProcessor";
 import { rateLimit, MINUTE } from "@/lib/rateLimit";
-import { uploadToGithub, deleteFromGithub } from "@/lib/githubUpload";
+import { uploadToGithub, deleteFromGithub } from "@/lib/server/githubUpload";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

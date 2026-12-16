@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import dynamic from "next/dynamic";
-import { useIdleReady } from "@/lib/useIdleReady";
+import { useIdleReady } from "@/hooks/useIdleReady";
 
 const GhostCursor = dynamic(() => import("./GhostCursor").then((m) => m.GhostCursor), {
   ssr: false,

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDB } from "@/lib/connectToDB";
-import { invalidateKnowledge } from "@/lib/chatEngine";
+import { connectToDB } from "@/lib/server/connectToDB";
+import { invalidateKnowledge } from "@/lib/server/chatEngine";
 import Chatbot from "@/models/Chatbot";
-import { audit, isObjectId } from "@/lib/audit";
+import { audit, isObjectId } from "@/lib/server/audit";
 
 export async function GET() {
   await connectToDB();

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { connectToDB } from "@/lib/connectToDB";
+import { connectToDB } from "@/lib/server/connectToDB";
 import Subscription from "@/models/Subscription";
 import webpush from "web-push";
 import { isAdminRequest } from "@/lib/adminAuth";
-import { audit } from "@/lib/audit";
+import { audit } from "@/lib/server/audit";
 
 export const dynamic = "force-dynamic";
 

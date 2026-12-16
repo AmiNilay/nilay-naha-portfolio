@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { connectToDB } from '@/lib/connectToDB';
+import { connectToDB } from '@/lib/server/connectToDB';
 import Contact from '@/models/Contact';
 import { isAdminRequest } from '@/lib/adminAuth';
 import { rateLimit, HOUR } from '@/lib/rateLimit';
-import { audit, isObjectId } from '@/lib/audit';
+import { audit, isObjectId } from '@/lib/server/audit';
 
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 const MIN_FILL_MS = 2500; // humans take longer than this to fill the form

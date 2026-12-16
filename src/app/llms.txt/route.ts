@@ -1,4 +1,4 @@
-import { getProfile, SITE_URL } from "@/lib/profileData";
+import { getProfile, SITE_URL } from "@/lib/server/profileData";
 
 // /llms.txt — plain-markdown summary for AI assistants and crawlers
 // (https://llmstxt.org). Generated from live CMS content, refreshed hourly.

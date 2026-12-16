@@ -1,11 +1,11 @@
 import "server-only";
 import { cache } from "react";
-import { connectToDB } from "@/lib/connectToDB";
+import { connectToDB } from "@/lib/server/connectToDB";
 import About from "@/models/About";
 import Project from "@/models/Project";
 import Post from "@/models/Post";
-import { getHeroData } from "@/lib/publicData";
-import { PUBLISHED_POST, PUBLISHED_PROJECT } from "@/lib/visibility";
+import { getHeroData } from "@/lib/server/publicData";
+import { PUBLISHED_POST, PUBLISHED_PROJECT } from "@/lib/server/visibility";
 
 export const SITE_URL = "https://nilay-naha-portfolio.vercel.app";
 

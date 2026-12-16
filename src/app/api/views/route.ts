@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDB } from "@/lib/connectToDB";
+import { connectToDB } from "@/lib/server/connectToDB";
 import Post from "@/models/Post";
 import { clientIp } from "@/lib/adminAuth";
 import { hit, rateLimit, HOUR, MINUTE } from "@/lib/rateLimit";
-import { PUBLISHED_POST } from "@/lib/visibility";
+import { PUBLISHED_POST } from "@/lib/server/visibility";
 
 export const dynamic = "force-dynamic";
 

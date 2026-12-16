@@ -1,8 +1,8 @@
 import { MetadataRoute } from 'next';
-import { connectToDB } from '@/lib/connectToDB';
+import { connectToDB } from '@/lib/server/connectToDB';
 import Project from '@/models/Project';
 import Post from '@/models/Post';
-import { PUBLISHED_POST, PUBLISHED_PROJECT } from '@/lib/visibility';
+import { PUBLISHED_POST, PUBLISHED_PROJECT } from '@/lib/server/visibility';
 
 const SITE_URL = "https://nilay-naha-portfolio.vercel.app";
 

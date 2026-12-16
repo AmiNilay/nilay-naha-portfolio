@@ -1,12 +1,12 @@
 import "server-only";
-import { connectToDB } from "@/lib/connectToDB";
+import { connectToDB } from "@/lib/server/connectToDB";
 import Hero from "@/models/Hero";
 import About from "@/models/About";
 import Project from "@/models/Project";
 import Post from "@/models/Post";
 import Chatbot from "@/models/Chatbot";
 import Testimonial from "@/models/Testimonial";
-import { PUBLISHED_POST, PUBLISHED_PROJECT } from "@/lib/visibility";
+import { PUBLISHED_POST, PUBLISHED_PROJECT } from "@/lib/server/visibility";
 
 /**
  * Free, self-contained portfolio assistant (no LLM, no API key). Answers are

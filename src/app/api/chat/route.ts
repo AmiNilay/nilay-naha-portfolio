@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
-import { answerQuestion, type ChatReply } from "@/lib/chatEngine";
+import { answerQuestion, type ChatReply } from "@/lib/server/chatEngine";
 import ChatLog from "@/models/ChatLog";
 import { clientIp } from "@/lib/adminAuth";
 import { hit, tooManyRequests, HOUR } from "@/lib/rateLimit";
@@ -26,7 +26,7 @@ function logQuestion(question: string, answer: ChatReply, ip: string, body: any)
   }).catch(() => {});
 }
 
-// Public: answers visitor questions from live portfolio content (src/lib/chatEngine.ts).
+// Public: answers visitor questions from live portfolio content (src/lib/server/chatEngine.ts).
 export async function POST(req: NextRequest) {
   const ip = clientIp(req);
   const wait = hit("chat", ip, RATE_LIMIT, HOUR);

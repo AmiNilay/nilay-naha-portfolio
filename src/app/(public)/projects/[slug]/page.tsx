@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import ProjectDetailsClient from "./ProjectDetailsClient";
-import { connectToDB } from "@/lib/connectToDB";
+import { connectToDB } from "@/lib/server/connectToDB";
 import Project from "@/models/Project";
 import Post from "@/models/Post";
-import { processContent } from "@/lib/markdownProcessor";
+import { processContent } from "@/lib/server/markdownProcessor";
 import { notFound } from "next/navigation";
-import { PUBLISHED_POST, PUBLISHED_PROJECT } from "@/lib/visibility";
+import { PUBLISHED_POST, PUBLISHED_PROJECT } from "@/lib/server/visibility";
 
 // Cached and regenerated at most once a minute; CMS saves purge it immediately
 // via revalidatePublicPages().

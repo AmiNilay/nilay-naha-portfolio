@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { connectToDB } from "@/lib/connectToDB";
-import { revalidatePublicPages } from "@/lib/revalidate";
-import { audit, isObjectId } from "@/lib/audit";
+import { connectToDB } from "@/lib/server/connectToDB";
+import { revalidatePublicPages } from "@/lib/server/revalidate";
+import { audit, isObjectId } from "@/lib/server/audit";
 import Post from "@/models/Post";
-import { uploadToGithub, deleteFromGithub } from "@/lib/githubUpload";
-import { includeDrafts, isPublicPost } from "@/lib/visibility";
+import { uploadToGithub, deleteFromGithub } from "@/lib/server/githubUpload";
+import { includeDrafts, isPublicPost } from "@/lib/server/visibility";
 
 // 1. GET Single Blog Post
 export async function GET(

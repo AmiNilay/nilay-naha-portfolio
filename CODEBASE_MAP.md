@@ -96,9 +96,10 @@ my-portfolio/
     │   ├── providers/           # ThemeProvider wrapper
     │   ├── sections/            # Hero, FeaturedProjects, Skills, ContactCTA
     │   └── ui/                  # Primitives: Button, Toast, MediaFrame, ScrollRow, CompanyLogo
-    ├── lib/                     # Database connector, GitHub API client, Markdown parser, Auth
-    ├── models/                  # Active Mongoose schemas (About, Post, Project, Hero, etc.)
-    └── types/                   # Shared TypeScript interfaces (IProject, IBlog)
+    ├── hooks/                   # Client React hooks (useIdleReady)
+    ├── lib/                     # Shared helpers safe on client/Edge: adminAuth, rateLimit, driveMedia, utils, caches
+    │   └── server/              # `server-only` modules: connectToDB, githubUpload, markdownProcessor, chat/job engines, MCP, audit, visibility, OpenAPI
+    └── models/                  # Active Mongoose schemas (About, Post, Project, Hero, etc.)
 ```
 
 ---
@@ -115,15 +116,15 @@ my-portfolio/
   3. Login sets an `httpOnly`, `sameSite: "lax"`, 7-day cookie named `admin_token`.
 
 ### 2. Database Connection & DNS Workaround
-* **Location:** [`src/lib/connectToDB.ts`](file:///e:/my-portfolio/src/lib/connectToDB.ts)
+* **Location:** [`src/lib/server/connectToDB.ts`](file:///e:/my-portfolio/src/lib/server/connectToDB.ts)
 * **Logic:**
   - Standard Node.js DNS lookups frequently fail on Windows or custom networks for MongoDB SRV records (`_mongodb._tcp...`).
   - `connectToDB.ts` explicitly overrides DNS servers to Google (`8.8.8.8`, `8.8.4.4`) and Cloudflare (`1.1.1.1`) before connecting.
   - Maintains a global cached singleton `global.mongoose` to prevent connection leaks across Next.js Hot Module Replacement (HMR) turns.
-  - **Notice:** Always import from `@/lib/connectToDB`. Do **not** use the deprecated `@/lib/db.ts`.
+  - **Notice:** Always import from `@/lib/server/connectToDB`. Do **not** use the deprecated `@/lib/db.ts`.
 
 ### 3. Dedicated Asset Pipeline (GitHub API + Google Drive)
-* **Location:** [`src/lib/githubUpload.ts`](file:///e:/my-portfolio/src/lib/githubUpload.ts), [`next.config.js`](file:///e:/my-portfolio/next.config.js)
+* **Location:** [`src/lib/server/githubUpload.ts`](file:///e:/my-portfolio/src/lib/server/githubUpload.ts), [`next.config.js`](file:///e:/my-portfolio/next.config.js)
 * **Logic:**
   - **Dedicated Storage Repository:** Binary assets (images, resumes) are committed directly to the dedicated asset repository [`AmiNilay/my-portfolio-assets`](https://github.com/AmiNilay/my-portfolio-assets) under `uploads/` via the GitHub Contents API (`PUT /repos/AmiNilay/my-portfolio-assets/contents/{path}`). This completely decouples media assets from the portfolio codebase so deploying code never overwrites or deletes uploaded images.
   - **Permanent CDN Delivery:** The returned `raw.githubusercontent.com/AmiNilay/my-portfolio-assets/main/uploads/{filename}` URL is stored in MongoDB.
@@ -134,7 +135,7 @@ my-portfolio/
 
 ### 4. Portfolio Assistant (Chatbot Engine & Human Avatar)
 * **Location:** [`src/components/chatbot/Chatbot.tsx`](file:///e:/my-portfolio/src/components/chatbot/Chatbot.tsx), [`src/app/api/chatbot/route.ts`](file:///e:/my-portfolio/src/app/api/chatbot/route.ts), [`src/app/api/chat/route.ts`](file:///e:/my-portfolio/src/app/api/chat/route.ts)
-* **Smart answers (free, no API key):** `POST /api/chat` (public, 60 questions/IP/hour) runs [`src/lib/chatEngine.ts`](file:///e:/my-portfolio/src/lib/chatEngine.ts), which indexes Hero, About (bio, experience, education, skills, certifications), Projects, Posts, published Testimonials and the curated `Chatbot` rules (rebuilt every 2 min). Answer order: small talk → follow-ups on the previous topic (`context`) → a project/post/company named in the question → "does he know X?" (honest when X isn't listed) → live intents (projects, experience, current role, education, skills, AI tools, contact, location, availability, certifications, blog, testimonials) unless a curated rule matches its full phrase and contains a word live intents don't cover → curated rules → BM25 full-text search → honest fallback. Returns `{ reply, links, quickReplies, context, emotion }`. No LLM; the Anthropic SDK was removed because it breaks the Next 14 build and needed a paid key.
+* **Smart answers (free, no API key):** `POST /api/chat` (public, 60 questions/IP/hour) runs [`src/lib/server/chatEngine.ts`](file:///e:/my-portfolio/src/lib/server/chatEngine.ts), which indexes Hero, About (bio, experience, education, skills, certifications), Projects, Posts, published Testimonials and the curated `Chatbot` rules (rebuilt every 2 min). Answer order: small talk → follow-ups on the previous topic (`context`) → a project/post/company named in the question → "does he know X?" (honest when X isn't listed) → live intents (projects, experience, current role, education, skills, AI tools, contact, location, availability, certifications, blog, testimonials) unless a curated rule matches its full phrase and contains a word live intents don't cover → curated rules → BM25 full-text search → honest fallback. Returns `{ reply, links, quickReplies, context, emotion }`. No LLM; the Anthropic SDK was removed because it breaks the Next 14 build and needed a paid key.
 * **Admin:** `/admin/chatbot` shows which topics are answered live, a bank of recruiter questions, and a "Test the assistant" box returning the exact visitor answer ([`ChatbotGuide.tsx`](file:///e:/my-portfolio/src/components/admin/ChatbotGuide.tsx)). Resume/cv/download stays a local, instant trigger in the widget.
 * **Logic:**
   - **Human avatar assistant (superseded 2026-10-22 by ChatbotMascot, section 21):** [`src/components/chatbot/HumanAvatar.tsx`](file:///e:/my-portfolio/src/components/chatbot/HumanAvatar.tsx) is a 3D-rendered style SVG character (gradient-shaded skin/hair/clothing, ambient occlusion, glossy irises, specular sphere gloss; redesigned 2026-10-22) whose pupils follow the pointer and whose head turns in CSS 3D perspective toward it, blinks naturally, and has 9 expressions: neutral, happy, excited, thinking, confused, sad, surprised, sleepy (45 s idle), annoyed (5 rapid clicks). The widget maps each reply's `emotion` to an expression; "not on the portfolio" answers show *sad*.
@@ -177,7 +178,7 @@ my-portfolio/
   - Globally disables CSS text selection (`user-select: none`), while selectively re-enabling it on `input` and `textarea` so visitors can submit forms.
 
 ### 8. Markdown, KaTeX & Syntax Highlighting Engine
-* **Location:** [`src/lib/markdownProcessor.ts`](file:///e:/my-portfolio/src/lib/markdownProcessor.ts)
+* **Location:** [`src/lib/server/markdownProcessor.ts`](file:///e:/my-portfolio/src/lib/server/markdownProcessor.ts)
 * **Logic:**
   - Uses the **Unified / Remark / Rehype** ecosystem:
     - `remarkParse` -> `remarkGfm` (tables, strikethrough, autolinks) -> `remarkMath`
@@ -188,17 +189,17 @@ my-portfolio/
 ---
 
 ### 9. Performance: ISR Caching, Cache Priming & Background Prefetch
-* **Location:** [`src/lib/publicData.ts`](file:///e:/my-portfolio/src/lib/publicData.ts), [`src/lib/revalidate.ts`](file:///e:/my-portfolio/src/lib/revalidate.ts), [`src/lib/clientCache.ts`](file:///e:/my-portfolio/src/lib/clientCache.ts), [`src/components/providers/CacheWarmer.tsx`](file:///e:/my-portfolio/src/components/providers/CacheWarmer.tsx)
+* **Location:** [`src/lib/server/publicData.ts`](file:///e:/my-portfolio/src/lib/server/publicData.ts), [`src/lib/server/revalidate.ts`](file:///e:/my-portfolio/src/lib/server/revalidate.ts), [`src/lib/clientCache.ts`](file:///e:/my-portfolio/src/lib/clientCache.ts), [`src/components/providers/CacheWarmer.tsx`](file:///e:/my-portfolio/src/components/providers/CacheWarmer.tsx)
 * **Logic:**
   - Home, `/projects/[slug]`, and `/blog/[slug]` use `revalidate = 60`; the detail routes define `generateStaticParams` so every existing slug is pre-rendered at build (new slugs render on first visit, then cache).
   - Every CMS mutation handler calls `revalidatePublicPages()` (`revalidatePath("/", "layout")` + `revalidateTag("public-data")`) so edits go live immediately.
-  - Public API GETs (`/api/hero`, `/api/about` incl. rendered `bioHtml`, `/api/projects` list, `/api/blog` list, `/api/testimonials`) are served from the Next data cache via `cachedPublic()` in [`src/lib/publicCache.ts`](file:///e:/my-portfolio/src/lib/publicCache.ts) (tag `public-data`, 300 s safety net) — no MongoDB round trip per visitor. Admin/draft (`?all=1`), `?slug=` and `?id=` reads stay uncached. The public `/api/blog` list omits `content` (fetch a post by slug/id for the body).
-  - three.js/WebGL (GhostCursor) loads only after page load + idle via `useIdleReady()` ([`src/lib/useIdleReady.ts`](file:///e:/my-portfolio/src/lib/useIdleReady.ts)); GhostCursor is skipped on touch-only devices (`pointer: fine`).
+  - Public API GETs (`/api/hero`, `/api/about` incl. rendered `bioHtml`, `/api/projects` list, `/api/blog` list, `/api/testimonials`) are served from the Next data cache via `cachedPublic()` in [`src/lib/server/publicCache.ts`](file:///e:/my-portfolio/src/lib/server/publicCache.ts) (tag `public-data`, 300 s safety net) — no MongoDB round trip per visitor. Admin/draft (`?all=1`), `?slug=` and `?id=` reads stay uncached. The public `/api/blog` list omits `content` (fetch a post by slug/id for the body).
+  - three.js/WebGL (GhostCursor) loads only after page load + idle via `useIdleReady()` ([`src/hooks/useIdleReady.ts`](file:///e:/my-portfolio/src/hooks/useIdleReady.ts)); GhostCursor is skipped on touch-only devices (`pointer: fine`).
   - `getHeroData()` (React `cache`) is shared by Home's `generateMetadata` and page; the Hero is server-rendered from it, and `HomeClient` primes the `hero_data` client-cache key during its first render.
   - `clientCache` dedupes in-flight requests per key; `primeCache` is browser-only (the module is a server-wide singleton during SSR).
   - `ChunkErrorReload` ([`src/components/providers/ChunkErrorReload.tsx`](file:///e:/my-portfolio/src/components/providers/ChunkErrorReload.tsx), root layout) reloads once on `ChunkLoadError` after a deploy (stale HTML asking for removed chunks).
   - `CacheWarmer` (root layout, skipped on `/admin`) prefetches `hero_data`, `about_data`, `projects_catalog`, `blog_posts`, and `testimonials` at idle time, so later navigation needs no API calls.
-  - **Never import `@/lib/markdownProcessor` in a client component** — it pulls unified/remark/rehype/KaTeX/highlight.js (~225 KB) into the browser bundle. Process markdown on the server.
+  - **Never import `@/lib/server/markdownProcessor` in a client component** — it pulls unified/remark/rehype/KaTeX/highlight.js (~225 KB) into the browser bundle. Process markdown on the server.
   - The Hero profile photo uses Next image optimization for allow-listed hosts (`canOptimizeImage`), turning the ~465 KB upload into a 19–54 KB WebP.
 
 ### 10. User-Flow Analytics (Phase 3)
@@ -210,20 +211,20 @@ my-portfolio/
 * **Logic:** Managed from `/admin/testimonials` (add, edit, publish/unpublish, order, delete). Public `GET` returns only `published: true` entries; `GET ?all=1` includes drafts **only** with a valid `admin_token` cookie (checked in the handler, since middleware doesn't guard GETs). Rendered as a "Recommendations" section on the About page; hidden entirely when nothing is published. Published testimonials also feed the AI chatbot's knowledge base.
 
 ### 12. Discoverability (SEO & AI assistants)
-* **Location:** [`src/app/og-image.png/route.tsx`](file:///e:/my-portfolio/src/app/og-image.png/route.tsx), [`src/app/llms.txt/route.ts`](file:///e:/my-portfolio/src/app/llms.txt/route.ts), [`src/lib/profileData.ts`](file:///e:/my-portfolio/src/lib/profileData.ts), [`src/app/(public)/page.tsx`](file:///e:/my-portfolio/src/app/(public)/page.tsx)
+* **Location:** [`src/app/og-image.png/route.tsx`](file:///e:/my-portfolio/src/app/og-image.png/route.tsx), [`src/app/llms.txt/route.ts`](file:///e:/my-portfolio/src/app/llms.txt/route.ts), [`src/lib/server/profileData.ts`](file:///e:/my-portfolio/src/lib/server/profileData.ts), [`src/app/(public)/page.tsx`](file:///e:/my-portfolio/src/app/(public)/page.tsx)
 * **Logic:** `/og-image.png` is generated by `ImageResponse` on the **Edge runtime** (Next 14.1's Node renderer (originally; now on 14.2.35) breaks on Windows font paths) and cached for a day; every `og-image.png` metadata reference resolves to it. `getProfile()` feeds both the home page's schema.org `Person` JSON-LD (escaped with `<`) and `/llms.txt` (markdown summary for AI assistants, revalidated hourly). Since 2026-10-22, [`robots.ts`](file:///e:/my-portfolio/src/app/robots.ts) explicitly allows AI crawlers (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-User, Claude-SearchBot, PerplexityBot, Google-Extended, Applebot-Extended, CCBot), and Hero's `socialInstagram` joins GitHub/LinkedIn/X in JSON-LD `sameAs` and `/llms.txt`.
 
 ### 13. Admin MCP Server (AI agents manage the CMS) — added 2026-10-22
-* **Location:** [`src/app/api/mcp/route.ts`](file:///e:/my-portfolio/src/app/api/mcp/route.ts), [`src/lib/mcpTools.ts`](file:///e:/my-portfolio/src/lib/mcpTools.ts)
+* **Location:** [`src/app/api/mcp/route.ts`](file:///e:/my-portfolio/src/app/api/mcp/route.ts), [`src/lib/server/mcpTools.ts`](file:///e:/my-portfolio/src/lib/server/mcpTools.ts)
 * **Protocol:** Model Context Protocol over Streamable HTTP, stateless JSON responses (`initialize`, `ping`, `tools/list`, `tools/call`; notifications get `202`; `GET` is `405`). No SDK dependency, no cost.
 * **Auth:** `Authorization: Bearer <MCP_TOKEN>` (separate from `ADMIN_SECRET`, 16+ chars, since 2026-11-05), compared with `timingSafeEqual`; refused when `MCP_TOKEN` is unset or too short. `/api/mcp` is in `publicApiRoutes` only because agents can't hold the `admin_token` cookie — the route enforces auth itself.
 * **Tools:** `list_projects`, `get_project`, `create_project`, `update_project`, `delete_project`, `list_posts`, `get_post`, `create_post`, `update_post`, `delete_post`, `get_about`, `update_about`, `get_hero`, `update_hero`. Ids accept a Mongo `_id` or slug; images are URLs / Google Drive links (Drive links converted to thumbnail URLs). Every write calls `revalidatePublicPages()`.
 * **Connect (Claude Code):** `claude mcp add --transport http portfolio https://nilay-naha-portfolio.vercel.app/api/mcp --header "Authorization: Bearer <MCP_TOKEN>"`.
-* **Shared protocol:** [`src/lib/mcpProtocol.ts`](file:///e:/my-portfolio/src/lib/mcpProtocol.ts) holds JSON-RPC handling for both MCP routes.
+* **Shared protocol:** [`src/lib/server/mcpProtocol.ts`](file:///e:/my-portfolio/src/lib/server/mcpProtocol.ts) holds JSON-RPC handling for both MCP routes.
 * **Public read-only MCP (2026-10-22):** `POST /api/mcp/public` (no auth, 120 req/IP/hour via [`rateLimit.ts`](file:///e:/my-portfolio/src/lib/rateLimit.ts)) — `get_profile`, `list_projects`, `get_project`, `list_posts`, `get_post`, `search_portfolio`, `match_job_description`. Published content only. Recruiters' AI agents connect with `claude mcp add --transport http nilay-portfolio https://nilay-naha-portfolio.vercel.app/api/mcp/public`.
 
 ### 14. Recruiter Tools — added 2026-10-22
-* **Job match:** `/match` page + `POST /api/match` (public, 30 req/IP/hour) → [`src/lib/jobMatch.ts`](file:///e:/my-portfolio/src/lib/jobMatch.ts): ~75 canonical skills with aliases (JS→JavaScript, Postgres→PostgreSQL, k8s→Kubernetes). Score = 75% skill coverage + 25% BM25 relevance; returns matched skills with evidence, honestly-listed missing skills, and relevant projects/experience.
+* **Job match:** `/match` page + `POST /api/match` (public, 30 req/IP/hour) → [`src/lib/server/jobMatch.ts`](file:///e:/my-portfolio/src/lib/server/jobMatch.ts): ~75 canonical skills with aliases (JS→JavaScript, Postgres→PostgreSQL, k8s→Kubernetes). Score = 75% skill coverage + 25% BM25 relevance; returns matched skills with evidence, honestly-listed missing skills, and relevant projects/experience.
 * **Tailored résumé:** `/resume/tailored` (noindex) builds a one-page A4 résumé from CMS data prioritising the JD's skills; "Download PDF" = `window.print()` with print CSS. JD comes from `?jd=` or sessionStorage; `POST /api/match {jd, resume: true}` returns the data.
 * **Smart search:** Command Palette toggle "Smart search (AI, on-device)" lazy-loads Transformers.js 3.7.6 from jsDelivr + `Xenova/all-MiniLM-L6-v2` ([`semanticSearch.ts`](file:///e:/my-portfolio/src/lib/semanticSearch.ts)); cosine ranking, keyword fallback, zero initial-bundle cost.
 * **How I use AI:** `/ai` renders About `aiWorkflow` markdown (Admin → About); empty → honest list of selected AI tools.
@@ -235,7 +236,7 @@ my-portfolio/
 * `Project` gains `problem`, `approach`, `results` (markdown), `metrics[{label,value,hint}]`, `evaluation{dataset,method,results,benchmarks[{name,score,baseline}]}`. Edited in [`CaseStudyEditor.tsx`](file:///e:/my-portfolio/src/app/(admin)/admin/projects/CaseStudyEditor.tsx); rendered by [`ProjectCaseStudy.tsx`](file:///e:/my-portfolio/src/components/projects/ProjectCaseStudy.tsx) (hidden when empty). Also settable via MCP `PROJECT_FIELDS`.
 
 ### 18. Rich Content, Drive Media, Admin Theme & Deploy Timestamp — added 2026-10-22
-* **Rich content:** [`markdownProcessor.ts`](file:///e:/my-portfolio/src/lib/markdownProcessor.ts) (exports `processContent`, `mediaFigure`, `scopeCss`) renders blog, project description/case study, About `bioHtml` (from `GET /api/about`) and `/ai`. HTML-first content skips Markdown parsing. Media lines `::image|gif|video|embed[Caption](url)` and bare Drive/YouTube links → `<figure class="media-frame">`. Sanitiser allows design HTML, safe inline styles, scoped `<style>`, iframes only from Drive/Docs/YouTube/Vimeo/CodePen/CodeSandbox/StackBlitz. Design classes live in the *Rich content* section of `globals.css`. Admin editors preview via `POST /api/admin/preview` + [`RichPreview.tsx`](file:///e:/my-portfolio/src/components/admin/RichPreview.tsx). Authoring guide: [`AI_CONTENT_PROMPT.md`](file:///e:/my-portfolio/AI_CONTENT_PROMPT.md).
+* **Rich content:** [`markdownProcessor.ts`](file:///e:/my-portfolio/src/lib/server/markdownProcessor.ts) (exports `processContent`, `mediaFigure`, `scopeCss`) renders blog, project description/case study, About `bioHtml` (from `GET /api/about`) and `/ai`. HTML-first content skips Markdown parsing. Media lines `::image|gif|video|embed[Caption](url)` and bare Drive/YouTube links → `<figure class="media-frame">`. Sanitiser allows design HTML, safe inline styles, scoped `<style>`, iframes only from Drive/Docs/YouTube/Vimeo/CodePen/CodeSandbox/StackBlitz. Design classes live in the *Rich content* section of `globals.css`. Admin editors preview via `POST /api/admin/preview` + [`RichPreview.tsx`](file:///e:/my-portfolio/src/components/admin/RichPreview.tsx). Authoring guide: [`AI_CONTENT_PROMPT.md`](file:///e:/my-portfolio/AI_CONTENT_PROMPT.md).
 * **Drive media:** [`driveMedia.ts`](file:///e:/my-portfolio/src/lib/driveMedia.ts) + [`MediaFrame.tsx`](file:///e:/my-portfolio/src/components/ui/MediaFrame.tsx) (image / animated GIF / Drive video preview / mp4 / YouTube). Used for covers, logos, college images, testimonials, Home and About media. `#gif` / `#video` suffix hints on Drive links. Legacy `<iframe>` embed strings: never inject as HTML — render with `SafeEmbed` (allow-listed src via `iframeSrcFromHtml`; `EMBED_IFRAME_HOSTS` is shared with the content sanitizer) and store via `canonicalIframe`. Hero `badgeText`/`badge`/`subtitle` pass through `sanitizeInlineHtml` / `sanitizeHeroHtml` (markdownProcessor) on save and read.
 * **Separate Home vs About media:** About renders `About.gDriveProfilePic` → `About.image` → falls back to Hero media only when empty.
 * **Admin always light:** inline pre-paint script in `(admin)/layout.tsx` + `AdminLayoutClient` MutationObserver strip `dark` on `/admin`; visitor theme restored on exit.
@@ -245,9 +246,9 @@ my-portfolio/
 * **Admin session:** [`adminAuth.ts`](file:///e:/my-portfolio/src/lib/adminAuth.ts) — HMAC-SHA256 signed `admin_token` (7-day expiry, httpOnly, secure, sameSite=strict), edge-safe. Login: constant-time compare, 5 tries/IP/15 min + 30/instance, randomised failure delay. `/api/auth/check` uses the session.
 * **Middleware:** verifies the session for `/admin` and all mutating APIs, guards `/api/admin/**` + `?all=1` reads, enforces same-origin for cookie writes, 25 MB body cap. Public routes: contact, auth/login, auth/logout, push/subscribe, views, analytics/track, chat, mcp (bearer), mcp/public, match.
 * **Rate limits:** [`rateLimit.ts`](file:///e:/my-portfolio/src/lib/rateLimit.ts) sliding window per route+IP (per serverless instance). Contact 3/h, views 60/h (+1 view per post/IP/30 min), analytics 300/h, push 10/h, chat 60/h, match 30/h, public MCP 120/h (requests and tool calls, each batch entry counts), admin MCP 300/h (10 bad tokens/15 min lockout), admin writes 120/min.
-* **Validation & audit:** [`audit.ts`](file:///e:/my-portfolio/src/lib/audit.ts) (`sanitizeMongo`, `pickFields`, `isObjectId`, `writeErrorResponse`, audit logger) + `AuditLog` model (180-day TTL, hashed IP). Viewable at `/admin/security` / `GET /api/admin/audit`. Contact form: honeypot + 2.5 s minimum fill time; `GET /api/contact` is admin-only. Push subscriber count is admin-only.
+* **Validation & audit:** [`audit.ts`](file:///e:/my-portfolio/src/lib/server/audit.ts) (`sanitizeMongo`, `pickFields`, `isObjectId`, `writeErrorResponse`, audit logger) + `AuditLog` model (180-day TTL, hashed IP). Viewable at `/admin/security` / `GET /api/admin/audit`. Contact form: honeypot + 2.5 s minimum fill time; `GET /api/contact` is admin-only. Push subscriber count is admin-only.
 * **Headers:** HSTS preload, nosniff, X-Frame-Options SAMEORIGIN, Referrer-Policy, Permissions-Policy (microphone=self), COOP, CSP (self + jsDelivr/Hugging Face for smart search, GitHub API; frame-src allows any https origin for project live demos, while content iframes stay limited to the sanitizer allow-list). Admin pages: `no-store` + noindex.
-* **Drafts:** [`visibility.ts`](file:///e:/my-portfolio/src/lib/visibility.ts) — public APIs, pages (404), chatbot, sitemap, llms.txt and JSON-LD show published content only; admin fetches use `?all=1`. Sitemap bug fixed (blog posts were never listed).
+* **Drafts:** [`visibility.ts`](file:///e:/my-portfolio/src/lib/server/visibility.ts) — public APIs, pages (404), chatbot, sitemap, llms.txt and JSON-LD show published content only; admin fetches use `?all=1`. Sitemap bug fixed (blog posts were never listed).
 * **ContentProtection** is mounted for public pages (off on `/admin` and `/resume`); inputs, chat and `[data-allow-select]` keep copy/paste.
 * **Chat insights:** `ChatLog` model (180-day TTL, hashed IP) written fire-and-forget by `/api/chat`; `GET /api/admin/chat-insights?days=` → `/admin/insights` (totals, top questions/topics, unanswered = content gaps, daily volume).
 * **GitHub activity:** `GET /api/github` (1 h cache, optional `GITHUB_TOKEN`) → `GitHubActivity.tsx` *Currently Building* on About.
@@ -256,7 +257,7 @@ my-portfolio/
 * **Removed (verified unused):** `lib/db.ts`, `lib/models/*`, `lib/auth.ts`, `components/theme-provider.tsx`, admin `AboutEditor`/`HomeEditor`/`BlogForm`/`AdminNav`, sections `FeaturedProjects`/`ProjectsSection`/`AboutPreview`/`Skills`/`ContactCTA`.
 
 ### 20. API Docs (OpenAPI + Swagger) & Shared Skill Picker — added 2026-10-22
-* **OpenAPI 3.1:** [`openapi.ts`](file:///e:/my-portfolio/src/lib/openapi.ts) documents all 26 API paths (48 operations), tagged Public / Recruiter / AI-MCP / Content / Admin / Analytics / Push, with `adminSession` cookie and `mcpBearer` security, rate limits and examples. Served at `GET /api/openapi.json` (CORS *, 1 h cache). **Update the spec whenever an API route changes.**
+* **OpenAPI 3.1:** [`openapi.ts`](file:///e:/my-portfolio/src/lib/server/openapi.ts) documents all 26 API paths (48 operations), tagged Public / Recruiter / AI-MCP / Content / Admin / Analytics / Push, with `adminSession` cookie and `mcpBearer` security, rate limits and examples. Served at `GET /api/openapi.json` (CORS *, 1 h cache). **Update the spec whenever an API route changes.**
 * **Swagger UI:** `/api-docs` (themed, swagger-ui-dist 5.17.14 from jsDelivr, loaded only on that page; CSP style-src allows jsDelivr).
 * **Skill picker:** [`SkillPicker.tsx`](file:///e:/my-portfolio/src/components/admin/SkillPicker.tsx) (+ `SkillIcon`) is shared by Admin → About (skills) and Admin → Home (tech marquee, stored as comma list of catalog names). Catalog [`skillData.ts`](file:///e:/my-portfolio/src/lib/skillData.ts) = 286 entries incl. AI coding agents, agent frameworks, RAG/vector, LLMOps/evals, inference/fine-tuning, modern web, backend SaaS, infra/security, data engineering. Never rename existing names (saved selections depend on them).
 
@@ -371,7 +372,7 @@ my-portfolio/
 | [`auth/check/route.ts`](file:///e:/my-portfolio/src/app/api/auth/check/route.ts) | `GET` | Validates admin status against `x-admin-secret` header using `@/lib/auth`. |
 | [`auth/login/route.ts`](file:///e:/my-portfolio/src/app/api/auth/login/route.ts) | `POST` | Validates credentials against `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Sets `admin_token` cookie. |
 | [`auth/logout/route.ts`](file:///e:/my-portfolio/src/app/api/auth/logout/route.ts) | `POST` | Invalidates session by setting an expired `admin_token` cookie with `maxAge: 0`. |
-| [`blog/route.ts`](file:///e:/my-portfolio/src/app/api/blog/route.ts) | `GET`, `POST`, `PUT`, `DELETE` | Full CRUD for blog posts. Handles multipart form data, parses Google Drive URLs, and uploads images to GitHub via `@/lib/githubUpload`. |
+| [`blog/route.ts`](file:///e:/my-portfolio/src/app/api/blog/route.ts) | `GET`, `POST`, `PUT`, `DELETE` | Full CRUD for blog posts. Handles multipart form data, parses Google Drive URLs, and uploads images to GitHub via `@/lib/server/githubUpload`. |
 | [`blog/[id]/route.ts`](file:///e:/my-portfolio/src/app/api/blog/[id]/route.ts) | `GET`, `PUT`, `DELETE` | Specific blog post lookups and mutations by MongoDB ID. |
 | [`chatbot/route.ts`](file:///e:/my-portfolio/src/app/api/chatbot/route.ts) | `GET`, `POST`, `PUT`, `DELETE` | CRUD endpoints for chatbot response rules, keyword arrays, quick replies, and suggested links. |
 | [`contact/route.ts`](file:///e:/my-portfolio/src/app/api/contact/route.ts) | `POST`, `GET` | Handles contact form submissions with an in-memory IP rate limiter (max 3 messages per hour). Saves messages to MongoDB `Contact` model. |
@@ -379,7 +380,7 @@ my-portfolio/
 | [`projects/route.ts`](file:///e:/my-portfolio/src/app/api/projects/route.ts) | `GET`, `POST`, `PUT`, `DELETE` | CRUD for portfolio projects. Supports lookup by slug or ID, image upload to GitHub, and Google Drive thumbnail conversion. |
 | [`push/subscribe/route.ts`](file:///e:/my-portfolio/src/app/api/push/subscribe/route.ts) | `POST` | Stores or updates Web Push subscriptions (`endpoint`, `p256dh`, `auth`) in the MongoDB `Subscription` collection. |
 | [`push/broadcast/route.ts`](file:///e:/my-portfolio/src/app/api/push/broadcast/route.ts) | `GET`, `POST` | `GET` returns subscriber count. `POST` transmits push messages using VAPID keys via `web-push`, automatically pruning expired/unregistered endpoints. |
-| [`chat/route.ts`](file:///e:/my-portfolio/src/app/api/chat/route.ts) | `POST` (public) | Free portfolio assistant (`src/lib/chatEngine.ts`) answering from live CMS content; rate-limited per IP. |
+| [`chat/route.ts`](file:///e:/my-portfolio/src/app/api/chat/route.ts) | `POST` (public) | Free portfolio assistant (`src/lib/server/chatEngine.ts`) answering from live CMS content; rate-limited per IP. |
 | [`upload/route.ts`](file:///e:/my-portfolio/src/app/api/upload/route.ts) | `POST` (admin) | Image upload (PNG/JPG/WebP/SVG/GIF, ≤3 MB) to the GitHub assets repo; used for company logos. |
 | [`testimonials/route.ts`](file:///e:/my-portfolio/src/app/api/testimonials/route.ts) | `GET`, `POST`, `PUT`, `DELETE` | Testimonial CRUD. Public GET = published only; `?all=1` + admin cookie includes drafts. |
 | [`analytics/track/route.ts`](file:///e:/my-portfolio/src/app/api/analytics/track/route.ts) | `POST` (public) | Records a `PageVisit` (session id, path, previous path). |
@@ -434,15 +435,15 @@ my-portfolio/
 | :--- | :--- |
 | [`auth.ts`](file:///e:/my-portfolio/src/lib/auth.ts) | Helper function `isAuthenticated(req)` checking the `x-admin-secret` header against `process.env.ADMIN_SECRET`. |
 | [`clientCache.ts`](file:///e:/my-portfolio/src/lib/clientCache.ts) | In-memory and session storage cache providing instant 0ms data access across in-tab page transitions without redundant network roundtrips. Resets automatically on new tabs or tab close. |
-| [`publicData.ts`](file:///e:/my-portfolio/src/lib/publicData.ts) | Server-only `getHeroData()` (React `cache`) returning the same JSON shape as `/api/hero`. |
-| [`revalidate.ts`](file:///e:/my-portfolio/src/lib/revalidate.ts) | `revalidatePublicPages()` — purges ISR-cached public pages and the `public-data` cache tag after CMS edits. |
-| [`publicCache.ts`](file:///e:/my-portfolio/src/lib/publicCache.ts) | `cachedPublic(key, fn)` — `unstable_cache` wrapper for draft-free public DB reads (tag `public-data`). |
+| [`publicData.ts`](file:///e:/my-portfolio/src/lib/server/publicData.ts) | Server-only `getHeroData()` (React `cache`) returning the same JSON shape as `/api/hero`. |
+| [`revalidate.ts`](file:///e:/my-portfolio/src/lib/server/revalidate.ts) | `revalidatePublicPages()` — purges ISR-cached public pages and the `public-data` cache tag after CMS edits. |
+| [`publicCache.ts`](file:///e:/my-portfolio/src/lib/server/publicCache.ts) | `cachedPublic(key, fn)` — `unstable_cache` wrapper for draft-free public DB reads (tag `public-data`). |
 | [`topics.ts`](file:///e:/my-portfolio/src/lib/topics.ts) | Shared blog/project topic taxonomy (`TOPICS`) + helpers; public filter tabs only offer these. Admin picks them via `TopicChips`. |
-| [`useIdleReady.ts`](file:///e:/my-portfolio/src/lib/useIdleReady.ts) | `useIdleReady()` — true once the page has loaded and the browser is idle; gates heavy WebGL effects. |
-| [`connectToDB.ts`](file:///e:/my-portfolio/src/lib/connectToDB.ts) | **Active Mongoose connector.** Configures Google/Cloudflare DNS servers, manages cached connection pool, and connects to the `portfolio` database. |
+| [`useIdleReady.ts`](file:///e:/my-portfolio/src/hooks/useIdleReady.ts) | `useIdleReady()` — true once the page has loaded and the browser is idle; gates heavy WebGL effects. |
+| [`connectToDB.ts`](file:///e:/my-portfolio/src/lib/server/connectToDB.ts) | **Active Mongoose connector.** Configures Google/Cloudflare DNS servers, manages cached connection pool, and connects to the `portfolio` database. |
 | [`db.ts`](file:///e:/my-portfolio/src/lib/db.ts) | Legacy database connection utility (kept for backward compatibility; prefer `connectToDB.ts`). |
-| [`githubUpload.ts`](file:///e:/my-portfolio/src/lib/githubUpload.ts) | GitHub REST API integration for uploading binary files (`uploadToGithub`) and deleting files (`deleteFromGithub`). |
-| [`markdownProcessor.ts`](file:///e:/my-portfolio/src/lib/markdownProcessor.ts) | Unified / Remark / Rehype pipeline converting raw markdown to sanitized HTML with KaTeX math and automatic heading IDs. |
+| [`githubUpload.ts`](file:///e:/my-portfolio/src/lib/server/githubUpload.ts) | GitHub REST API integration for uploading binary files (`uploadToGithub`) and deleting files (`deleteFromGithub`). |
+| [`markdownProcessor.ts`](file:///e:/my-portfolio/src/lib/server/markdownProcessor.ts) | Unified / Remark / Rehype pipeline converting raw markdown to sanitized HTML with KaTeX math and automatic heading IDs. |
 | [`skillData.ts`](file:///e:/my-portfolio/src/lib/skillData.ts) | Master taxonomy of technical skills categorized into AI/ML, Backend, Databases, and DevOps with React Icons and brand colors. |
 | [`utils.ts`](file:///e:/my-portfolio/src/lib/utils.ts) | `cn(...)` (`clsx` + `tailwind-merge`), `safeUrl()` (only http(s)/mailto/tel/relative links — use for every CMS link), `formatDate()`. |
 | [`sessionKeys.ts`](file:///e:/my-portfolio/src/lib/sessionKeys.ts) | sessionStorage keys shared between routes (e.g. `TAILORED_JD_KEY`: /match → /resume/tailored). |
@@ -485,7 +486,7 @@ my-portfolio/
 5. **DOMPurify / ESM Crash:**
    - Do not reintroduce `isomorphic-dompurify` directly in client components; it causes server-side rendering crashes in Vercel Node 18/20 environments. Use the unified pipeline or lightweight regex sanitizers.
 6. **Server-only modules:**
-   - Server modules in `src/lib` (DB, content pipeline, chat/job engines, MCP, audit, caches, visibility, OpenAPI) start with `import "server-only";`, so importing one from a `"use client"` component fails the build instead of shipping server code to the browser. Add it to any new server module.
+   - Server modules in `src/lib/server/` (DB, content pipeline, chat/job engines, MCP, audit, caches, visibility, OpenAPI) start with `import "server-only";`, so importing one from a `"use client"` component fails the build instead of shipping server code to the browser. Add it to any new server module.
    - Exceptions: `adminAuth.ts` and `rateLimit.ts` are imported by Edge middleware, so they stay unguarded; `utils.ts`, `driveMedia.ts`, `clientCache.ts`, `sessionKeys.ts`, `topics.ts`, `skillData.ts`, `semanticSearch.ts` are shared with the browser.
 
 ---

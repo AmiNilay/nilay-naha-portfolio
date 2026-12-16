@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { BellRing, Loader2, CheckCircle } from "lucide-react";
-import Toast from "./Toast";
+import Toast from "@/components/ui/Toast";
 
 const PUSH_SW_URL = "/push-sw.js";
 const PUSH_SW_SCOPE = "/push/";

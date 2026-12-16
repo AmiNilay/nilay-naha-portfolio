@@ -126,7 +126,7 @@ When Claude Code or any agent compacts or summarizes conversation context, the f
    - Security headers + CSP live in `next.config.js` `headers()`. Adding a new third-party script, iframe or fetch origin requires updating the CSP.
    - Drafts are never public: use [`@/lib/visibility`](file:///e:/my-portfolio/src/lib/visibility.ts) filters (posts `published: true`; projects `status !== "Draft"`); drafts only with `?all=1` + admin cookie.
 4. **Content Protection Guard:**
-   - [`ContentProtection.tsx`](file:///e:/my-portfolio/src/components/ui/ContentProtection.tsx) enforces anti-theft rules (disabling context menu, image dragging, text selection, and devtool shortcuts). Do not disable or circumvent this guard unless explicitly asked by the user.
+   - [`ContentProtection.tsx`](file:///e:/my-portfolio/src/components/features/ContentProtection.tsx) enforces anti-theft rules (disabling context menu, image dragging, text selection, and devtool shortcuts). Do not disable or circumvent this guard unless explicitly asked by the user.
 
 ### C. Asset Storage & File Uploads
 1. **GitHub Dedicated CDN Repo:**

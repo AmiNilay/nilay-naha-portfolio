@@ -248,7 +248,12 @@ function rehypeRichContent() {
       if (typeof props.style === "string") props.style = cleanStyle(props.style);
 
       if (tag === "style") {
-        node.children = [{ type: "text", value: scopeCss(textOf(node)) }];
+        // <style> is raw text when serialized, so a "</style" in it would close the
+        // element early and emit what follows as live HTML. scopeCss() strips CSS
+        // comments *after* the HTML parser ran, which can create one
+        // ("<//*x*/style>" → "</style>"). Escape every "<" as the CSS escape
+        // \3c — identical inside CSS strings/content, inert to the HTML parser.
+        node.children = [{ type: "text", value: scopeCss(textOf(node)).replace(/</g, "\\3c ") }];
         return SKIP;
       }
 

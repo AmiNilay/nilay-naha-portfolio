@@ -105,7 +105,12 @@ const WELCOME: Message = {
     "Hi, I'm Nilay's assistant 👋\n\nI can answer questions about his **projects**, **experience**, **skills** and **education** — or share his résumé and contact details. What would you like to know?",
 };
 
-const RESUME_PATTERN = /\b(resume|résumé|cv|curriculum vitae)\b/i;
+// Unicode-aware word boundaries: `\b` treats "é" as a non-word char, so the old
+// /\b(...résumé...)\b/ never matched "résumé" at the end of a word.
+// r[eé]sum[eé] covers resume, résumé, resumé and résume. No lookbehind (older
+// iOS Safari throws on it at parse time, which would break the whole chatbot).
+// Built with RegExp() because tsconfig targets ES5, which rejects the `u` flag in literals.
+const RESUME_PATTERN = new RegExp(String.raw`(?:^|[^\p{L}\p{N}_])(r[eé]sum[eé]|cv|curriculum vitae)(?=$|[^\p{L}\p{N}_])`, "iu");
 const IDLE_SLEEP_MS = 45_000;
 
 // Offline fallback only: simple keyword overlap against the curated rules.

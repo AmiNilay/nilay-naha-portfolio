@@ -153,6 +153,9 @@ const DROP_TAGS = new Set([
 // Shared with the client components that render legacy iframe embeds.
 const IFRAME_HOSTS = EMBED_IFRAME_HOSTS;
 
+// SVG animation elements (hast keeps SVG tag case, compared lower-cased).
+const SMIL_TAGS = new Set(["animate", "set", "animatemotion", "animatetransform", "discard"]);
+
 const BAD_URL = /^(javascript|vbscript|data:(?!image\/(png|jpe?g|gif|webp|avif|svg\+xml)))/i;
 // Browsers ignore tabs/newlines/control chars inside a URL scheme ("java\tscript:"),
 // so strip them before testing or the check can be bypassed.
@@ -244,6 +247,19 @@ function rehypeRichContent() {
       }
       for (const key of ["href", "src", "poster", "xLinkHref"]) {
         if (typeof props[key] === "string" && isBadUrl(props[key])) delete props[key];
+      }
+
+      // SVG SMIL can rewrite attributes at runtime, e.g.
+      // <animate attributeName="href" values="javascript:…">, which the URL
+      // checks above never see. Drop animations that target link/source
+      // attributes or carry a dangerous URL in any value they animate to.
+      if (SMIL_TAGS.has(tag) && parent && index !== undefined) {
+        const target = String(props.attributeName || "").toLowerCase();
+        const animated = ["values", "to", "from", "by"].map((k) => String(props[k] ?? ""));
+        if (/href|src|action|^on/.test(target) || animated.some((v) => v.split(";").some((part) => isBadUrl(part.trim())))) {
+          parent.children.splice(index, 1);
+          return [SKIP, index];
+        }
       }
       if (typeof props.style === "string") props.style = cleanStyle(props.style);
 

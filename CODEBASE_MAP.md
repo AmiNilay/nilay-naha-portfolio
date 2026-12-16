@@ -471,7 +471,7 @@ my-portfolio/
 | [`Project.ts`](file:///e:/my-portfolio/src/models/Project.ts) | `projects` | `title`, `slug` (unique), `description`, `image`, `gDriveImage`, `tags[]`, `githubLink`, `liveLink`, `appLink`, `role`, `status`, `frameStyle`, `featured`, `publishDate`, `relatedBlog`. |
 | [`Subscription.ts`](file:///e:/my-portfolio/src/models/Subscription.ts) | `subscriptions` | `endpoint` (unique push service URL), `keys: { p256dh, auth }`. |
 | [`Testimonial.ts`](file:///e:/my-portfolio/src/models/Testimonial.ts) | `testimonials` | `name`, `role`, `company`, `relationship`, `quote`, `avatarUrl`, `linkedinUrl`, `published`, `order`. |
-| [`PageVisit.ts`](file:///e:/my-portfolio/src/models/PageVisit.ts) | `pagevisits` | `sessionId`, `path`, `referrerPath` (null = entry page), timestamps. |
+| [`PageVisit.ts`](file:///e:/my-portfolio/src/models/PageVisit.ts) | `pagevisits` | `sessionId`, `path`, `referrerPath` (null = entry page), timestamps. Auto-expires after 180 days (TTL on `createdAt`; `ensurePageVisitRetention()` migrates the old plain index). |
 
 ---
 

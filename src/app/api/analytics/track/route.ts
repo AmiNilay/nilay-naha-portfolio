@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDB } from "@/lib/connectToDB";
-import PageVisit from "@/models/PageVisit";
+import PageVisit, { ensurePageVisitRetention } from "@/models/PageVisit";
 import { rateLimit, HOUR } from "@/lib/rateLimit";
 
 export async function POST(req: NextRequest) {
@@ -15,6 +15,7 @@ export async function POST(req: NextRequest) {
     }
 
     await connectToDB();
+    void ensurePageVisitRetention(); // once per instance; never delays or fails the request
     await PageVisit.create({
       sessionId: sessionId.slice(0, 64),
       path: path.slice(0, 200),

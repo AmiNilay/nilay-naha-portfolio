@@ -10,6 +10,8 @@ const ChatbotSchema = new Schema(
       type: String, 
       required: true 
     }, // The bot's response
+    quickReplies: { type: [String], default: [] }, // Suggested follow-up chips
+    links: { type: [{ label: String, url: String }], default: [] }, // CTA buttons under the answer
   },
   { timestamps: true }
 );

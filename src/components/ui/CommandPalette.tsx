@@ -29,12 +29,12 @@ type SmartStatus = "off" | "loading" | "ready" | "error";
 
 // Page descriptions give smart search something to match meaning against.
 const PAGE_ITEMS: SearchItem[] = [
-  { id: "page:/", kind: "page", url: "/", title: "Home", text: "Introduction, profile, tech stack and résumé" },
+  { id: "page:/", kind: "page", url: "/", title: "Home", text: "Introduction, profile, tech stack and resume" },
   { id: "page:/projects", kind: "page", url: "/projects", title: "Projects", text: "Portfolio of apps and software built" },
   { id: "page:/blog", kind: "page", url: "/blog", title: "Blog", text: "Articles and technical writing" },
   { id: "page:/about", kind: "page", url: "/about", title: "About", text: "Experience, education, skills, certifications and recommendations" },
   { id: "page:/contact", kind: "page", url: "/contact", title: "Contact", text: "Email, LinkedIn, hire, get in touch, message" },
-  { id: "page:/match", kind: "page", url: "/match", title: "Job Match", text: "Recruiters: compare a job description with his skills and get a tailored résumé" },
+  { id: "page:/match", kind: "page", url: "/match", title: "Job Match", text: "Recruiters: compare a job description with his skills and get a tailored resume" },
 ];
 
 const strip = (s?: string) =>

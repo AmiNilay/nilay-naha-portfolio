@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import TailoredResumeClient from "./TailoredResumeClient";
 
 export const metadata: Metadata = {
-  title: "Tailored Résumé",
-  description: "A one-page résumé of Nilay Naha, reordered for a specific job description and built from his live portfolio.",
+  title: "Tailored Resume",
+  description: "A one-page resume of Nilay Naha, reordered for a specific job description and built from his live portfolio.",
   robots: { index: false },
 };
 

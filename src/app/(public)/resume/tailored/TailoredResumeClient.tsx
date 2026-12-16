@@ -54,7 +54,7 @@ export default function TailoredResumeClient() {
     })
       .then((r) => r.json())
       .then((data) => {
-        if (!data.resume) throw new Error(data.error || "Could not build the résumé");
+        if (!data.resume) throw new Error(data.error || "Could not build the resume");
         setResume(data.resume);
         setTailored(!!data.match);
       })

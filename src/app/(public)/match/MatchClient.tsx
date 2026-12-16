@@ -181,7 +181,7 @@ export default function MatchClient() {
                 onClick={openTailored}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-[#0F766E] dark:bg-[#F59E0B] text-white dark:text-[#0B0F14] hover:opacity-90"
               >
-                <FileText className="w-4 h-4" /> Get a résumé tailored to this role
+                <FileText className="w-4 h-4" /> Get a resume tailored to this role
               </button>
               <Link
                 href="/contact"

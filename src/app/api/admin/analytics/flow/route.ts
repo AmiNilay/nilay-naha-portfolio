@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDB } from "@/lib/connectToDB";
 import PageVisit from "@/models/PageVisit";
+import { isAdminRequest } from "@/lib/adminAuth";
 
 export const dynamic = "force-dynamic";
+
+// Upper bound on visits loaded per request (most recent first) so a long range
+// can't pull an unbounded collection into memory.
+const MAX_VISITS = 50_000;
 
 interface NodeStats {
   path: string;
@@ -11,17 +16,25 @@ interface NodeStats {
   exits: number;
 }
 
+// Admin-only (middleware guards /api/admin/**; re-checked here as defence in depth).
 export async function GET(req: NextRequest) {
+  if (!(await isAdminRequest(req))) {
+    return NextResponse.json({ error: "Unauthorized Access" }, { status: 401 });
+  }
   try {
     await connectToDB();
 
     const days = Math.min(365, Math.max(1, Number(req.nextUrl.searchParams.get("days")) || 30));
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
-    const visits = await PageVisit.find({ createdAt: { $gte: since } })
-      .select("sessionId path referrerPath createdAt")
-      .sort({ createdAt: 1 })
-      .lean();
+    // Newest MAX_VISITS, then back to chronological order for the session walk.
+    const visits = (
+      await PageVisit.find({ createdAt: { $gte: since } })
+        .select("sessionId path referrerPath createdAt")
+        .sort({ createdAt: -1 })
+        .limit(MAX_VISITS)
+        .lean()
+    ).reverse();
 
     const nodes = new Map<string, NodeStats>();
     const edges = new Map<string, { from: string; to: string; count: number }>();
@@ -58,6 +71,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       rangeDays: days,
+      truncated: visits.length === MAX_VISITS,
       totalSessions: lastPathBySession.size,
       totalPageViews: visits.length,
       nodes: nodeList,

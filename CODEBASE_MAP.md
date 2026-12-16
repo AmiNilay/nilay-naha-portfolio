@@ -96,7 +96,7 @@ my-portfolio/
     │   ├── projects/            # ProjectCaseStudy, ProjectDemo
     │   ├── providers/           # ThemeProvider wrapper
     │   ├── sections/            # Hero, FeaturedProjects, Skills, ContactCTA
-    │   └── ui/                  # Primitives: Button, Toast, MediaFrame, ScrollRow, CompanyLogo
+    │   └── ui/                  # Primitives: Toast, MediaFrame, ScrollRow, CompanyLogo
     ├── hooks/                   # Client React hooks (useIdleReady)
     ├── lib/                     # Shared helpers safe on client/Edge: adminAuth, rateLimit, driveMedia, utils, caches
     │   └── server/              # `server-only` modules: connectToDB, githubUpload, markdownProcessor, chat/job engines, MCP, audit, visibility, OpenAPI
@@ -421,7 +421,6 @@ my-portfolio/
 * [`Skills.tsx`](file:///e:/my-portfolio/src/components/sections/Skills.tsx): Category-based skill grid with technology icons and proficiency badges.
 
 #### UI, Feature & Effect Components (`src/components/ui/` primitives, `features/` widgets, `effects/` cursor effects)
-* [`Button.tsx`](file:///e:/my-portfolio/src/components/ui/Button.tsx): Reusable button with variants (`primary`, `outline`, `ghost`, `secondary`).
 * [`Chatbot.tsx`](file:///e:/my-portfolio/src/components/chatbot/Chatbot.tsx): Portfolio assistant widget with the human avatar (`src/components/chatbot/`), Claude-style chat window, emotions and optional sounds. Answers come from `/api/chat` (see Core Subsystem 4).
 * [`CommandPalette.tsx`](file:///e:/my-portfolio/src/components/features/CommandPalette.tsx): Global `Cmd+K` / `Ctrl+K` spotlight modal search for instant page navigation and blog search.
 * [`ContentProtection.tsx`](file:///e:/my-portfolio/src/components/features/ContentProtection.tsx): Anti-theft module disabling context menu, text selection, image drag, and devtools shortcut keys.
@@ -498,7 +497,7 @@ my-portfolio/
 
 | Date & time (IST) | Change |
 | :--- | :--- |
-| 2026-12-16 | Folder-structure pass: `components/ui/` split into `ui/` (primitives), `features/` (CommandPalette, ContentProtection, PushNotificationButton, SkillKeyboard) and `effects/` (CursorTrail, GhostCursor); the 14 `server-only` modules moved to `src/lib/server/`; `useIdleReady` moved to `src/hooks/`; non-agent docs (RULES, PROJECT_DOCUMENTATION, STANDOUT_FEATURES, AI_CONTENT_PROMPT) moved to `docs/`. Agent-loaded files (README, CLAUDE, AGENTS, GEMINI, CODEBASE_MAP) stay in the root. |
+| 2026-12-16 | Folder-structure pass: `components/ui/` split into `ui/` (primitives), `features/` (CommandPalette, ContentProtection, PushNotificationButton, SkillKeyboard) and `effects/` (CursorTrail, GhostCursor); the 14 `server-only` modules moved to `src/lib/server/`; `useIdleReady` moved to `src/hooks/`; non-agent docs (RULES, PROJECT_DOCUMENTATION, STANDOUT_FEATURES, AI_CONTENT_PROMPT) moved to `docs/`. Agent-loaded files (README, CLAUDE, AGENTS, GEMINI, CODEBASE_MAP) stay in the root. Removed unused `ui/Button.tsx` (no importers). |
 | 2026-12-16 | Bug-fix pass (each on its own `fix/*` branch, merged): chatbot quickReplies/links persisted; blog `featured`; partial PUT `/api/blog/[id]`; clearable CMS fields; GitHub asset cleanup; login lockout; shared chat limiter; no internal error leaks; résumé trigger matches "résumé"; sanitized client fallbacks (`?render=1`); MCP relatedBlog ids + sanitized/validated writes; analytics admin check + cap; views on published posts only; PageVisit 180-day TTL; sanitizer fixes (style breakout, SVG SMIL), `SafeEmbed` + `sanitizeHeroHtml` for raw HTML fields; CSP frame-src https: for demos; per-call public MCP quota; `/resume` serves the live résumé. Removed unused files: 9 components, `lib/sanitize.ts`, `src/types/`, duplicate `postcss.config.mjs`, empty `public/resume.pdf`, unreferenced `public/images`, `public/sounds`, `public/uploads`. |
 | 2026-10-29 00:14 | Project page overlaps: floating title bar moved from `top-16` (under the ~90px navbar) to `top-[84px] sm:top-[92px]`; sidebar `sticky top-40` capped at `max-h-[calc(100dvh-11rem)]` with internal scroll so it no longer slides under the navbar. Added portfolio itself as a project (`/projects/nilay-naha-portfolio`, CMS data). Verified: `tsc`. |
 | 2026-10-29 00:05 | Topic filter bars scroll: new [`ScrollRow`](file:///e:/my-portfolio/src/components/ui/ScrollRow.tsx) (left/right arrow buttons + edge fades only when overflowing, wheel→horizontal, active pill kept in view via `data-active`) used on Blog and Projects; blog bar was clipped after "Backend & APIs" because the flex child couldn't shrink. Verified: `tsc`. |

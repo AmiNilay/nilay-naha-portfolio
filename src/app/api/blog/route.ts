@@ -7,6 +7,8 @@ import Post from "@/models/Post";
 import { uploadToGithub, deleteFromGithub } from "@/lib/githubUpload";
 import { driveImageUrl } from "@/lib/driveMedia";
 import { includeDrafts, PUBLISHED_POST } from "@/lib/visibility";
+import { processContent } from "@/lib/markdownProcessor";
+import { rateLimit, MINUTE } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -43,7 +45,15 @@ export async function GET(req: Request  ) {
     }
     if (slug) {
       const post = await Post.findOne({ slug, ...scope });
-      return post ? NextResponse.json({ post }) : NextResponse.json({ error: "Not found" }, { status: 404 });
+      if (!post) return NextResponse.json({ error: "Not found" }, { status: 404 });
+      // ?render=1 → also return the body as sanitized HTML (same pipeline as the
+      // server-rendered page) for the client fallback; never inject raw content.
+      if (searchParams.get("render") === "1") {
+        const limited = rateLimit(req, "blog-render", 60, MINUTE);
+        if (limited) return limited;
+        return NextResponse.json({ post, html: await processContent(post.content || "") });
+      }
+      return NextResponse.json({ post });
     }
 
     const posts = await Post.find(scope).sort({ publishDate: -1, createdAt: -1 });

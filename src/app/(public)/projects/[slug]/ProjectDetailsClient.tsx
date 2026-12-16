@@ -122,14 +122,17 @@ export default function ProjectDetailsClient({ initialData = null }: ProjectDeta
         setNextProject(currentIndex < projects.length - 1 ? projects[currentIndex + 1] : null);
 
         // Fallback path (server-side rendering normally already supplies
-        // `initialData.processedHTML` for every request — this only runs if
-        // that's missing). Markdown-to-HTML processing (unified/remark/
-        // rehype/katex/highlight.js) is deliberately kept server-only: that
-        // pipeline is large (~100KB+) and must never ship in this client
-        // bundle, so raw content is shown as-is here rather than reprocessed
-        // in the browser.
-        const rawContent = currentProject.description || currentProject.content || "";
-        setProcessedHTML(rawContent);
+        // `initialData.processedHTML` — this only runs if that's missing).
+        // Markdown processing stays server-only (large pipeline), so ask the
+        // API for the sanitized HTML. Raw content is never injected: it is
+        // unprocessed Markdown and bypasses the sanitizer.
+        try {
+          const htmlRes = await fetch(`/api/projects?slug=${encodeURIComponent(currentProject.slug)}&render=1`);
+          const htmlData = htmlRes.ok ? await htmlRes.json() : null;
+          setProcessedHTML(typeof htmlData?.html === "string" ? htmlData.html : "");
+        } catch {
+          setProcessedHTML("");
+        }
 
         // Fetch linked blog publication if available
         if (currentProject.relatedBlog) {

@@ -5,6 +5,8 @@ import { cachedPublic } from "@/lib/publicCache";
 import { audit, writeErrorResponse } from "@/lib/audit";
 import { includeDrafts, PUBLISHED_PROJECT } from "@/lib/visibility";
 import Project from "@/models/Project";
+import { processContent } from "@/lib/markdownProcessor";
+import { rateLimit, MINUTE } from "@/lib/rateLimit";
 import { uploadToGithub, deleteFromGithub } from "@/lib/githubUpload";
 
 export const dynamic = "force-dynamic";
@@ -84,7 +86,14 @@ export async function GET(req: Request  ) {
 
     if (slug) {
       const project = await Project.findOne({ slug, ...scope });
-      return project ? NextResponse.json({ project }) : NextResponse.json({ error: "Not Found" }, { status: 404 });
+      if (!project) return NextResponse.json({ error: "Not Found" }, { status: 404 });
+      // ?render=1 → also return the description as sanitized HTML for the client fallback.
+      if (searchParams.get("render") === "1") {
+        const limited = rateLimit(req, "project-render", 60, MINUTE);
+        if (limited) return limited;
+        return NextResponse.json({ project, html: await processContent(project.description || project.content || "") });
+      }
+      return NextResponse.json({ project });
     }
 
     if (id) {

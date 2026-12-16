@@ -11,6 +11,7 @@ const PostSchema = new Schema(
     category: String,
     tags: [String],
     published: { type: Boolean, default: false },
+    featured: { type: Boolean, default: false }, // Starred in Admin → Blog
     readTime: String,
     publishDate: { type: Date, default: Date.now }, // Sort key for lists; set from the admin editor
     views: { type: Number, default: 0 },

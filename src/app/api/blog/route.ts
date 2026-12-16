@@ -83,6 +83,7 @@ export async function POST(req: Request) {
       relatedProject: relatedProject || "", // ✅ Save
       // Editor's "Publishing State": drafts unless explicitly published.
       published: formData.get("published") === "true",
+      featured: formData.get("featured") === "true",
       tags: parseTags(formData.get("tags")),
       publishDate: publishDate ? new Date(publishDate) : new Date(),
       readTime: Math.ceil(content.split(/\s+/).length / 200) || 5,
@@ -115,6 +116,7 @@ export async function PUT(req: Request) {
 
     if (formData.has("relatedProject")) post.relatedProject = formData.get("relatedProject") as string; // ✅ Update
     if (formData.has("published")) post.published = formData.get("published") === "true";
+    if (formData.has("featured")) post.featured = formData.get("featured") === "true";
     if (formData.has("tags")) post.tags = parseTags(formData.get("tags"));
 
     const gDriveImage = formData.get("gDriveImage") as string;

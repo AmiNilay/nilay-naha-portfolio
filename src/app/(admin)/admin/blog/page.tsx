@@ -102,7 +102,8 @@ export default function AdminBlogPage() {
       const formData = new FormData();
       formData.append("id", post._id);
       formData.append("featured", String(!post.featured));
-      await fetch("/api/blog", { method: "PUT", body: formData });
+      const res = await fetch("/api/blog", { method: "PUT", body: formData });
+      if (!res.ok) throw new Error(`Featured update failed (${res.status})`);
     } catch (error) {
       setPosts(posts.map((p) => (p._id === post._id ? { ...p, featured: post.featured } : p)));
       setToast({ message: "Failed to update featured status", type: "error" });

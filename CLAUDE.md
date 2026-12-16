@@ -166,7 +166,7 @@ When Claude Code or any agent compacts or summarizes conversation context, the f
 1. **Sanitization & IDs:**
    - Markdown articles and project details use Unified / Remark / Rehype pipeline in [`src/lib/server/markdownProcessor.ts`](file:///e:/my-portfolio/src/lib/server/markdownProcessor.ts).
    - Headings must receive auto-generated slug IDs to maintain sticky Table of Contents functionality.
-2. **Rich HTML/CSS + media:** the processor accepts sanitised HTML, inline styles, scoped `<style>` blocks (prefixed with `.rich-content`), design classes from the "Rich content" section of `globals.css`, and media lines `::image|gif|video|embed[Caption](url)` or bare Drive/YouTube links. Scripts, forms, event handlers and non-whitelisted iframes are stripped. Keep [`AI_CONTENT_PROMPT.md`](file:///e:/my-portfolio/AI_CONTENT_PROMPT.md) in sync with any change to what is supported.
+2. **Rich HTML/CSS + media:** the processor accepts sanitised HTML, inline styles, scoped `<style>` blocks (prefixed with `.rich-content`), design classes from the "Rich content" section of `globals.css`, and media lines `::image|gif|video|embed[Caption](url)` or bare Drive/YouTube links. Scripts, forms, event handlers and non-whitelisted iframes are stripped. Keep [`docs/AI_CONTENT_PROMPT.md`](file:///e:/my-portfolio/docs/AI_CONTENT_PROMPT.md) in sync with any change to what is supported.
 
 ---
 

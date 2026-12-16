@@ -44,7 +44,7 @@ export function ContentSyntaxHint() {
       Markdown or HTML/CSS. Media from Google Drive (share: &ldquo;Anyone with the link&rdquo;) on its own line:{" "}
       <code>::image[Caption](link)</code> · <code>::gif[Caption](link)</code> · <code>::video[Caption](link)</code>{" "}
       — or paste a bare Drive / YouTube link. Classes: <code>callout tip</code>, <code>card</code>, <code>grid-2</code>,{" "}
-      <code>stat</code>, <code>badge</code>, <code>gradient-text</code>, <code>timeline</code>. Full guide: AI_CONTENT_PROMPT.md
+      <code>stat</code>, <code>badge</code>, <code>gradient-text</code>, <code>timeline</code>. Full guide: docs/AI_CONTENT_PROMPT.md
     </p>
   );
 }

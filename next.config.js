@@ -39,7 +39,12 @@ const csp = [
   "media-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "connect-src 'self' blob: data: https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://api.github.com",
-  "frame-src 'self' https://drive.google.com https://docs.google.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://codepen.io https://codesandbox.io https://stackblitz.com https://cal.com https://app.cal.com",
+  // Any https origin: project "Try the live demo" embeds Hugging Face Spaces
+  // (*.hf.space), Replit and arbitrary deployed apps (see ProjectDemo.tsx).
+  // frame-src only governs what this site may frame; it grants framed pages no
+  // access to this origin. Iframes inside article content are still limited to
+  // the sanitizer's allow-list (EMBED_IFRAME_HOSTS in src/lib/driveMedia.ts).
+  "frame-src 'self' https:",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",

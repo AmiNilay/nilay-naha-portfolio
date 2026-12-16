@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getPublicKnowledge, searchPortfolio, stripPortfolioHtml, portfolioProjectTech } from "@/lib/chatEngine";
-import { matchJobDescription } from "@/lib/jobMatch";
-import { handleMcpRequest, methodNotAllowed, rpcError, type McpTool } from "@/lib/mcpProtocol";
+import { getPublicKnowledge, searchPortfolio, stripPortfolioHtml, portfolioProjectTech } from "@/lib/server/chatEngine";
+import { matchJobDescription } from "@/lib/server/jobMatch";
+import { handleMcpRequest, methodNotAllowed, rpcError, type McpTool } from "@/lib/server/mcpProtocol";
 import { createRateLimiter, hit, HOUR } from "@/lib/rateLimit";
 import { clientIp } from "@/lib/adminAuth";
 

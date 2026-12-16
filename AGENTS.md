@@ -11,7 +11,7 @@
 
 1. **Context First:** Check `CODEBASE_MAP.md` to see existing utilities, models, and routes before creating or modifying code. Never guess or duplicate existing functionality.
 2. **Database Invariant:**
-   - **Always** import `connectToDB` from `@/lib/connectToDB`.
+   - **Always** import `connectToDB` from `@/lib/server/connectToDB`.
    - **Never** import from `@/lib/db`.
    - **Always** import Mongoose models from `@/models/*` (`Post`, `Project`, `Hero`, `About`, `Subscription`, `Chatbot`).
    - **Never** import from `src/lib/models/*` (legacy schemas).
@@ -20,7 +20,7 @@
    - Any new public mutating endpoint (`POST`, `PUT`, `DELETE`) **must** be added to `publicApiRoutes` in `src/middleware.ts`.
    - Never disable or bypass `ContentProtection.tsx` (anti-theft media rules).
 4. **Asset Storage:**
-   - Primary asset uploads target the dedicated assets repository `AmiNilay/my-portfolio-assets` via `uploadToGithub` in `@/lib/githubUpload.ts`.
+   - Primary asset uploads target the dedicated assets repository `AmiNilay/my-portfolio-assets` via `uploadToGithub` in `@/lib/server/githubUpload.ts`.
    - When replacing an asset in CMS, call `deleteFromGithub(oldUrl)`.
    - Google Drive links must be parsed into thumbnail / embed URLs.
 5. **Always Pull Before Push:**

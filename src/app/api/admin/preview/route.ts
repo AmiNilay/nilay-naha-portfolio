@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { processContent } from "@/lib/markdownProcessor";
+import { processContent } from "@/lib/server/markdownProcessor";
 
 export const dynamic = "force-dynamic";
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { SITE_URL } from "@/lib/profileData";
+import { SITE_URL } from "@/lib/server/profileData";
 
 /**
  * Hand-written OpenAPI 3.1 description of every route under src/app/api.

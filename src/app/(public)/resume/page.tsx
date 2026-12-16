@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getHeroData } from "@/lib/publicData";
+import { getHeroData } from "@/lib/server/publicData";
 
 // Resolve on every request so a résumé replaced in the CMS applies immediately.
 export const dynamic = "force-dynamic";

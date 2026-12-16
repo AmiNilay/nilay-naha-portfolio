@@ -81,7 +81,7 @@ When Claude Code or any agent compacts or summarizes conversation context, the f
 | **Framework** | Next.js 14.2.35 (App Router) | All routes reside in `src/app`. No `pages/` directory. |
 | **Language** | TypeScript 5 (Strict Mode) | Zero type errors (`npx tsc --noEmit` must always pass). |
 | **Styling** | Tailwind CSS 3.3.0 | Use Tailwind classes; merge with `cn()` from `@/lib/utils`. |
-| **Database** | MongoDB Atlas via Mongoose 8.1.1 | Must use `@/lib/connectToDB` connection cache. |
+| **Database** | MongoDB Atlas via Mongoose 8.1.1 | Must use `@/lib/server/connectToDB` connection cache. |
 | **Animation** | Framer Motion 11.0.3 | Hardware-accelerated (`transform`, `opacity`). |
 | **PWA** | `next-pwa` + Web Push API | Manifest exclusions in `next.config.js` are mandatory. |
 | **Icons** | Lucide React + React Icons | `lucide-react` for UI; `react-icons` for brand & tech logos. |
@@ -92,7 +92,7 @@ When Claude Code or any agent compacts or summarizes conversation context, the f
 
 ### A. Database & Models Rule
 1. **Single Connection Point:**
-   - **ALWAYS** import `connectToDB` from [`@/lib/connectToDB`](file:///e:/my-portfolio/src/lib/connectToDB.ts).
+   - **ALWAYS** import `connectToDB` from [`@/lib/server/connectToDB`](file:///e:/my-portfolio/src/lib/server/connectToDB.ts).
    - **NEVER** call `mongoose.connect()` independently in route handlers.
    - The legacy `@/lib/db.ts` was deleted (2026-10-22); `connectToDB` is the only connection helper.
 2. **Active Schema Directory:**
@@ -122,15 +122,15 @@ When Claude Code or any agent compacts or summarizes conversation context, the f
 3. **Admin auth & security (2026-10-22):**
    - Admin session = HMAC-signed, expiring `admin_token` cookie from [`@/lib/adminAuth`](file:///e:/my-portfolio/src/lib/adminAuth.ts) (`createSessionToken`, `verifySessionToken`, `isAdminRequest`). Never store or compare the raw `ADMIN_SECRET` in cookies; no fallback secrets — fail closed.
    - Admin-only GETs must call `isAdminRequest` (middleware also guards `/api/admin/**` and `?all=1`). Cookie-authenticated writes must be same-origin (middleware enforces).
-   - Every public endpoint is rate-limited with [`@/lib/rateLimit`](file:///e:/my-portfolio/src/lib/rateLimit.ts); sanitize Mongo input with `sanitizeMongo` / `pickFields` / `isObjectId` from [`@/lib/audit`](file:///e:/my-portfolio/src/lib/audit.ts); log admin and MCP mutations to `AuditLog`.
+   - Every public endpoint is rate-limited with [`@/lib/rateLimit`](file:///e:/my-portfolio/src/lib/rateLimit.ts); sanitize Mongo input with `sanitizeMongo` / `pickFields` / `isObjectId` from [`@/lib/server/audit`](file:///e:/my-portfolio/src/lib/server/audit.ts); log admin and MCP mutations to `AuditLog`.
    - Security headers + CSP live in `next.config.js` `headers()`. Adding a new third-party script, iframe or fetch origin requires updating the CSP.
-   - Drafts are never public: use [`@/lib/visibility`](file:///e:/my-portfolio/src/lib/visibility.ts) filters (posts `published: true`; projects `status !== "Draft"`); drafts only with `?all=1` + admin cookie.
+   - Drafts are never public: use [`@/lib/server/visibility`](file:///e:/my-portfolio/src/lib/server/visibility.ts) filters (posts `published: true`; projects `status !== "Draft"`); drafts only with `?all=1` + admin cookie.
 4. **Content Protection Guard:**
    - [`ContentProtection.tsx`](file:///e:/my-portfolio/src/components/features/ContentProtection.tsx) enforces anti-theft rules (disabling context menu, image dragging, text selection, and devtool shortcuts). Do not disable or circumvent this guard unless explicitly asked by the user.
 
 ### C. Asset Storage & File Uploads
 1. **GitHub Dedicated CDN Repo:**
-   - Binary assets (images, resumes) are committed to the dedicated assets repository [`AmiNilay/my-portfolio-assets`](https://github.com/AmiNilay/my-portfolio-assets) via `uploadToGithub` in [`@/lib/githubUpload.ts`](file:///e:/my-portfolio/src/lib/githubUpload.ts).
+   - Binary assets (images, resumes) are committed to the dedicated assets repository [`AmiNilay/my-portfolio-assets`](https://github.com/AmiNilay/my-portfolio-assets) via `uploadToGithub` in [`@/lib/server/githubUpload.ts`](file:///e:/my-portfolio/src/lib/server/githubUpload.ts).
    - This keeps the main codebase repository completely decoupled from binary file bloat.
    - When an asset is replaced or deleted in the CMS, invoke `deleteFromGithub(oldUrl)`.
 2. **Always Pull Before Push Invariant:**
@@ -149,12 +149,12 @@ When Claude Code or any agent compacts or summarizes conversation context, the f
 
 ### E. AI Chatbot Development
 1. **Answer Engine Standards:**
-   - Answers come from [`src/lib/chatEngine.ts`](file:///e:/my-portfolio/src/lib/chatEngine.ts) via `POST /api/chat` — free, no LLM or API key. Factual answers must be composed from live CMS data, never hardcoded facts; curated `Chatbot` rules cover soft questions.
+   - Answers come from [`src/lib/server/chatEngine.ts`](file:///e:/my-portfolio/src/lib/server/chatEngine.ts) via `POST /api/chat` — free, no LLM or API key. Factual answers must be composed from live CMS data, never hardcoded facts; curated `Chatbot` rules cover soft questions.
    - Never make the assistant claim something the portfolio content doesn't support; unknown topics get an honest "not on the portfolio" reply.
    - Any modification must preserve the instant résumé trigger (`resume`, `cv`, `résumé`) in [`Chatbot.tsx`](file:///e:/my-portfolio/src/components/chatbot/Chatbot.tsx), which uses the live résumé from `/api/hero`.
 
 ### I. API Documentation
-1. Every API route is documented in [`src/lib/openapi.ts`](file:///e:/my-portfolio/src/lib/openapi.ts) (served at `/api/openapi.json`, UI at `/api-docs`). When adding or changing a route, update the spec in the same change.
+1. Every API route is documented in [`src/lib/server/openapi.ts`](file:///e:/my-portfolio/src/lib/server/openapi.ts) (served at `/api/openapi.json`, UI at `/api-docs`). When adding or changing a route, update the spec in the same change.
 
 ### G. Admin Theme
 1. The admin panel is **always light**: `(admin)/layout.tsx` + `AdminLayoutClient.tsx` strip the `dark` class while on `/admin` and restore the visitor's theme on exit. Never write the next-themes preference from admin.
@@ -164,7 +164,7 @@ When Claude Code or any agent compacts or summarizes conversation context, the f
 
 ### F. Markdown & KaTeX Rendering
 1. **Sanitization & IDs:**
-   - Markdown articles and project details use Unified / Remark / Rehype pipeline in [`src/lib/markdownProcessor.ts`](file:///e:/my-portfolio/src/lib/markdownProcessor.ts).
+   - Markdown articles and project details use Unified / Remark / Rehype pipeline in [`src/lib/server/markdownProcessor.ts`](file:///e:/my-portfolio/src/lib/server/markdownProcessor.ts).
    - Headings must receive auto-generated slug IDs to maintain sticky Table of Contents functionality.
 2. **Rich HTML/CSS + media:** the processor accepts sanitised HTML, inline styles, scoped `<style>` blocks (prefixed with `.rich-content`), design classes from the "Rich content" section of `globals.css`, and media lines `::image|gif|video|embed[Caption](url)` or bare Drive/YouTube links. Scripts, forms, event handlers and non-whitelisted iframes are stripped. Keep [`AI_CONTENT_PROMPT.md`](file:///e:/my-portfolio/AI_CONTENT_PROMPT.md) in sync with any change to what is supported.
 
@@ -175,9 +175,9 @@ When Claude Code or any agent compacts or summarizes conversation context, the f
 Before reporting any task complete or delivering code changes, perform the following verification steps:
 
 - [ ] **Type Check:** Run `npx tsc --noEmit` from the root directory. Ensure **zero** compile errors.
-- [ ] **Import Audit:** Ensure all models are imported from `@/models/*` and database connections use `@/lib/connectToDB`.
+- [ ] **Import Audit:** Ensure all models are imported from `@/models/*` and database connections use `@/lib/server/connectToDB`.
 - [ ] **Middleware Audit:** If any new public API endpoint was added, verify it is registered in `publicApiRoutes` in `src/middleware.ts`.
-- [ ] **Client/Server Boundary:** Verify `"use client"` directive is present on all components using React hooks (`useState`, `useEffect`, `useRouter`, `usePathname`) or browser APIs. New server-only modules in `src/lib` start with `import "server-only";` (not `adminAuth`/`rateLimit`, which Edge middleware imports).
+- [ ] **Client/Server Boundary:** Verify `"use client"` directive is present on all components using React hooks (`useState`, `useEffect`, `useRouter`, `usePathname`) or browser APIs. New server-only modules go in `src/lib/server/` and start with `import "server-only";` (not `adminAuth`/`rateLimit`, which Edge middleware imports).
 - [ ] **Responsive Design:** Ensure changes display properly on mobile screens ($< 768\text{ px}$) and desktop displays.
 - [ ] **Theme Safety:** Confirm UI components support both dark and light mode color tokens.
 

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { connectToDB } from "@/lib/connectToDB";
+import { connectToDB } from "@/lib/server/connectToDB";
 import Subscription from "@/models/Subscription";
 import { rateLimit, HOUR } from "@/lib/rateLimit";
 

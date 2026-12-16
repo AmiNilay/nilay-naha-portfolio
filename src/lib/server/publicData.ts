@@ -1,8 +1,8 @@
 import "server-only";
 import { cache } from "react";
-import { connectToDB } from "@/lib/connectToDB";
+import { connectToDB } from "@/lib/server/connectToDB";
 import Hero from "@/models/Hero";
-import { sanitizeHeroHtml } from "@/lib/markdownProcessor";
+import { sanitizeHeroHtml } from "@/lib/server/markdownProcessor";
 
 /**
  * Hero document as plain JSON — the same shape `/api/hero` returns, so it can

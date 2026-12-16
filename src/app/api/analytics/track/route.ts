@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDB } from "@/lib/connectToDB";
+import { connectToDB } from "@/lib/server/connectToDB";
 import PageVisit, { ensurePageVisitRetention } from "@/models/PageVisit";
 import { rateLimit, HOUR } from "@/lib/rateLimit";
 

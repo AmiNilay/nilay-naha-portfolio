@@ -1,5 +1,5 @@
 import "server-only";
-import { getPublicKnowledge, searchPortfolio, stripPortfolioHtml, portfolioProjectTech, type PortfolioHit } from "@/lib/chatEngine";
+import { getPublicKnowledge, searchPortfolio, stripPortfolioHtml, portfolioProjectTech, type PortfolioHit } from "@/lib/server/chatEngine";
 
 /**
  * Deterministic job-description matcher. Extracts known skills from a JD,

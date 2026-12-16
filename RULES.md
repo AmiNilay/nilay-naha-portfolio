@@ -11,7 +11,7 @@
 1. **Framework:** Next.js 14 App Router. All routing occurs under `src/app`. Do not introduce a `pages/` directory.
 2. **Language:** TypeScript 5 in Strict Mode. All code must pass `npx tsc --noEmit` without warnings or errors.
 3. **Database Single-Source:**
-   - Always import the cached database connection: `import { connectToDB } from "@/lib/connectToDB"`.
+   - Always import the cached database connection: `import { connectToDB } from "@/lib/server/connectToDB"`.
    - Never import from `@/lib/db`.
    - Never instantiate separate un-cached Mongoose connections.
 4. **Active Schemas:**
@@ -34,7 +34,7 @@
 
 ## ☁️ 3. Asset & File Upload Pipeline
 
-1. **Dedicated Assets Repository:** Use `uploadToGithub(file)` from `@/lib/githubUpload.ts` to commit binary assets into the dedicated repo `AmiNilay/my-portfolio-assets`. This isolates image storage completely from code deployments.
+1. **Dedicated Assets Repository:** Use `uploadToGithub(file)` from `@/lib/server/githubUpload.ts` to commit binary assets into the dedicated repo `AmiNilay/my-portfolio-assets`. This isolates image storage completely from code deployments.
 2. **Asset Cleanup:** When updating or replacing an existing image/resume in the CMS, invoke `deleteFromGithub(oldUrl)`.
 3. **Google Drive Fallback:** When Google Drive URLs are entered, normalize them to `thumbnail?id=...` or `lh3.googleusercontent.com` thumbnail endpoints.
 

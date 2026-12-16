@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { matchJobDescription, buildTailoredResume } from "@/lib/jobMatch";
+import { matchJobDescription, buildTailoredResume } from "@/lib/server/jobMatch";
 import { createRateLimiter } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
 const rateLimited = createRateLimiter(30, 60 * 60 * 1000);
 
-// Public: scores a pasted job description against live portfolio content (src/lib/jobMatch.ts),
+// Public: scores a pasted job description against live portfolio content (src/lib/server/jobMatch.ts),
 // and optionally builds a tailored résumé from it.
 export async function POST(req: NextRequest) {
   if (rateLimited(req)) {

@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
-import { MCP_TOOLS } from "@/lib/mcpTools";
-import { connectToDB } from "@/lib/connectToDB";
-import { handleMcpRequest, methodNotAllowed, rpcError, type McpServer } from "@/lib/mcpProtocol";
+import { MCP_TOOLS } from "@/lib/server/mcpTools";
+import { connectToDB } from "@/lib/server/connectToDB";
+import { handleMcpRequest, methodNotAllowed, rpcError, type McpServer } from "@/lib/server/mcpProtocol";
 import { clientIp } from "@/lib/adminAuth";
 import { hit, peek, rateLimit, tooManyRequests, HOUR, MINUTE } from "@/lib/rateLimit";
-import { audit } from "@/lib/audit";
+import { audit } from "@/lib/server/audit";
 
 export const dynamic = "force-dynamic";
 

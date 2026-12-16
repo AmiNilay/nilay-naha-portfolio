@@ -2,7 +2,7 @@
 import { cookies } from "next/headers";
 import { SESSION_COOKIE, SESSION_TTL_S, clientIp, createSessionToken, safeEqual } from "@/lib/adminAuth";
 import { hit, peek, resetHits, tooManyRequests, MINUTE } from "@/lib/rateLimit";
-import { audit } from "@/lib/audit";
+import { audit } from "@/lib/server/audit";
 
 export const dynamic = "force-dynamic";
 

@@ -180,4 +180,4 @@ Links | 1.2k | first 3 months
 | About | Bio | Full support |
 | How I use AI (`/ai`) | Admin → About → How I Use AI | Full support |
 
-The processor is `src/lib/markdownProcessor.ts` and the class styles are in `src/app/globals.css` (section "Rich content").
+The processor is `src/lib/server/markdownProcessor.ts` and the class styles are in `src/app/globals.css` (section "Rich content").

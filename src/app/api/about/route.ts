@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { connectToDB } from "@/lib/connectToDB";
-import { revalidatePublicPages } from "@/lib/revalidate";
-import { cachedPublic } from "@/lib/publicCache";
+import { connectToDB } from "@/lib/server/connectToDB";
+import { revalidatePublicPages } from "@/lib/server/revalidate";
+import { cachedPublic } from "@/lib/server/publicCache";
 import About from "@/models/About";
-import { audit, pickFields } from "@/lib/audit";
-import { processContent } from "@/lib/markdownProcessor";
+import { audit, pickFields } from "@/lib/server/audit";
+import { processContent } from "@/lib/server/markdownProcessor";
 
 // Cached (incl. the rendered bio) so visitors skip the DB query and Markdown pipeline.
 const getPublicAbout = cachedPublic("about", async () => {

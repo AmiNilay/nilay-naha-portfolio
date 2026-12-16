@@ -1,7 +1,7 @@
 import "server-only";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { invalidateKnowledge } from "@/lib/chatEngine";
-import { PUBLIC_DATA_TAG } from "@/lib/publicCache";
+import { invalidateKnowledge } from "@/lib/server/chatEngine";
+import { PUBLIC_DATA_TAG } from "@/lib/server/publicCache";
 
 /**
  * Purge every ISR-cached public page, the cached public API datasets and the

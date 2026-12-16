@@ -1,14 +1,14 @@
 import "server-only";
-import { revalidatePublicPages } from "@/lib/revalidate";
+import { revalidatePublicPages } from "@/lib/server/revalidate";
 import Project from "@/models/Project";
 import Post from "@/models/Post";
 import About from "@/models/About";
 import Hero from "@/models/Hero";
-import { pickFields } from "@/lib/audit";
-import { deleteFromGithub } from "@/lib/githubUpload";
-import { sanitizeHeroHtml } from "@/lib/markdownProcessor";
+import { pickFields } from "@/lib/server/audit";
+import { deleteFromGithub } from "@/lib/server/githubUpload";
+import { sanitizeHeroHtml } from "@/lib/server/markdownProcessor";
 import { canonicalIframe } from "@/lib/driveMedia";
-import type { Json, McpTool } from "@/lib/mcpProtocol";
+import type { Json, McpTool } from "@/lib/server/mcpProtocol";
 
 /**
  * Admin tools exposed over MCP (see src/app/api/mcp/route.ts).

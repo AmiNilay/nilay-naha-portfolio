@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { uploadToGithub } from "@/lib/githubUpload";
-import { audit } from "@/lib/audit";
+import { uploadToGithub } from "@/lib/server/githubUpload";
+import { audit } from "@/lib/server/audit";
 
 export const dynamic = "force-dynamic";
 

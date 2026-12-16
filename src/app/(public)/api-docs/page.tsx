@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_URL } from "@/lib/profileData";
+import { SITE_URL } from "@/lib/server/profileData";
 import ApiDocsClient from "./ApiDocsClient";
 
 export const metadata: Metadata = {

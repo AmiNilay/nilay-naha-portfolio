@@ -36,7 +36,3 @@ export function topicCounts(items: readonly { tags?: readonly string[] | null }[
   for (const item of items) for (const t of topicsOf(item.tags)) counts.set(t, (counts.get(t) || 0) + 1);
   return TOPICS.filter((t) => counts.has(t)).map((topic) => ({ topic, count: counts.get(topic)! }));
 }
-
-/** Does an item belong to the selected topic? */
-export const hasTopic = (tags: readonly string[] | undefined | null, topic: string) =>
-  (tags || []).some((t) => norm(t) === norm(topic));

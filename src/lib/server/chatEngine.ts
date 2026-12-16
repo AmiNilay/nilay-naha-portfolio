@@ -6,7 +6,7 @@ import Project from "@/models/Project";
 import Post from "@/models/Post";
 import Chatbot from "@/models/Chatbot";
 import Testimonial from "@/models/Testimonial";
-import { PUBLISHED_POST, PUBLISHED_PROJECT } from "@/lib/server/visibility";
+import { PUBLISHED_POST, PUBLISHED_PROJECT, isPublicPost, isPublicProject } from "@/lib/server/visibility";
 
 /**
  * Free, self-contained portfolio assistant (no LLM, no API key). Answers are
@@ -285,16 +285,6 @@ const firstName = (kb: Knowledge) => NAME;
 function currentExperience(kb: Knowledge) {
   const exp: any[] = kb.about.experience || [];
   return exp.find((e) => /present|current|now/i.test(e.duration || "")) || null;
-}
-
-function resumeUrl(kb: Knowledge) {
-  const h = kb.hero;
-  if (h.resumeUrl) return h.resumeUrl;
-  if (h.gDriveResume) {
-    const id = String(h.gDriveResume).match(/[-\w]{25,}/)?.[0];
-    return id ? `https://drive.google.com/file/d/${id}/view` : h.gDriveResume;
-  }
-  return "";
 }
 
 function contactLinks(kb: Knowledge): ChatLink[] {
@@ -786,14 +776,9 @@ export async function answerQuestion(question: string, context?: string): Promis
   };
 }
 
-export async function resumeLink() {
-  return resumeUrl(await loadKnowledge());
-}
-
 // ── Public search API (recruiter tools: /api/mcp/public, /api/match) ──────────
-// Draft projects and unpublished posts are excluded from everything below.
-const isPublicProject = (p: any) => !/draft/i.test(p.status || "");
-const isPublicPost = (p: any) => p.published === true;
+// Draft projects and unpublished posts are excluded from everything below, using
+// the same rules as the rest of the site (@/lib/server/visibility).
 
 export interface PortfolioHit {
   kind: string;

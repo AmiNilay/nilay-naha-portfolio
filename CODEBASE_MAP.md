@@ -1,6 +1,6 @@
 # 🗺️ Codebase Map & Logic Reference Guide
 
-> **Last updated:** 2026-12-16 IST — see [Change Log](#change-log).
+> **Last updated:** 2026-12-17 IST — see [Change Log](#change-log).
 >
 > **Purpose:** This document is the definitive technical directory and logic manual for the **Nilay Naha Portfolio & CMS** application. It serves as an exhaustive reference for both human engineers and AI coding agents to immediately understand every directory, file, data model, API endpoint, and architectural sub-system without having to scan the entire codebase.
 
@@ -447,7 +447,7 @@ my-portfolio/
 | [`githubUpload.ts`](file:///e:/my-portfolio/src/lib/server/githubUpload.ts) | GitHub REST API integration for uploading binary files (`uploadToGithub`) and deleting files (`deleteFromGithub`). |
 | [`markdownProcessor.ts`](file:///e:/my-portfolio/src/lib/server/markdownProcessor.ts) | Unified / Remark / Rehype pipeline converting raw markdown to sanitized HTML with KaTeX math and automatic heading IDs. |
 | [`skillData.ts`](file:///e:/my-portfolio/src/lib/skillData.ts) | Master taxonomy of technical skills categorized into AI/ML, Backend, Databases, and DevOps with React Icons and brand colors. |
-| [`utils.ts`](file:///e:/my-portfolio/src/lib/utils.ts) | `cn(...)` (`clsx` + `tailwind-merge`), `safeUrl()` (only http(s)/mailto/tel/relative links — use for every CMS link), `formatDate()`. |
+| [`utils.ts`](file:///e:/my-portfolio/src/lib/utils.ts) | `cn(...)` (`clsx` + `tailwind-merge`), `safeUrl()` (only http(s)/mailto/tel/relative links — use for every CMS link). |
 | [`sessionKeys.ts`](file:///e:/my-portfolio/src/lib/sessionKeys.ts) | sessionStorage keys shared between routes (e.g. `TAILORED_JD_KEY`: /match → /resume/tailored). |
 | [`models/Admin.ts`](file:///e:/my-portfolio/src/lib/models/Admin.ts) | Legacy/duplicate schema for Admin credentials. |
 | [`models/Blog.ts`](file:///e:/my-portfolio/src/lib/models/Blog.ts) | Legacy/duplicate schema for Blog. |
@@ -497,6 +497,7 @@ my-portfolio/
 
 | Date & time (IST) | Change |
 | :--- | :--- |
+| 2026-12-17 | Dead-code cleanup: removed 10 unused npm packages (`@ducanh2912/next-pwa`, `bcryptjs`, `jose`, `date-fns`, `react-markdown`, `remark-breaks`, `react-quill`, `react-syntax-highlighter` + types); removed unused `formatDate`, `hasTopic`, `resumeLink`/`resumeUrl` and the no-op `dynamic` export in `HomeClient`. `chatEngine` now uses the shared `isPublicProject`/`isPublicPost` from `visibility` (exact `"Draft"` status, same as the site), not its own looser copy. |
 | 2026-12-16 | Folder-structure pass: `components/ui/` split into `ui/` (primitives), `features/` (CommandPalette, ContentProtection, PushNotificationButton, SkillKeyboard) and `effects/` (CursorTrail, GhostCursor); the 14 `server-only` modules moved to `src/lib/server/`; `useIdleReady` moved to `src/hooks/`; non-agent docs (RULES, PROJECT_DOCUMENTATION, STANDOUT_FEATURES, AI_CONTENT_PROMPT) moved to `docs/`. Agent-loaded files (README, CLAUDE, AGENTS, GEMINI, CODEBASE_MAP) stay in the root. Removed unused `ui/Button.tsx` (no importers). |
 | 2026-12-16 | Bug-fix pass (each on its own `fix/*` branch, merged): chatbot quickReplies/links persisted; blog `featured`; partial PUT `/api/blog/[id]`; clearable CMS fields; GitHub asset cleanup; login lockout; shared chat limiter; no internal error leaks; résumé trigger matches "résumé"; sanitized client fallbacks (`?render=1`); MCP relatedBlog ids + sanitized/validated writes; analytics admin check + cap; views on published posts only; PageVisit 180-day TTL; sanitizer fixes (style breakout, SVG SMIL), `SafeEmbed` + `sanitizeHeroHtml` for raw HTML fields; CSP frame-src https: for demos; per-call public MCP quota; `/resume` serves the live résumé. Removed unused files: 9 components, `lib/sanitize.ts`, `src/types/`, duplicate `postcss.config.mjs`, empty `public/resume.pdf`, unreferenced `public/images`, `public/sounds`, `public/uploads`. |
 | 2026-10-29 00:14 | Project page overlaps: floating title bar moved from `top-16` (under the ~90px navbar) to `top-[84px] sm:top-[92px]`; sidebar `sticky top-40` capped at `max-h-[calc(100dvh-11rem)]` with internal scroll so it no longer slides under the navbar. Added portfolio itself as a project (`/projects/nilay-naha-portfolio`, CMS data). Verified: `tsc`. |

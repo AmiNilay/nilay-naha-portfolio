@@ -5,7 +5,7 @@ import { cachedPublic } from "@/lib/publicCache";
 import { audit, writeErrorResponse } from "@/lib/audit";
 import { includeDrafts, PUBLISHED_PROJECT } from "@/lib/visibility";
 import Project from "@/models/Project";
-import { uploadToGithub } from "@/lib/githubUpload";
+import { uploadToGithub, deleteFromGithub } from "@/lib/githubUpload";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -188,13 +188,20 @@ export async function PUT(req: Request) {
 
     project.set(caseStudyFields(formData));
 
-    const imageFile = formData.get("image") as File;
+    const imageFile = formData.get("image") as File | string | null;
+    const oldImage = project.image;
     if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const newImageUrl = await uploadToGithub(imageFile);
       if (newImageUrl) project.image = newImageUrl;
+    } else if (imageFile === "") {
+      // Editor sends image="" when the uploaded image was removed.
+      project.image = "";
     }
 
     await project.save();
+    // Delete the replaced/removed asset only after the new state is saved.
+    if (oldImage && oldImage !== project.image) await deleteFromGithub(oldImage);
+
     revalidatePublicPages();
     await audit(req, { actor: "admin", action: "project.update" });
     return NextResponse.json({ project }, { status: 200 });
@@ -209,8 +216,11 @@ export async function DELETE(req: Request) {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     if (!id) return NextResponse.json({ error: "ID required" }, { status: 400 });
-    if (id.match(/^[0-9a-fA-F]{24}$/)) await Project.findByIdAndDelete(id);
-    else await Project.findOneAndDelete({ slug: id });
+    const deleted = id.match(/^[0-9a-fA-F]{24}$/)
+      ? await Project.findByIdAndDelete(id)
+      : await Project.findOneAndDelete({ slug: id });
+    // Remove the image from the assets repo too (no-op for non-GitHub URLs).
+    if (deleted?.image) await deleteFromGithub(deleted.image);
     revalidatePublicPages();
     await audit(req, { actor: "admin", action: "project.delete" });
     return NextResponse.json({ message: "Deleted" }, { status: 200 });

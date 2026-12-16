@@ -4,7 +4,7 @@ import { revalidatePublicPages } from "@/lib/revalidate";
 import { cachedPublic } from "@/lib/publicCache";
 import { audit, writeErrorResponse } from "@/lib/audit";
 import Post from "@/models/Post";
-import { uploadToGithub } from "@/lib/githubUpload";
+import { uploadToGithub, deleteFromGithub } from "@/lib/githubUpload";
 import { driveImageUrl } from "@/lib/driveMedia";
 import { includeDrafts, PUBLISHED_POST } from "@/lib/visibility";
 
@@ -68,14 +68,15 @@ export async function POST(req: Request) {
     const relatedProject = formData.get("relatedProject") as string; // ✅ Extract
     const imageFile = formData.get("image") as File;
 
+    // Validate before uploading so a rejected request leaves no orphaned asset.
+    if (!title || !slug || !content) {
+      return NextResponse.json({ error: "Title, Slug, and Content are required" }, { status: 400 });
+    }
+
     let coverImage = "";
     if (imageFile && typeof imageFile !== "string" && imageFile.name !== "undefined") {
       const uploadedUrl = await uploadToGithub(imageFile);
       if (uploadedUrl) coverImage = uploadedUrl;
-    }
-
-    if (!title || !slug || !content) {
-      return NextResponse.json({ error: "Title, Slug, and Content are required" }, { status: 400 });
     }
 
     const newPost = await Post.create({
@@ -124,12 +125,15 @@ export async function PUT(req: Request) {
     if (publishDate) post.publishDate = new Date(publishDate);
 
     const imageFile = formData.get("image") as File;
+    const oldCover = post.coverImage;
     if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const newImageUrl = await uploadToGithub(imageFile);
       if (newImageUrl) post.coverImage = newImageUrl;
     }
 
     await post.save();
+    // Delete the replaced cover only after the new one is saved.
+    if (oldCover && oldCover !== post.coverImage) await deleteFromGithub(oldCover);
     revalidatePublicPages();
     await audit(req, { actor: "admin", action: "post.update" });
     return NextResponse.json({ post }, { status: 200 });
@@ -145,7 +149,9 @@ export async function DELETE(req: Request) {
     const id = searchParams.get("id");
 
     if (!id) return NextResponse.json({ error: "ID required" }, { status: 400 });
-    await Post.findByIdAndDelete(id);
+    const deleted = await Post.findByIdAndDelete(id);
+    // Remove the cover from the assets repo too (no-op for non-GitHub URLs).
+    if (deleted?.coverImage) await deleteFromGithub(deleted.coverImage);
 
     revalidatePublicPages();
     await audit(req, { actor: "admin", action: "post.delete" });

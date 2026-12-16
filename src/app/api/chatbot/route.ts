@@ -1,17 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDB } from "@/lib/connectToDB";
 import { invalidateKnowledge } from "@/lib/chatEngine";
-import mongoose from "mongoose";
+import Chatbot from "@/models/Chatbot";
 import { audit, isObjectId } from "@/lib/audit";
-
-const ChatbotSchema = new mongoose.Schema({
-  keywords: [String],
-  answer: String,
-  quickReplies: [String],
-  links: [{ label: String, url: String }]
-});
-
-const Chatbot = mongoose.models.Chatbot || mongoose.model("Chatbot", ChatbotSchema);
 
 export async function GET() {
   await connectToDB();

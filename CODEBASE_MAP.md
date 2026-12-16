@@ -356,7 +356,7 @@ my-portfolio/
 | [`blog/[slug]/BlogPostClient.tsx`](file:///e:/my-portfolio/src/app/(public)/blog/[slug]/BlogPostClient.tsx) | Apple-designed long-form article reader with instant server hydration, top reading progress bar, floating translucent toolbar (back navigation, reading time, live view count, Focus Mode toggle, clipboard share), macOS window code blocks with copy action, ergonomic line-length typography, sticky Table of Contents, author profile card, and linked project case studies. |
 | [`contact/page.tsx`](file:///e:/my-portfolio/src/app/(public)/contact/page.tsx) | Public contact page shell with metadata. |
 | [`contact/ContactClient.tsx`](file:///e:/my-portfolio/src/app/(public)/contact/ContactClient.tsx) | Apple-designed single-screen communications studio featuring macOS window chrome composer, compact bento cards, zero-scroll desktop viewport fitting, critically damped spring physics for tactile interactions, clipboard HUD toast, and privacy guarantee capsule. |
-| [`resume/page.tsx`](file:///e:/my-portfolio/src/app/(public)/resume/page.tsx) | Dedicated resume view and download page with fallbacks between dynamic uploaded resume and local static PDF. |
+| [`resume/page.tsx`](file:///e:/my-portfolio/src/app/(public)/resume/page.tsx) | Redirects to the live résumé from Admin → Home (uploaded PDF, else Drive link), falling back to `/resume/tailored`. |
 
 ---
 

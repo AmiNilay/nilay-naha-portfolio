@@ -1,40 +1,19 @@
-"use client";
-import { Button } from "@/components/ui/Button";
-import { Download, ArrowLeft } from "lucide-react";
-import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getHeroData } from "@/lib/publicData";
 
-export default function ResumePage() {
-    return (
-        <div className="flex flex-col h-[calc(100vh-4rem)] max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            {/* Header Controls */}
-            <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
-                <h1 className="text-3xl font-bold">My Resume</h1>
-                <div className="flex gap-4">
-                    <Link href="/">
-                        <Button variant="outline" className="gap-2">
-                            <ArrowLeft size={16} /> Back
-                        </Button>
-                    </Link>
-                    <a href="/resume.pdf" download="Nilay_Naha_Resume.pdf">
-                        <Button className="gap-2">
-                            <Download size={16} /> Download PDF
-                        </Button>
-                    </a>
-                </div>
-            </div>
+// Resolve on every request so a résumé replaced in the CMS applies immediately.
+export const dynamic = "force-dynamic";
 
-            {/* PDF Viewer */}
-            <div className="flex-1 w-full bg-muted rounded-lg overflow-hidden border border-border shadow-sm">
-                <iframe
-                    src="/resume.pdf"
-                    className="w-full h-full"
-                    title="Resume PDF"
-                />
-            </div>
-            
-            <p className="text-center text-sm text-muted-foreground mt-4 sm:hidden">
-                Tap the "Download PDF" button to view the full resume on mobile.
-            </p>
-        </div>
-    );
+/**
+ * /resume → the live résumé managed in Admin → Home: the uploaded PDF, else the
+ * Google Drive link (the same source the chatbot's résumé trigger uses).
+ * Falls back to the one-page résumé generated from portfolio content.
+ * Previously this page embedded /resume.pdf, an empty placeholder file.
+ */
+export default async function ResumePage() {
+  const hero = await getHeroData();
+  const uploaded = typeof hero?.resumeUrl === "string" && /^https:\/\//.test(hero.resumeUrl) ? hero.resumeUrl : "";
+  const drive = typeof hero?.gDriveResume === "string" ? hero.gDriveResume : "";
+  const driveId = drive.includes("drive.google.com") ? drive.match(/[-\w]{25,}/)?.[0] : undefined;
+  redirect(uploaded || (driveId ? `https://drive.google.com/file/d/${driveId}/view` : "") || "/resume/tailored");
 }

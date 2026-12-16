@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDB } from "@/lib/connectToDB";
-import PageVisit from "@/models/PageVisit";
+import PageVisit, { ensurePageVisitRetention } from "@/models/PageVisit";
 import { isAdminRequest } from "@/lib/adminAuth";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +23,7 @@ export async function GET(req: NextRequest) {
   }
   try {
     await connectToDB();
+    void ensurePageVisitRetention();
 
     const days = Math.min(365, Math.max(1, Number(req.nextUrl.searchParams.get("days")) || 30));
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);

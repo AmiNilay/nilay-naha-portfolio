@@ -74,7 +74,7 @@ export function buildOpenApiSpec(): Json {
     servers: [{ url: SITE_URL, description: "Production" }],
     tags: [
       { name: "Public", description: "Portfolio content read by the site" },
-      { name: "Recruiter", description: "Job match and tailored résumé" },
+      { name: "Recruiter", description: "Job match and tailored resume" },
       { name: "AI/MCP", description: "Chat assistant and Model Context Protocol servers" },
       { name: "Content (CMS)", description: "Create/update/delete content — admin session required for writes" },
       { name: "Admin", description: "Authentication, audit, insights, previews, uploads" },
@@ -83,7 +83,7 @@ export function buildOpenApiSpec(): Json {
     ],
     paths: {
       "/api/hero": {
-        get: { tags: ["Public"], summary: "Home hero content", description: "Headline, intro, social links, résumé, tech marquee, booking URL.", responses: { 200: ok("Hero document", schemaRef("Hero")) } },
+        get: { tags: ["Public"], summary: "Home hero content", description: "Headline, intro, social links, resume, tech marquee, booking URL.", responses: { 200: ok("Hero document", schemaRef("Hero")) } },
         put: { tags: ["Content (CMS)"], summary: "Update hero", security: ADMIN, requestBody: body(schemaRef("Hero")), responses: { 200: ok("Updated hero", schemaRef("Hero")), ...adminErrors } },
       },
       "/api/about": {
@@ -143,7 +143,7 @@ export function buildOpenApiSpec(): Json {
       "/api/match": {
         post: {
           tags: ["Recruiter"], summary: "Match a job description",
-          description: "Deterministic, explainable score (75% skill coverage + 25% BM25 relevance). JD capped at 20k chars. Rate limit: **30 / IP / hour**. Send `resume: true` to also get tailored résumé data.",
+          description: "Deterministic, explainable score (75% skill coverage + 25% BM25 relevance). JD capped at 20k chars. Rate limit: **30 / IP / hour**. Send `resume: true` to also get tailored resume data.",
           requestBody: body(
             { type: "object", required: ["jd"], properties: { jd: { type: "string", maxLength: 20000 }, resume: { type: "boolean" } } },
             { jd: "We're hiring a Full-Stack Engineer with React, Next.js, Node.js, MongoDB and Docker experience…", resume: false }

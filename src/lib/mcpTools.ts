@@ -249,7 +249,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "get_hero",
-    description: "Get the home page hero (headline, intro, social links, résumé).",
+    description: "Get the home page hero (headline, intro, social links, resume).",
     inputSchema: { type: "object", properties: {} },
     annotations: { readOnlyHint: true },
     run: async () => Hero.findOne({}).lean(),

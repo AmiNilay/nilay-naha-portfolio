@@ -64,7 +64,7 @@ const TEASERS = [
 
 // Claude-style playful loading words, rotated while an answer is on its way.
 const SPINNER_VERBS = [
-  "Thinking", "Pondering", "Rummaging through projects", "Consulting the résumé", "Connecting the dots",
+  "Thinking", "Pondering", "Rummaging through projects", "Consulting the resume", "Connecting the dots",
   "Brewing", "Cross-referencing", "Skimming the commits", "Mulling it over", "Untangling",
   "Compiling thoughts", "Digging through the portfolio", "Noodling", "Percolating", "Fact-checking",
   "Polishing the answer", "Synthesizing", "Flipping through the blog", "Wrangling details", "Booping the database",
@@ -102,7 +102,7 @@ const WELCOME: Message = {
   id: "welcome",
   role: "bot",
   content:
-    "Hi, I'm Nilay's assistant 👋\n\nI can answer questions about his **projects**, **experience**, **skills** and **education** — or share his résumé and contact details. What would you like to know?",
+    "Hi, I'm Nilay's assistant 👋\n\nI can answer questions about his **projects**, **experience**, **skills** and **education** — or share his resume and contact details. What would you like to know?",
 };
 
 // Unicode-aware word boundaries: `\b` treats "é" as a non-word char, so the old
@@ -344,8 +344,8 @@ export default function Chatbot() {
       // No uploaded PDF → the one-page résumé generated from the live portfolio.
       const content = await localize(
         uploaded
-          ? "Here's Nilay's latest résumé — tap below to view or download it."
-          : "Here's Nilay's one-page résumé, generated from his live portfolio — tap below to view or save it as PDF."
+          ? "Here's Nilay's latest resume — tap below to view or download it."
+          : "Here's Nilay's one-page resume, generated from his live portfolio — tap below to view or save it as PDF."
       );
       say(content);
       addBot({
@@ -652,7 +652,7 @@ export default function Chatbot() {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D97757] hover:bg-[#C6613F] text-white text-sm font-medium shadow-sm transition-colors"
                         >
-                          <Download className="w-4 h-4" /> View / download résumé
+                          <Download className="w-4 h-4" /> View / download resume
                         </a>
                       )}
                       {!m.animate && m.links && m.links.length > 0 && (

@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getPublicKnowledge, searchPortfolio, stripPortfolioHtml, portfolioProjectTech } from "@/lib/chatEngine";
 import { matchJobDescription } from "@/lib/jobMatch";
 import { handleMcpRequest, methodNotAllowed, rpcError, type McpTool } from "@/lib/mcpProtocol";
-import { createRateLimiter } from "@/lib/rateLimit";
+import { createRateLimiter, hit, HOUR } from "@/lib/rateLimit";
+import { clientIp } from "@/lib/adminAuth";
 
 export const dynamic = "force-dynamic";
 
@@ -126,7 +127,10 @@ export async function POST(req: NextRequest) {
   if (rateLimited(req)) {
     return NextResponse.json(rpcError(null, -32002, "Too many requests — please try again later."), { status: 429 });
   }
-  return handleMcpRequest(req, SERVER);
+  // Every tools/call counts toward the hourly quota, so a 20-call JSON-RPC
+  // batch can't multiply the limit (one HTTP request = one hit above).
+  const ip = clientIp(req);
+  return handleMcpRequest(req, { ...SERVER, allowCall: () => hit("mcp-public-call", ip, 120, HOUR) === 0 });
 }
 
 export const GET = methodNotAllowed;

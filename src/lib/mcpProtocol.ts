@@ -23,6 +23,11 @@ export interface McpServer {
   beforeCall?: () => Promise<unknown>;
   /** Runs after each tool call (e.g. audit logging of write operations). */
   afterCall?: (tool: McpTool, args: Json, ok: boolean) => Promise<unknown>;
+  /**
+   * Per-call quota check, run for every tools/call (each entry of a batch
+   * counts). Return false to reject the call with a rate-limit error.
+   */
+  allowCall?: () => boolean;
 }
 
 const MAX_BODY_BYTES = 256 * 1024;
@@ -55,6 +60,9 @@ async function handle(server: McpServer, msg: RpcRequest) {
         const tool = server.tools.find((t) => t.name === msg.params?.name);
         if (!tool) throw new Error(`Unknown tool: ${msg.params?.name}`);
         const args = msg.params?.arguments && typeof msg.params.arguments === "object" ? msg.params.arguments : {};
+        if (server.allowCall && !server.allowCall()) {
+          return rpcError(msg.id, -32002, "Too many requests — please try again later.");
+        }
         await server.beforeCall?.();
         try {
           const result = await tool.run(args);

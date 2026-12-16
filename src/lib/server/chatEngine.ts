@@ -19,7 +19,7 @@ import { PUBLISHED_POST, PUBLISHED_PROJECT, isPublicPost, isPublicProject } from
  *   6. ranked full-text search over all site content
  */
 
-export interface ChatLink {
+interface ChatLink {
   label: string;
   url: string;
 }
@@ -67,7 +67,7 @@ const stem = (w: string) => {
   return w;
 };
 
-export function tokenize(text: string): string[] {
+function tokenize(text: string): string[] {
   return text
     .toLowerCase()
     .replace(/<[^>]+>/g, " ")

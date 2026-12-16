@@ -1,5 +1,5 @@
 /** Time of the latest deploy (latest pushed commit), injected by next.config.js. */
-export const LAST_DEPLOYED = process.env.NEXT_PUBLIC_LAST_DEPLOYED || "";
+const LAST_DEPLOYED = process.env.NEXT_PUBLIC_LAST_DEPLOYED || "";
 
 /** e.g. "22 Oct 2026, 10:30 IST" */
 export function formatDeployTime(iso = LAST_DEPLOYED): string {

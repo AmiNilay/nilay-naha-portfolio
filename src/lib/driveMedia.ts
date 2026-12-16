@@ -5,7 +5,7 @@
  * Never use the deprecated `uc?export=view`.
  */
 
-export type MediaKind = "image" | "gif" | "video" | "youtube" | "unknown";
+type MediaKind = "image" | "gif" | "video" | "youtube" | "unknown";
 
 const isDrive = (url: string) => /(?:drive|docs)\.google\.com|googleusercontent\.com/.test(url);
 
@@ -23,6 +23,18 @@ export function driveImageUrl(url?: string | null, width = 2000): string {
   const value = url?.trim() || "";
   const id = extractDriveId(value);
   return id ? `https://lh3.googleusercontent.com/d/${id}=w${width}` : value;
+}
+
+/**
+ * A project's display image: the uploaded `image` wins; otherwise the Drive
+ * link becomes a 1600px thumbnail. Iframe embed HTML is returned unchanged
+ * (render it with `SafeEmbed`).
+ */
+export function projectImageUrl(image?: string, gDriveImage?: string): string {
+  if (image && image.trim()) return image.trim();
+  if (!gDriveImage || !gDriveImage.trim()) return "";
+  if (gDriveImage.includes("<iframe")) return gDriveImage;
+  return driveImageUrl(gDriveImage, 1600);
 }
 
 /** No size suffix, so animated GIFs keep animating. */
@@ -46,7 +58,7 @@ export function drivePreviewUrl(url?: string | null): string {
 export const EMBED_IFRAME_HOSTS =
   /^https:\/\/(drive\.google\.com\/file\/d\/[-\w]+\/preview|docs\.google\.com\/|www\.youtube(-nocookie)?\.com\/embed\/|youtube(-nocookie)?\.com\/embed\/|player\.vimeo\.com\/video\/|codepen\.io\/|codesandbox\.io\/embed\/|stackblitz\.com\/)/i;
 
-export const isAllowedIframeSrc = (src?: string | null): boolean => !!src && EMBED_IFRAME_HOSTS.test(src.trim());
+const isAllowedIframeSrc = (src?: string | null): boolean => !!src && EMBED_IFRAME_HOSTS.test(src.trim());
 
 /**
  * Older CMS values may hold a pasted `<iframe …>` embed string. It must never

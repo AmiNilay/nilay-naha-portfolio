@@ -84,7 +84,7 @@ const frame = (src: string, caption: string) =>
   `<div class="media-embed"><iframe src="${esc(src)}" title="${esc(caption || "Embedded media")}" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
 
 /** One media item → a self-contained <figure> HTML block. */
-export function mediaFigure(kind: string, url: string, caption = ""): string {
+function mediaFigure(kind: string, url: string, caption = ""): string {
   const cap = caption ? `<figcaption>${esc(caption)}</figcaption>` : "";
   const isDrive = !!extractDriveId(url);
   const yt = youtubeEmbed(url);
@@ -176,7 +176,7 @@ function cleanStyle(style: string): string {
 }
 
 /** Prefix every selector in a <style> block with `.rich-content` so AI-written CSS can't restyle the site. */
-export function scopeCss(css: string, scope = ".rich-content"): string {
+function scopeCss(css: string, scope = ".rich-content"): string {
   const cleaned = css
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/@import[^;]*;/gi, "")
@@ -336,7 +336,7 @@ const INLINE_DROP = new Set(["style", "iframe", "svg", "math", "template", "vide
  * (text kept); drops scripts, media, SVG and their contents. Text is escaped
  * on output, so nothing executable survives.
  */
-export function sanitizeInlineHtml(html: unknown): string {
+function sanitizeInlineHtml(html: unknown): string {
   if (typeof html !== "string" || !html.trim()) return "";
   const tree: any = fromHtml(html, { fragment: true });
   const clean = (nodes: any[]): any[] =>
@@ -364,7 +364,7 @@ export function sanitizeInlineHtml(html: unknown): string {
 }
 
 /** Hero fields rendered as raw HTML on the home page (badge falls back to `badge`). */
-export const HERO_HTML_FIELDS = ["badgeText", "badge", "subtitle"] as const;
+const HERO_HTML_FIELDS = ["badgeText", "badge", "subtitle"] as const;
 
 /** Returns a copy of a Hero document/update with its HTML fields sanitized. */
 export function sanitizeHeroHtml<T extends Record<string, any> | null | undefined>(hero: T): T {

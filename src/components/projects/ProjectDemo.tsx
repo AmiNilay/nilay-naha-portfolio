@@ -8,7 +8,7 @@ import { drivePreviewUrl, extractDriveId } from "@/lib/driveMedia";
  * Turns a demo URL into an embeddable one. Known hosts get their embed form;
  * any other https URL (e.g. a deployed Vercel app) is embedded as-is.
  */
-export function toEmbedUrl(raw: string): string | null {
+function toEmbedUrl(raw: string): string | null {
   let url: URL;
   try {
     url = new URL(raw.trim());

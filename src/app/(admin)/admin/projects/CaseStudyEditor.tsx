@@ -2,13 +2,13 @@
 
 import { Plus, Trash2, Target, FlaskConical } from "lucide-react";
 
-export interface Metric {
+interface Metric {
   label: string;
   value: string;
   hint?: string;
 }
 
-export interface Benchmark {
+interface Benchmark {
   name: string;
   score: number | string;
   baseline?: number | string;

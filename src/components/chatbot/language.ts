@@ -41,7 +41,7 @@ export async function detectLanguage(text: string): Promise<ChatLang | null> {
 
 const translators = new Map<string, Promise<any>>();
 
-export function translationSupported() {
+function translationSupported() {
   return typeof self !== "undefined" && "Translator" in self;
 }
 
@@ -74,7 +74,7 @@ export async function translate(text: string, from: ChatLang, to: ChatLang): Pro
 }
 
 /** Plain text for speech: no markdown symbols, links or emoji clutter. */
-export function stripMarkdown(md: string) {
+function stripMarkdown(md: string) {
   return md
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/[*_`#>]+/g, "")

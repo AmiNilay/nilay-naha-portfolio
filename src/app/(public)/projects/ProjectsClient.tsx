@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { driveImageUrl } from "@/lib/driveMedia";
+import { projectImageUrl } from "@/lib/driveMedia";
 import Link from "next/link";
 import { fetchWithSessionCache } from "@/lib/clientCache";
 import { topicCounts } from "@/lib/topics";
@@ -42,13 +42,6 @@ const appleSpring = {
 };
 
 // Safe image resolver supporting direct GitHub URLs and Google Drive thumbnails
-export const getCleanImageUrl = (image?: string, gDriveImage?: string) => {
-  if (image && image.trim()) return image.trim();
-  if (!gDriveImage || !gDriveImage.trim()) return "";
-  if (gDriveImage.includes("<iframe")) return gDriveImage;
-  return driveImageUrl(gDriveImage, 1600);
-};
-
 export default function ProjectsClient() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
@@ -226,7 +219,7 @@ export default function ProjectsClient() {
 
       {/* FEATURED MARQUEE HERO SPOTLIGHT */}
       {!searchQuery && activeFilter === "All" && featuredProject && (() => {
-        const featuredImg = getCleanImageUrl(featuredProject.image, featuredProject.gDriveImage);
+        const featuredImg = projectImageUrl(featuredProject.image, featuredProject.gDriveImage);
         return (
           <motion.div
             initial={{ opacity: 0, y: 15 }}
@@ -409,7 +402,7 @@ export default function ProjectsClient() {
                 const plainTextDesc = stripHtml(project.description);
                 const tags = project.tags || (typeof project.techStack === "string" ? project.techStack.split(",") : project.techStack) || [];
                 const displayTags = tags.slice(0, 3);
-                const displayImage = getCleanImageUrl(project.image, project.gDriveImage);
+                const displayImage = projectImageUrl(project.image, project.gDriveImage);
 
                 return (
                   <motion.div

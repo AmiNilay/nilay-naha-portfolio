@@ -89,12 +89,12 @@ const PATTERNS = Object.entries(SKILLS).map(([name, aliases]) => ({
 }));
 
 /** Canonical skills mentioned in free text. */
-export function extractSkills(text: string): string[] {
+function extractSkills(text: string): string[] {
   const t = ` ${text.toLowerCase()} `;
   return PATTERNS.filter((p) => p.re.test(t)).map((p) => p.name);
 }
 
-export interface MatchResult {
+interface MatchResult {
   score: number;
   verdict: string;
   summary: string;
@@ -147,7 +147,7 @@ export async function matchJobDescription(jd: string): Promise<MatchResult> {
   return { score, verdict, summary, requiredSkills: required, matchedSkills, missingSkills, relevant };
 }
 
-export interface TailoredResume {
+interface TailoredResume {
   name: string;
   headline: string;
   contact: { label: string; url: string }[];

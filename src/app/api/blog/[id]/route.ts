@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectToDB } from "@/lib/connectToDB";
 import { revalidatePublicPages } from "@/lib/revalidate";
-import { audit } from "@/lib/audit";
+import { audit, isObjectId } from "@/lib/audit";
 import Post from "@/models/Post";
 import { uploadToGithub, deleteFromGithub } from "@/lib/githubUpload";
 import { includeDrafts, isPublicPost } from "@/lib/visibility";
@@ -12,6 +12,10 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
+    // Malformed ids would throw a CastError (500); treat them as not found.
+    if (!isObjectId(params.id)) {
+      return NextResponse.json({ error: "Blog post not found" }, { status: 404 });
+    }
     await connectToDB();
     const post = await Post.findById(params.id);
 
@@ -32,42 +36,51 @@ export async function PUT(
   { params }: { params: { id: string } }
 ) {
   try {
-    await connectToDB();
-    const formData = await request.formData();
-    
-    const title = formData.get("title") as string;
-    const slug = formData.get("slug") as string;
-    const content = formData.get("content") as string;
-    const excerpt = formData.get("description") as string; // Check if your form sends 'description' or 'excerpt'
-    const imageFile = formData.get("image") as File;
-    let coverImage = formData.get("coverImage") as string; // Changed from 'existingImage' to match typical form data
-
-    // Automated GitHub Upload
-    if (imageFile && typeof imageFile !== "string" && imageFile.name !== "undefined") {
-      const uploadedUrl = await uploadToGithub(imageFile);
-      if (uploadedUrl) {
-        // Optional: Delete old image if replacing
-        // const oldPost = await Post.findById(params.id);
-        // if (oldPost?.coverImage) await deleteFromGithub(oldPost.coverImage);
-        
-        coverImage = uploadedUrl;
-      }
+    if (!isObjectId(params.id)) {
+      return NextResponse.json({ error: "Blog post not found" }, { status: 404 });
     }
+    await connectToDB();
+    const post = await Post.findById(params.id);
+    if (!post) return NextResponse.json({ error: "Blog post not found" }, { status: 404 });
 
-    const updateData = {
-      title,
-      slug,
-      content,
-      excerpt,
-      coverImage,
-      readTime: content ? Math.ceil(content.split(/\s+/).length / 200) : 1,
+    const formData = await request.formData();
+    // Partial update: only fields present in the form change. Previously every
+    // missing field was written as null, wiping title/slug/content/cover image.
+    const text = (key: string) => {
+      const v = formData.get(key);
+      return typeof v === "string" ? v : undefined;
     };
 
-    const updatedPost = await Post.findByIdAndUpdate(
-      params.id,
-      updateData,
-      { new: true }
-    );
+    const title = text("title");
+    const slug = text("slug");
+    const content = text("content");
+    // Admin forms send `excerpt`; accept legacy `description` too.
+    const excerpt = text("excerpt") ?? text("description");
+
+    // Required fields may be changed but not blanked.
+    if (title !== undefined && title.trim()) post.title = title;
+    if (slug !== undefined && slug.trim()) post.slug = slug;
+    if (content !== undefined && content.trim()) {
+      post.content = content;
+      post.readTime = Math.ceil(content.split(/\s+/).length / 200) || 1;
+    }
+    if (excerpt !== undefined) post.excerpt = excerpt;
+
+    // Cover image: a new upload replaces (and deletes) the old GitHub asset;
+    // an explicit `coverImage` string sets it; otherwise it is kept.
+    const imageFile = formData.get("image");
+    if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
+      const uploadedUrl = await uploadToGithub(imageFile);
+      if (uploadedUrl) {
+        const oldCover = post.coverImage;
+        post.coverImage = uploadedUrl;
+        if (oldCover && oldCover !== uploadedUrl) await deleteFromGithub(oldCover);
+      }
+    } else if (text("coverImage") !== undefined) {
+      post.coverImage = text("coverImage");
+    }
+
+    const updatedPost = await post.save();
 
     revalidatePublicPages();
     await audit(request, { actor: "admin", action: "post.update" });
@@ -75,6 +88,7 @@ export async function PUT(
 
   } catch (error) {
     console.error("UPDATE Blog Error:", error);
+    if ((error as any)?.code === 11000) return NextResponse.json({ error: "Slug already exists." }, { status: 400 });
     return NextResponse.json({ error: "Failed to update blog post" }, { status: 500 });
   }
 }
@@ -85,6 +99,9 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
+    if (!isObjectId(params.id)) {
+      return NextResponse.json({ error: "Blog post not found" }, { status: 404 });
+    }
     await connectToDB();
 
     // STEP 1: Find the post first (so we can get the image URL)

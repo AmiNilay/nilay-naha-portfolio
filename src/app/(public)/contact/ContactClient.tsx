@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { fetchWithSessionCache } from "@/lib/clientCache";
+import { safeUrl } from "@/lib/utils";
 import {
   CalendarClock,
   ArrowUpRight,
@@ -62,8 +63,8 @@ export default function ContactClient() {
           setContactInfo((prev) => ({
             ...prev,
             email: data.socialEmail || prev.email,
-            github: data.socialGithub || prev.github,
-            linkedin: data.socialLinkedin || prev.linkedin,
+            github: safeUrl(data.socialGithub) || prev.github,
+            linkedin: safeUrl(data.socialLinkedin) || prev.linkedin,
           }));
           if (typeof data.bookingUrl === "string" && /^https:\/\//i.test(data.bookingUrl.trim())) {
             setBookingUrl(data.bookingUrl.trim());

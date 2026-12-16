@@ -18,6 +18,7 @@ import { driveImageUrl, mediaKindFromUrl } from "@/lib/driveMedia";
 import MediaFrame from "@/components/ui/MediaFrame";
 import { formatDeployTime } from "@/lib/lastDeployed";
 import { SKILL_CATEGORIES, readableIconColors } from "@/lib/skillData";
+import { safeUrl } from "@/lib/utils";
 
 const normalizeTech = (s: string) => s.toLowerCase().replace(/[^a-z0-9+#]/g, "");
 
@@ -475,8 +476,8 @@ export default function Hero({ initialData = null }: { initialData?: Record<stri
 
             {/* Social icons */}
             <div className="flex items-center gap-2 md:ml-1">
-              {data.socialGithub && (
-                <Link href={data.socialGithub} target="_blank" rel="noopener noreferrer" aria-label="GitHub"
+              {safeUrl(data.socialGithub) && (
+                <Link href={safeUrl(data.socialGithub)} target="_blank" rel="noopener noreferrer" aria-label="GitHub"
                   className="p-2.5 md:p-3 rounded-full border border-[#E5E7EB] dark:border-white/10
                     bg-white/80 dark:bg-white/[0.05] backdrop-blur-sm
                     text-[#374151] dark:text-[#9CA3AF]
@@ -486,8 +487,8 @@ export default function Hero({ initialData = null }: { initialData?: Record<stri
                   <Github className="w-4 h-4 md:w-[18px] md:h-[18px]" />
                 </Link>
               )}
-              {data.socialLinkedin && (
-                <Link href={data.socialLinkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
+              {safeUrl(data.socialLinkedin) && (
+                <Link href={safeUrl(data.socialLinkedin)} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
                   className="p-2.5 md:p-3 rounded-full border border-[#E5E7EB] dark:border-white/10
                     bg-white/80 dark:bg-white/[0.05] backdrop-blur-sm
                     text-[#374151] dark:text-[#9CA3AF]

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ChatbotGuide from "@/components/admin/ChatbotGuide";
+import { safeUrl } from "@/lib/utils";
 
 interface LinkItem {
   label: string;
@@ -341,7 +342,7 @@ export default function ManageChatbot() {
                       rule.links.map((link, i) => (
                         <a
                           key={i}
-                          href={link.url}
+                          href={safeUrl(link.url) || undefined}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="px-2.5 py-1 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-[11px] font-bold flex items-center gap-1"

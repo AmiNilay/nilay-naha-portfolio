@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Quote, Linkedin, MessageSquareQuote } from "lucide-react";
 import { fetchWithSessionCache } from "@/lib/clientCache";
+import { safeUrl } from "@/lib/utils";
 
 export interface TestimonialItem {
   _id: string;
@@ -95,9 +96,9 @@ export default function Testimonials() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-sm text-zinc-900 dark:text-white truncate">{t.name}</span>
-                  {t.linkedinUrl && (
+                  {safeUrl(t.linkedinUrl) && (
                     <a
-                      href={t.linkedinUrl}
+                      href={safeUrl(t.linkedinUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${t.name} on LinkedIn`}

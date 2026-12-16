@@ -17,6 +17,7 @@ import TableOfContents from "@/components/blog/TableOfContents";
 import { motion, AnimatePresence } from "framer-motion";
 import ProjectDemo from "@/components/projects/ProjectDemo";
 import { SafeEmbed } from "@/components/ui/MediaFrame";
+import { safeUrl } from "@/lib/utils";
 import ProjectCaseStudy, {
   type CaseStudyHTML,
   type ProjectEvaluation,
@@ -450,9 +451,9 @@ export default function ProjectDetailsClient({ initialData = null }: ProjectDeta
                   {copied ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} className="text-zinc-800 dark:text-zinc-200" />}
                 </button>
 
-                {project.liveLink && (
+                {safeUrl(project.liveLink) && (
                   <a
-                    href={project.liveLink}
+                    href={safeUrl(project.liveLink)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm active:scale-95 transition-all"
@@ -629,9 +630,9 @@ export default function ProjectDetailsClient({ initialData = null }: ProjectDeta
             <div className="space-y-1">
               <span className="text-[10px] font-semibold tracking-wider uppercase text-zinc-500 dark:text-zinc-400">Primary Artifact</span>
               <div className="flex items-center gap-2 pt-0.5">
-                {project.liveLink && (
+                {safeUrl(project.liveLink) && (
                   <a
-                    href={project.liveLink}
+                    href={safeUrl(project.liveLink)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-0.5"
@@ -639,9 +640,9 @@ export default function ProjectDetailsClient({ initialData = null }: ProjectDeta
                     Site <ArrowUpRight size={11} />
                   </a>
                 )}
-                {project.githubLink && (
+                {safeUrl(project.githubLink) && (
                   <a
-                    href={project.githubLink}
+                    href={safeUrl(project.githubLink)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:underline flex items-center gap-0.5"
@@ -742,9 +743,9 @@ export default function ProjectDetailsClient({ initialData = null }: ProjectDeta
                   </h3>
 
                   <div className="space-y-2.5">
-                    {project.liveLink && (
+                    {safeUrl(project.liveLink) && (
                       <a
-                        href={project.liveLink}
+                        href={safeUrl(project.liveLink)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center justify-between w-full px-4 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl text-xs font-bold shadow-md shadow-blue-500/20 active:scale-[0.98] transition-all group"
@@ -756,9 +757,9 @@ export default function ProjectDetailsClient({ initialData = null }: ProjectDeta
                       </a>
                     )}
 
-                    {project.githubLink && (
+                    {safeUrl(project.githubLink) && (
                       <a
-                        href={project.githubLink}
+                        href={safeUrl(project.githubLink)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center justify-between w-full px-4 py-3 bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-900 rounded-2xl text-xs font-bold border border-zinc-900 dark:border-zinc-200 shadow-sm active:scale-[0.98] transition-all group"
@@ -770,9 +771,9 @@ export default function ProjectDetailsClient({ initialData = null }: ProjectDeta
                       </a>
                     )}
 
-                    {project.appLink && (
+                    {safeUrl(project.appLink) && (
                       <a
-                        href={project.appLink}
+                        href={safeUrl(project.appLink)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center justify-between w-full px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl text-xs font-bold shadow-md shadow-emerald-500/20 active:scale-[0.98] transition-all group"

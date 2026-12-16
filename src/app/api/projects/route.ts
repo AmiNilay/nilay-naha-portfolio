@@ -137,7 +137,7 @@ export async function POST(req: Request) {
       relatedBlog: relatedBlog || "", // ✅ Save
       demoEmbed: demoEmbed || "",
       publishDate: publishDate ? new Date(publishDate) : new Date(),
-      tags: tagsString ? tagsString.split(",").map(t => t.trim()) : [],
+      tags: tagsString ? tagsString.split(",").map(t => t.trim()).filter(Boolean) : [],
       ...caseStudyFields(formData),
     });
 
@@ -166,10 +166,10 @@ export async function PUT(req: Request) {
     project.title = formData.get("title") || project.title;
     project.slug = formData.get("slug") || project.slug;
     project.description = formData.get("description") || project.description;
-    project.githubLink = formData.get("githubLink") || project.githubLink;
-    project.liveLink = formData.get("liveLink") || project.liveLink;
-    project.appLink = formData.get("appLink") || project.appLink;
-    project.role = formData.get("role") || project.role;
+    // Optional fields: present in the form → saved as sent, so they can be cleared.
+    for (const key of ["githubLink", "liveLink", "appLink", "role"] as const) {
+      if (formData.has(key)) project[key] = ((formData.get(key) as string) || "").trim();
+    }
     project.status = formData.get("status") || project.status;
     project.frameStyle = formData.get("frameStyle") || project.frameStyle;
     
@@ -183,8 +183,10 @@ export async function PUT(req: Request) {
     const publishDate = formData.get("publishDate") as string;
     if (publishDate) project.publishDate = new Date(publishDate);
     
-    const tagsString = formData.get("tags") as string;
-    if (tagsString) project.tags = tagsString.split(",").map((t: string) => t.trim());
+    if (formData.has("tags")) {
+      const tagsString = (formData.get("tags") as string) || "";
+      project.tags = tagsString.split(",").map((t: string) => t.trim()).filter(Boolean);
+    }
 
     project.set(caseStudyFields(formData));
 

@@ -112,8 +112,12 @@ export async function PUT(req: Request) {
 
     post.title = formData.get("title") || post.title;
     post.slug = formData.get("slug") || post.slug;
-    post.excerpt = formData.get("excerpt") || post.excerpt;
-    post.content = formData.get("content") || post.content;
+    if (formData.has("excerpt")) post.excerpt = (formData.get("excerpt") as string) || ""; // clearable
+    const content = formData.get("content");
+    if (typeof content === "string" && content.trim()) {
+      post.content = content;
+      post.readTime = Math.ceil(content.split(/\s+/).length / 200) || 5;
+    }
 
     if (formData.has("relatedProject")) post.relatedProject = formData.get("relatedProject") as string; // ✅ Update
     if (formData.has("published")) post.published = formData.get("published") === "true";

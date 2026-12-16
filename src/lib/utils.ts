@@ -25,13 +25,3 @@ export function safeUrl(value: unknown): string {
   if (!/^[^/]*:/.test(compact) && /^[\w-]+(\.[\w-]+)+(\/|$)/.test(compact)) return `https://${url}`;
   return "";
 }
-
-// Formats dates nicely (e.g., "October 20, 2025")
-export function formatDate(dateString: string | number | Date) {
-    if (!dateString) return '';
-    return new Date(dateString).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-    });
-}

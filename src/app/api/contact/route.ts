@@ -1,19 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import mongoose from 'mongoose';
 import { connectToDB } from '@/lib/connectToDB';
+import Contact from '@/models/Contact';
 import { isAdminRequest } from '@/lib/adminAuth';
 import { rateLimit, HOUR } from '@/lib/rateLimit';
 import { audit, isObjectId } from '@/lib/audit';
-
-// Define the Contact Schema
-const ContactSchema = new mongoose.Schema({
-    name: String,
-    email: String,
-    message: String,
-    read: { type: Boolean, default: false }
-}, { timestamps: true });
-
-const Contact = mongoose.models.Contact || mongoose.model('Contact', ContactSchema);
 
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 const MIN_FILL_MS = 2500; // humans take longer than this to fill the form

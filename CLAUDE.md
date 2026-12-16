@@ -103,7 +103,7 @@ When Claude Code or any agent compacts or summarizes conversation context, the f
      - `About` from `@/models/About`
      - `Subscription` from `@/models/Subscription`
      - `Chatbot` from `@/models/Chatbot`
-   - Legacy `src/lib/models/*` schemas were deleted (2026-10-22). Other models: `ChatLog`, `AuditLog`, `PageVisit`, `Testimonial`.
+   - Legacy `src/lib/models/*` schemas were deleted (2026-10-22). Other models: `ChatLog`, `AuditLog`, `PageVisit`, `Testimonial`, `Contact`.
 
 ### B. Security & Middleware Rules
 1. **Edge Middleware Integrity:**

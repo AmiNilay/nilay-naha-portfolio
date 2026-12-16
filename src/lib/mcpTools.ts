@@ -5,6 +5,8 @@ import About from "@/models/About";
 import Hero from "@/models/Hero";
 import { pickFields } from "@/lib/audit";
 import { deleteFromGithub } from "@/lib/githubUpload";
+import { sanitizeHeroHtml } from "@/lib/markdownProcessor";
+import { canonicalIframe } from "@/lib/driveMedia";
 import type { Json, McpTool } from "@/lib/mcpProtocol";
 
 /**
@@ -75,7 +77,8 @@ const slugify = (s: string) =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 const driveThumb = (url?: string) => {
-  if (!url || url.includes("<iframe")) return url || "";
+  if (!url) return "";
+  if (url.includes("<iframe")) return canonicalIframe(url); // allow-listed src only
   const id = url.match(/[-\w]{25,}/)?.[0];
   return id && url.includes("drive.google.com") ? `https://drive.google.com/thumbnail?id=${id}&sz=w1000` : url;
 };
@@ -256,6 +259,6 @@ export const MCP_TOOLS: McpTool[] = [
     description: "Update top-level fields of the home page hero. Read with get_hero first.",
     inputSchema: { type: "object", properties: { fields: { type: "object", description: "Fields to set" } }, required: ["fields"] },
     run: (args) =>
-      write(() => Hero.findOneAndUpdate({}, { $set: safeFields(Hero, args.fields) }, { ...UPDATE_OPTS, upsert: true }).lean()),
+      write(() => Hero.findOneAndUpdate({}, { $set: sanitizeHeroHtml(safeFields(Hero, args.fields)) }, { ...UPDATE_OPTS, upsert: true }).lean()),
   },
 ];

@@ -39,6 +39,38 @@ export function drivePreviewUrl(url?: string | null): string {
 }
 
 /**
+ * Iframe sources allowed for embedded media in CMS content. Shared by the
+ * server-side content sanitizer (markdownProcessor) and the client components
+ * that render legacy `<iframe>` embed strings, so both enforce one allow-list.
+ */
+export const EMBED_IFRAME_HOSTS =
+  /^https:\/\/(drive\.google\.com\/file\/d\/[-\w]+\/preview|docs\.google\.com\/|www\.youtube(-nocookie)?\.com\/embed\/|youtube(-nocookie)?\.com\/embed\/|player\.vimeo\.com\/video\/|codepen\.io\/|codesandbox\.io\/embed\/|stackblitz\.com\/)/i;
+
+export const isAllowedIframeSrc = (src?: string | null): boolean => !!src && EMBED_IFRAME_HOSTS.test(src.trim());
+
+/**
+ * Older CMS values may hold a pasted `<iframe …>` embed string. It must never
+ * be injected as HTML (anything else in the string would run). Returns the
+ * first iframe's src only if it is allow-listed (Drive links normalised to
+ * /preview), otherwise "".
+ */
+export function iframeSrcFromHtml(html?: string | null): string {
+  const m = (html || "").match(/<iframe\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  let src = (m?.[1] ?? m?.[2] ?? m?.[3] ?? "").replace(/&amp;/g, "&").trim();
+  if (extractDriveId(src)) src = drivePreviewUrl(src);
+  return isAllowedIframeSrc(src) ? src : "";
+}
+
+/**
+ * Normalises a pasted `<iframe …>` embed for storage: a bare
+ * `<iframe src="…"></iframe>` with an allow-listed src, or "" if none.
+ */
+export function canonicalIframe(html?: string | null): string {
+  const src = iframeSrcFromHtml(html);
+  return src ? `<iframe src="${src.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></iframe>` : "";
+}
+
+/**
  * Best guess from the URL alone. Drive links carry no extension, so callers
  * can force a kind with a `#gif` / `#video` hint on the URL.
  */

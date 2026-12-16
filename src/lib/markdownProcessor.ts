@@ -10,7 +10,7 @@ import rehypeStringify from "rehype-stringify";
 import { fromHtml } from "hast-util-from-html";
 import { toHtml } from "hast-util-to-html";
 import { visit, SKIP } from "unist-util-visit";
-import { driveGifUrl, driveImageUrl, drivePreviewUrl, extractDriveId, mediaKindFromUrl } from "@/lib/driveMedia";
+import { driveGifUrl, driveImageUrl, drivePreviewUrl, extractDriveId, mediaKindFromUrl, EMBED_IFRAME_HOSTS } from "@/lib/driveMedia";
 
 /**
  * Long-form content pipeline (blog posts, project descriptions & case studies,
@@ -150,8 +150,8 @@ const DROP_TAGS = new Set([
   "select", "option", "base", "meta", "link", "frame", "frameset", "portal",
 ]);
 
-const IFRAME_HOSTS =
-  /^https:\/\/(drive\.google\.com\/file\/d\/[-\w]+\/preview|docs\.google\.com\/|www\.youtube(-nocookie)?\.com\/embed\/|youtube(-nocookie)?\.com\/embed\/|player\.vimeo\.com\/video\/|codepen\.io\/|codesandbox\.io\/embed\/|stackblitz\.com\/)/i;
+// Shared with the client components that render legacy iframe embeds.
+const IFRAME_HOSTS = EMBED_IFRAME_HOSTS;
 
 const BAD_URL = /^(javascript|vbscript|data:(?!image\/(png|jpe?g|gif|webp|avif|svg\+xml)))/i;
 // Browsers ignore tabs/newlines/control chars inside a URL scheme ("java\tscript:"),
@@ -305,6 +305,58 @@ function rehypeRichContent() {
       }
     });
   };
+}
+
+// ── Inline HTML (short CMS strings, e.g. Hero badge / subtitle) ──────────────
+const INLINE_TAGS = new Set(["b", "strong", "i", "em", "u", "s", "mark", "small", "span", "br", "a", "code", "sup", "sub"]);
+const INLINE_ATTRS = new Set(["className", "style", "href", "title"]);
+const INLINE_DROP = new Set(["style", "iframe", "svg", "math", "template", "video", "audio", "img", "picture"]);
+
+/**
+ * Strict allow-list sanitizer for short inline HTML rendered with
+ * dangerouslySetInnerHTML (Hero badge/subtitle). Keeps formatting tags with
+ * class/style/title and http(s)/mailto/relative links; unwraps any other tag
+ * (text kept); drops scripts, media, SVG and their contents. Text is escaped
+ * on output, so nothing executable survives.
+ */
+export function sanitizeInlineHtml(html: unknown): string {
+  if (typeof html !== "string" || !html.trim()) return "";
+  const tree: any = fromHtml(html, { fragment: true });
+  const clean = (nodes: any[]): any[] =>
+    nodes.flatMap((node) => {
+      if (node.type === "text") return [node];
+      if (node.type !== "element") return [];
+      const tag = String(node.tagName).toLowerCase();
+      if (DROP_TAGS.has(tag) || INLINE_DROP.has(tag)) return [];
+      const children = clean(node.children || []);
+      if (!INLINE_TAGS.has(tag)) return children;
+      const props: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(node.properties || {})) {
+        if (!INLINE_ATTRS.has(key)) continue;
+        if (key === "href" && (typeof value !== "string" || isBadUrl(value) || !/^(https?:|mailto:|\/|#)/i.test(value.trim()))) continue;
+        props[key] = key === "style" && typeof value === "string" ? cleanStyle(value) : value;
+      }
+      if (tag === "a" && props.href) {
+        props.target = "_blank";
+        props.rel = ["noopener", "noreferrer"];
+      }
+      return [{ type: "element", tagName: tag, properties: props, children }];
+    });
+  tree.children = clean(tree.children || []);
+  return toHtml(tree);
+}
+
+/** Hero fields rendered as raw HTML on the home page (badge falls back to `badge`). */
+export const HERO_HTML_FIELDS = ["badgeText", "badge", "subtitle"] as const;
+
+/** Returns a copy of a Hero document/update with its HTML fields sanitized. */
+export function sanitizeHeroHtml<T extends Record<string, any> | null | undefined>(hero: T): T {
+  if (!hero || typeof hero !== "object") return hero;
+  const out: Record<string, any> = { ...hero };
+  for (const field of HERO_HTML_FIELDS) {
+    if (typeof out[field] === "string") out[field] = sanitizeInlineHtml(out[field]);
+  }
+  return out as T;
 }
 
 // ── Public API ───────────────────────────────────────────────────────────────

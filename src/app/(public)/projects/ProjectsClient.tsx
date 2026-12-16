@@ -11,6 +11,7 @@ import {
   Search, X, Layers, Sparkles, Monitor, Calendar, Laptop
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { SafeEmbed } from "@/components/ui/MediaFrame";
 
 interface Project {
   _id: string;
@@ -323,9 +324,9 @@ export default function ProjectsClient() {
                     <div className="relative h-[280px] sm:h-[340px] md:h-[380px] w-full bg-zinc-100/90 dark:bg-zinc-950/90 flex items-center justify-center p-3 sm:p-5 overflow-hidden">
                       {featuredImg ? (
                         featuredImg.includes("<iframe") ? (
-                          <div
+                          <SafeEmbed
                             className="w-full aspect-[16/9] [&>iframe]:w-full [&>iframe]:h-full pointer-events-none"
-                            dangerouslySetInnerHTML={{ __html: featuredImg }}
+                            html={featuredImg}
                           />
                         ) : (
                           <>
@@ -436,9 +437,9 @@ export default function ProjectsClient() {
 
                       {displayImage ? (
                         displayImage.includes("<iframe") ? (
-                          <div
+                          <SafeEmbed
                             className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full pointer-events-none"
-                            dangerouslySetInnerHTML={{ __html: displayImage }}
+                            html={displayImage}
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center p-3 sm:p-4 relative">

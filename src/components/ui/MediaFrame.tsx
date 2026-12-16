@@ -1,6 +1,21 @@
 "use client";
 
-import { driveGifUrl, driveImageUrl, drivePreviewUrl, extractDriveId, mediaKindFromUrl } from "@/lib/driveMedia";
+import { driveGifUrl, driveImageUrl, drivePreviewUrl, extractDriveId, iframeSrcFromHtml, mediaKindFromUrl } from "@/lib/driveMedia";
+
+/**
+ * Renders a legacy `<iframe …>` embed string safely: only an allow-listed src,
+ * as a real React iframe. The stored string is never injected as HTML (anything
+ * else in it, e.g. an `onerror` handler, would run). Renders nothing otherwise.
+ */
+export function SafeEmbed({ html, className = "", title = "Embedded media" }: { html: string; className?: string; title?: string }) {
+  const src = iframeSrcFromHtml(html);
+  if (!src) return null;
+  return (
+    <div className={className}>
+      <iframe src={src} title={title} loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen />
+    </div>
+  );
+}
 
 /**
  * Fills its (relatively positioned) parent with an image, animated GIF or
@@ -25,12 +40,7 @@ export default function MediaFrame({
   const protect = { onContextMenu: (e: React.MouseEvent) => e.preventDefault(), draggable: false };
 
   if (value.includes("<iframe")) {
-    return (
-      <div
-        className={`absolute inset-0 [&>iframe]:w-full [&>iframe]:h-full pointer-events-none ${className}`}
-        dangerouslySetInnerHTML={{ __html: value }}
-      />
-    );
+    return <SafeEmbed html={value} title={alt} className={`absolute inset-0 [&>iframe]:w-full [&>iframe]:h-full pointer-events-none ${className}`} />;
   }
 
   const kind = mediaKindFromUrl(value);

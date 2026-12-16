@@ -15,6 +15,7 @@ import Toast from "@/components/ui/Toast";
 import CaseStudyEditor, { EMPTY_CASE_STUDY, appendCaseStudy, caseStudyFrom, type CaseStudy } from "../CaseStudyEditor";
 import RichPreview, { ContentSyntaxHint } from "@/components/admin/RichPreview";
 import { motion, AnimatePresence } from "framer-motion";
+import { SafeEmbed } from "@/components/ui/MediaFrame";
 
 const getCroppedImg = async (imageSrc: string, pixelCrop: any): Promise<File> => {
   const image = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -377,7 +378,7 @@ export default function ProjectEditorPage() {
                     {/* Fitted Preview Stage without crop */}
                     <div className="relative h-[320px] sm:h-[420px] w-full flex items-center justify-center p-4 overflow-hidden">
                       {displayPreviewImage.includes("<iframe") ? (
-                        <div className="w-full aspect-[16/9] [&>iframe]:w-full [&>iframe]:h-full" dangerouslySetInnerHTML={{ __html: displayPreviewImage }} />
+                        <SafeEmbed className="w-full aspect-[16/9] [&>iframe]:w-full [&>iframe]:h-full" html={displayPreviewImage} />
                       ) : (
                         <>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -853,7 +854,7 @@ export default function ProjectEditorPage() {
               <div className="w-full aspect-[16/10] rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center relative overflow-hidden p-3">
                 {formData.gDriveImage ? (
                   formData.gDriveImage.includes("<iframe") ? (
-                    <div className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full pointer-events-none" dangerouslySetInnerHTML={{ __html: formData.gDriveImage }} />
+                    <SafeEmbed className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full pointer-events-none" html={formData.gDriveImage} />
                   ) : (
                     <div className="relative w-full h-full flex items-center justify-center">
                       {/* eslint-disable-next-line @next/next/no-img-element */}

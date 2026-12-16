@@ -1,6 +1,6 @@
 # 🗺️ Codebase Map & Logic Reference Guide
 
-> **Last updated:** 2026-10-29 00:14 IST — see [Change Log](#change-log).
+> **Last updated:** 2026-12-16 IST — see [Change Log](#change-log).
 >
 > **Purpose:** This document is the definitive technical directory and logic manual for the **Nilay Naha Portfolio & CMS** application. It serves as an exhaustive reference for both human engineers and AI coding agents to immediately understand every directory, file, data model, API endpoint, and architectural sub-system without having to scan the entire codebase.
 
@@ -28,7 +28,6 @@
    - [UI & Layout Component Library (`src/components/`)](#ui--layout-component-library-srccomponents)
    - [Core Utilities & Libraries (`src/lib/`)](#core-utilities--libraries-srclib)
    - [Data Models (`src/models/` & `src/lib/models/`)](#data-models-srcmodels--srclibmodels)
-   - [TypeScript Definitions (`src/types/`)](#typescript-definitions-srctypes)
 5. [Technical Pitfalls & Agent Gotchas](#technical-pitfalls--agent-gotchas)
 6. [Change Log](#change-log)
 
@@ -276,7 +275,7 @@ my-portfolio/
 | [`next-env.d.ts`](file:///e:/my-portfolio/next-env.d.ts) | Auto-generated Next.js TypeScript declarations. |
 | [`next.config.js`](file:///e:/my-portfolio/next.config.js) | Wraps Next config with `next-pwa`. Whitelists remote image hosts (`avatars.githubusercontent.com`, `raw.githubusercontent.com`, `drive.google.com`, `lh3.googleusercontent.com`) and excludes build manifests from SW cache. |
 | [`package.json`](file:///e:/my-portfolio/package.json) | Declares project dependencies (Next 14, React 18, Mongoose, Framer Motion, KaTeX, Unified, Web-Push, Lucide) and npm scripts (`dev`, `build`, `start`, `lint`). |
-| [`postcss.config.js`](file:///e:/my-portfolio/postcss.config.js) / [`.mjs`](file:///e:/my-portfolio/postcss.config.mjs) | PostCSS plugin setup for Tailwind CSS and Autoprefixer. |
+| [`postcss.config.js`](file:///e:/my-portfolio/postcss.config.js) | PostCSS plugin setup for Tailwind CSS and Autoprefixer. |
 | [`tailwind.config.js`](file:///e:/my-portfolio/tailwind.config.js) | Tailwind CSS theme definitions, CSS variable bindings (`primary`, `background`, `foreground`), typography plugins, and custom animation keyframes. |
 | [`tsconfig.json`](file:///e:/my-portfolio/tsconfig.json) | TypeScript configuration with strict checking and `@/*` alias pointing to `src/*`. |
 | [`PROJECT_DOCUMENTATION.md`](file:///e:/my-portfolio/PROJECT_DOCUMENTATION.md) | High-level technical decisions and engineering solutions documentation. |
@@ -298,7 +297,6 @@ my-portfolio/
 | [`icon-dark.png`](file:///e:/my-portfolio/public/icon-dark.png) | Dark-mode specific favicon/app icon. |
 | [`icon-light.png`](file:///e:/my-portfolio/public/icon-light.png) | Light-mode specific favicon/app icon. |
 | [`manifest.json`](file:///e:/my-portfolio/public/manifest.json) | Web App Manifest configuration for PWA installation (name, icons, display mode `standalone`, theme colors). |
-| [`resume.pdf`](file:///e:/my-portfolio/public/resume.pdf) | Local fallback static copy of the developer's resume PDF. |
 
 ---
 
@@ -397,12 +395,10 @@ my-portfolio/
 * [`HomeEditor.tsx`](file:///e:/my-portfolio/src/components/admin/HomeEditor.tsx): Legacy hero form component.
 
 #### Blog Components (`src/components/blog/`)
-* [`BlogControls.tsx`](file:///e:/my-portfolio/src/components/blog/BlogControls.tsx): Filter toolbar with search input and category filter chips.
 * [`ReadingProgress.tsx`](file:///e:/my-portfolio/src/components/blog/ReadingProgress.tsx): Fixed top horizontal progress bar tracking scroll depth through an article.
 * [`TableOfContents.tsx`](file:///e:/my-portfolio/src/components/blog/TableOfContents.tsx): Sticky sidebar that extracts headings (`h2`, `h3`) from article content and highlights active heading on scroll.
 
 #### Layout Components (`src/components/layout/`)
-* [`Footer.tsx`](file:///e:/my-portfolio/src/components/layout/Footer.tsx): Global footer with copyright, status, and external social links.
 * [`Navbar.tsx`](file:///e:/my-portfolio/src/components/layout/Navbar.tsx): Apple-designed floating glass capsule navigation with continuous rounded geometry, Framer Motion sliding spring indicator (`layoutId="navbar-active-pill"`), dual-mode route & slide awareness (`/` slide syncing and standalone route matching), theme switcher, and mobile glass sheet drawer.
 * [`PageNavigation.tsx`](file:///e:/my-portfolio/src/components/layout/PageNavigation.tsx): High-performance swipe and arrow-key listener orchestrating horizontal slide navigation, clickable desktop dot indicators synchronized with active slides, and edge hints on mobile.
 
@@ -416,20 +412,13 @@ my-portfolio/
 * [`Skills.tsx`](file:///e:/my-portfolio/src/components/sections/Skills.tsx): Category-based skill grid with technology icons and proficiency badges.
 
 #### UI Components (`src/components/ui/`)
-* [`AnimatedSection.tsx`](file:///e:/my-portfolio/src/components/ui/AnimatedSection.tsx): Framer Motion scroll-reveal container.
-* [`BackToTop.tsx`](file:///e:/my-portfolio/src/components/ui/BackToTop.tsx): Floating scroll-to-top button with smooth scroll behavior.
 * [`Button.tsx`](file:///e:/my-portfolio/src/components/ui/Button.tsx): Reusable button with variants (`primary`, `outline`, `ghost`, `secondary`).
-* [`Card.tsx`](file:///e:/my-portfolio/src/components/ui/Card.tsx): Border-gradient glassmorphic card container.
 * [`Chatbot.tsx`](file:///e:/my-portfolio/src/components/ui/Chatbot.tsx): Portfolio assistant widget with the human avatar (`src/components/chatbot/`), Claude-style chat window, emotions and optional sounds. Answers come from `/api/chat` (see Core Subsystem 4).
-* [`CodeBlock.tsx`](file:///e:/my-portfolio/src/components/ui/CodeBlock.tsx): Syntax-highlighted code block with language indicator and one-click copy button.
 * [`CommandPalette.tsx`](file:///e:/my-portfolio/src/components/ui/CommandPalette.tsx): Global `Cmd+K` / `Ctrl+K` spotlight modal search for instant page navigation and blog search.
 * [`ContentProtection.tsx`](file:///e:/my-portfolio/src/components/ui/ContentProtection.tsx): Anti-theft module disabling context menu, text selection, image drag, and devtools shortcut keys.
-* [`Input.tsx`](file:///e:/my-portfolio/src/components/ui/Input.tsx): Standardized text field input with focus rings and dark mode compatibility.
-* [`Modal.tsx`](file:///e:/my-portfolio/src/components/ui/Modal.tsx): Accessible dialog overlay with backdrop blur and escape key listener.
 * [`PushNotificationButton.tsx`](file:///e:/my-portfolio/src/components/ui/PushNotificationButton.tsx): "Get Notified" button (icon-only on mobile). Registers `public/push-sw.js`, handles permission/iOS/unsupported cases with specific messages, and saves the subscription.
 * [`CursorTrail.tsx`](file:///e:/my-portfolio/src/components/ui/CursorTrail.tsx) / [`GhostCursor.tsx`](file:///e:/my-portfolio/src/components/ui/GhostCursor.tsx): Theme-aware Three.js smoke trail following the pointer site-wide. Bloom is intentionally disabled (it forced full-viewport alpha and broke page rendering).
 * [`SkillKeyboard.tsx`](file:///e:/my-portfolio/src/components/ui/SkillKeyboard.tsx): Interactive virtual keyboard where pressing physical or on-screen keys triggers skill highlights.
-* [`StaggerContainer.tsx`](file:///e:/my-portfolio/src/components/ui/StaggerContainer.tsx): Framer Motion animation parent that staggers child item entrances.
 * [`Toast.tsx`](file:///e:/my-portfolio/src/components/ui/Toast.tsx): Lightweight toast notification component for alerts.
 
 ---
@@ -449,7 +438,6 @@ my-portfolio/
 | [`db.ts`](file:///e:/my-portfolio/src/lib/db.ts) | Legacy database connection utility (kept for backward compatibility; prefer `connectToDB.ts`). |
 | [`githubUpload.ts`](file:///e:/my-portfolio/src/lib/githubUpload.ts) | GitHub REST API integration for uploading binary files (`uploadToGithub`) and deleting files (`deleteFromGithub`). |
 | [`markdownProcessor.ts`](file:///e:/my-portfolio/src/lib/markdownProcessor.ts) | Unified / Remark / Rehype pipeline converting raw markdown to sanitized HTML with KaTeX math and automatic heading IDs. |
-| [`sanitize.ts`](file:///e:/my-portfolio/src/lib/sanitize.ts) | Pass-through sanitizer stub replacing DOMPurify to prevent Vercel ESM deployment issues. |
 | [`skillData.ts`](file:///e:/my-portfolio/src/lib/skillData.ts) | Master taxonomy of technical skills categorized into AI/ML, Backend, Databases, and DevOps with React Icons and brand colors. |
 | [`utils.ts`](file:///e:/my-portfolio/src/lib/utils.ts) | Export of `cn(...)` combining `clsx` and `tailwind-merge` for safe conditional class construction. |
 | [`models/Admin.ts`](file:///e:/my-portfolio/src/lib/models/Admin.ts) | Legacy/duplicate schema for Admin credentials. |
@@ -475,14 +463,6 @@ my-portfolio/
 
 ---
 
-### TypeScript Definitions (`src/types/`)
-
-| File | Interface | Description |
-| :--- | :--- | :--- |
-| [`src/types/index.ts`](file:///e:/my-portfolio/src/types/index.ts) | `IProject` | Defines project attributes: `title`, `slug`, `description`, `content`, `techStack`, `features`, `githubUrl`, `liveUrl`, `images`, `snippets`. |
-| [`src/types/index.ts`](file:///e:/my-portfolio/src/types/index.ts) | `IBlog` | Defines blog attributes: `title`, `slug`, `coverImage`, `description`, `content`, `tags`, `readTime`, `published`. |
-
----
 
 ## Technical Pitfalls & Agent Gotchas
 
@@ -504,6 +484,7 @@ my-portfolio/
 
 | Date & time (IST) | Change |
 | :--- | :--- |
+| 2026-12-16 | Bug-fix pass (each on its own `fix/*` branch, merged): chatbot quickReplies/links persisted; blog `featured`; partial PUT `/api/blog/[id]`; clearable CMS fields; GitHub asset cleanup; login lockout; shared chat limiter; no internal error leaks; résumé trigger matches "résumé"; sanitized client fallbacks (`?render=1`); MCP relatedBlog ids + sanitized/validated writes; analytics admin check + cap; views on published posts only; PageVisit 180-day TTL; sanitizer fixes (style breakout, SVG SMIL), `SafeEmbed` + `sanitizeHeroHtml` for raw HTML fields; CSP frame-src https: for demos; per-call public MCP quota; `/resume` serves the live résumé. Removed unused files: 9 components, `lib/sanitize.ts`, `src/types/`, duplicate `postcss.config.mjs`, empty `public/resume.pdf`, unreferenced `public/images`, `public/sounds`, `public/uploads`. |
 | 2026-10-29 00:14 | Project page overlaps: floating title bar moved from `top-16` (under the ~90px navbar) to `top-[84px] sm:top-[92px]`; sidebar `sticky top-40` capped at `max-h-[calc(100dvh-11rem)]` with internal scroll so it no longer slides under the navbar. Added portfolio itself as a project (`/projects/nilay-naha-portfolio`, CMS data). Verified: `tsc`. |
 | 2026-10-29 00:05 | Topic filter bars scroll: new [`ScrollRow`](file:///e:/my-portfolio/src/components/ui/ScrollRow.tsx) (left/right arrow buttons + edge fades only when overflowing, wheel→horizontal, active pill kept in view via `data-active`) used on Blog and Projects; blog bar was clipped after "Backend & APIs" because the flex child couldn't shrink. Verified: `tsc`. |
 | 2026-10-28 23:59 | Topic filters: shared taxonomy [`src/lib/topics.ts`](file:///e:/my-portfolio/src/lib/topics.ts) (`TOPICS`, `topicsOf`, `topicCounts`, `hasTopic`) — 7 topics stored as leading tags. Blog/Projects filter tabs now list only topics in use, with counts (was: first 6 raw tags, each matching one item). Admin blog + project editors get one-click `TopicChips`. All posts/projects tagged with 1–3 topics. Verified: `tsc`. |

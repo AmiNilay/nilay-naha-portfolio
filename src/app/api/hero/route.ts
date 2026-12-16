@@ -5,6 +5,7 @@ import { cachedPublic } from "@/lib/publicCache";
 import Hero from "@/models/Hero";
 import { audit } from "@/lib/audit";
 import { uploadToGithub, deleteFromGithub } from "@/lib/githubUpload";
+import { sanitizeHeroHtml } from "@/lib/markdownProcessor";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -19,7 +20,8 @@ const formatGDriveUrl = (url: string | null) => {
 // Served from the data cache; purged on every CMS write, so the admin still sees fresh data.
 const getPublicHero = cachedPublic("hero", async () => {
   await connectToDB();
-  return (await Hero.findOne().lean()) || {};
+  // Badge/subtitle render as raw HTML: sanitize on read too (covers stored data).
+  return sanitizeHeroHtml((await Hero.findOne().lean()) || {});
 });
 
 export async function GET( ) {
@@ -107,7 +109,7 @@ export async function PUT(req: Request) {
 
     const updatedHero = await Hero.findOneAndUpdate(
       {}, 
-      { $set: updateData },
+      { $set: sanitizeHeroHtml(updateData) },
       { new: true, upsert: true }
     );
 

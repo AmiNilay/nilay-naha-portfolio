@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { connectToDB } from "@/lib/connectToDB";
 import Hero from "@/models/Hero";
+import { sanitizeHeroHtml } from "@/lib/markdownProcessor";
 
 /**
  * Hero document as plain JSON — the same shape `/api/hero` returns, so it can
@@ -11,7 +12,8 @@ export const getHeroData = cache(async (): Promise<Record<string, any> | null> =
   try {
     await connectToDB();
     const hero = await Hero.findOne().lean();
-    return hero ? JSON.parse(JSON.stringify(hero)) : {};
+    // Badge/subtitle render as raw HTML on the home page; sanitize on read.
+    return hero ? sanitizeHeroHtml(JSON.parse(JSON.stringify(hero))) : {};
   } catch (error) {
     console.error("Failed to load hero data:", error);
     return null;

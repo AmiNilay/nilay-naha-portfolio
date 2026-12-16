@@ -16,6 +16,7 @@ import ReadingProgress from "@/components/blog/ReadingProgress";
 import TableOfContents from "@/components/blog/TableOfContents";
 import { motion, AnimatePresence } from "framer-motion";
 import ProjectDemo from "@/components/projects/ProjectDemo";
+import { SafeEmbed } from "@/components/ui/MediaFrame";
 import ProjectCaseStudy, {
   type CaseStudyHTML,
   type ProjectEvaluation,
@@ -567,9 +568,10 @@ export default function ProjectDetailsClient({ initialData = null }: ProjectDeta
               {/* Fitted Showcase Container: Any aspect ratio fits 100% without cut */}
               <div className="relative h-[320px] sm:h-[440px] md:h-[580px] w-full bg-zinc-100/90 dark:bg-zinc-950/90 flex items-center justify-center p-3 sm:p-6 overflow-hidden">
                 {displayImage.includes("<iframe") ? (
-                  <div
+                  <SafeEmbed
                     className="w-full aspect-[16/9] [&>iframe]:w-full [&>iframe]:h-full"
-                    dangerouslySetInnerHTML={{ __html: displayImage }}
+                    html={displayImage}
+                    title={project.title}
                   />
                 ) : (
                   <>

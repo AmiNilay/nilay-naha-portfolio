@@ -4,6 +4,7 @@ import { revalidatePublicPages } from "@/lib/revalidate";
 import { cachedPublic } from "@/lib/publicCache";
 import { audit, writeErrorResponse } from "@/lib/audit";
 import { includeDrafts, PUBLISHED_PROJECT } from "@/lib/visibility";
+import { canonicalIframe } from "@/lib/driveMedia";
 import Project from "@/models/Project";
 import { processContent } from "@/lib/markdownProcessor";
 import { rateLimit, MINUTE } from "@/lib/rateLimit";
@@ -14,7 +15,8 @@ export const revalidate = 0;
 
 const formatGDriveUrl = (url: string | null) => {
   if (!url) return "";
-  if (url.includes("<iframe")) return url;
+  // Pasted embed code: keep only an allow-listed iframe src (never raw HTML).
+  if (url.includes("<iframe")) return canonicalIframe(url);
   const match = url.match(/[-\w]{25,}/);
   return match ? `https://drive.google.com/thumbnail?id=${match[0]}&sz=w1000` : url;
 };

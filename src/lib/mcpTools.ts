@@ -26,7 +26,7 @@ const PROJECT_FIELDS: Json = {
   gDriveImage: str("Google Drive share link for the cover image"),
   featured: { type: "boolean" },
   publishDate: str("ISO date"),
-  relatedBlog: str("Slug of a related blog post"),
+  relatedBlog: str("Related blog post: its MongoDB _id or slug (stored as the _id)"),
   demoEmbed: str("Interactive demo URL (StackBlitz, CodeSandbox, CodePen, Hugging Face Space, Replit, YouTube or deployed app)"),
   problem: str("Case study: the problem solved (markdown)"),
   approach: str("Case study: architecture and key decisions (markdown)"),
@@ -66,7 +66,7 @@ const POST_FIELDS: Json = {
   tags: { type: "array", items: { type: "string" } },
   published: { type: "boolean", description: "true makes it public" },
   readTime: str('e.g. "5 min read"'),
-  relatedProject: str("Slug of a related project"),
+  relatedProject: str("Related project: its MongoDB _id or slug"),
 };
 
 const slugify = (s: string) =>
@@ -82,6 +82,19 @@ const pick = (args: Json, fields: Json) =>
   Object.fromEntries(Object.keys(fields).filter((k) => args[k] !== undefined).map((k) => [k, args[k]]));
 
 const byIdOrSlug = (id: string) => (/^[0-9a-fA-F]{24}$/.test(id) ? { _id: id } : { slug: id });
+
+/**
+ * The site resolves Project.relatedBlog by _id only (admin editor stores the id),
+ * so a slug from an agent is converted here; unknown slugs fail loudly instead
+ * of saving a link that silently never renders.
+ */
+async function resolveRelatedBlog(data: Json) {
+  const ref = data.relatedBlog;
+  if (!ref || /^[0-9a-fA-F]{24}$/.test(ref)) return;
+  const post: any = await Post.findOne({ slug: String(ref) }, "_id").lean();
+  if (!post) throw new Error(`relatedBlog: no blog post with slug "${ref}"`);
+  data.relatedBlog = String(post._id);
+}
 
 const idArg = { id: str("MongoDB _id or slug") };
 
@@ -112,11 +125,12 @@ export const MCP_TOOLS: McpTool[] = [
     description: "Create a project. Slug is derived from the title if omitted. Status defaults to Published.",
     inputSchema: { type: "object", properties: PROJECT_FIELDS, required: ["title", "description"] },
     run: (args) =>
-      write(() => {
+      write(async () => {
         const data = pick(args, PROJECT_FIELDS);
         data.slug = data.slug || slugify(data.title);
         if (data.gDriveImage) data.gDriveImage = driveThumb(data.gDriveImage);
         if (data.publishDate) data.publishDate = new Date(data.publishDate);
+        await resolveRelatedBlog(data);
         return Project.create(data);
       }),
   },
@@ -125,10 +139,11 @@ export const MCP_TOOLS: McpTool[] = [
     description: "Update fields of an existing project. Only the fields you pass change.",
     inputSchema: { type: "object", properties: { ...idArg, ...PROJECT_FIELDS }, required: ["id"] },
     run: (args) =>
-      write(() => {
+      write(async () => {
         const data = pick(args, PROJECT_FIELDS);
         if (data.gDriveImage) data.gDriveImage = driveThumb(data.gDriveImage);
         if (data.publishDate) data.publishDate = new Date(data.publishDate);
+        await resolveRelatedBlog(data);
         return Project.findOneAndUpdate(byIdOrSlug(args.id), data, { new: true }).lean();
       }),
   },

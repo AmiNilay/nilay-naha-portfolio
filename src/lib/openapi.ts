@@ -154,7 +154,7 @@ export function buildOpenApiSpec(): Json {
       "/api/mcp/public": {
         post: {
           tags: ["AI/MCP"], summary: "Public MCP server (read-only)",
-          description: "MCP JSON-RPC over Streamable HTTP; stateless JSON responses. No auth. Rate limit: **120 / IP / hour**. Tools: `get_profile`, `list_projects`, `get_project`, `list_posts`, `get_post`, `search_portfolio`, `match_job_description`.\n\nConnect: `claude mcp add --transport http nilay-portfolio " + SITE_URL + "/api/mcp/public`",
+          description: "MCP JSON-RPC over Streamable HTTP; stateless JSON responses. No auth. Rate limit: **120 requests and 120 tool calls / IP / hour** (each call in a batch counts). Tools: `get_profile`, `list_projects`, `get_project`, `list_posts`, `get_post`, `search_portfolio`, `match_job_description`.\n\nConnect: `claude mcp add --transport http nilay-portfolio " + SITE_URL + "/api/mcp/public`",
           requestBody: {
             required: true,
             content: {

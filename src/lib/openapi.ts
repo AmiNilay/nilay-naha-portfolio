@@ -199,10 +199,10 @@ export function buildOpenApiSpec(): Json {
       "/api/contact": {
         post: {
           tags: ["Public"], summary: "Send a contact message",
-          description: "Rate limit: **3 / IP / hour**. Includes a honeypot (`website` must be empty) and a minimum fill time (`startedAt` ≥ 2.5 s ago).",
+          description: "Rate limit: **3 / IP / hour**. Includes a honeypot (`website` must be empty) and a minimum fill time (`elapsedMs` ≥ 2500, measured on the client between opening the form and submitting).",
           requestBody: body(
-            { type: "object", required: ["name", "email", "message"], properties: { name: { type: "string" }, email: { type: "string", format: "email" }, message: { type: "string" }, website: { type: "string", description: "Honeypot — leave empty" }, startedAt: { type: "number", description: "Epoch ms when the form was opened" } } },
-            { name: "Jane Recruiter", email: "jane@example.com", message: "Hi Nilay, let's talk!", website: "", startedAt: 1760000000000 }
+            { type: "object", required: ["name", "email", "message"], properties: { name: { type: "string" }, email: { type: "string", format: "email" }, message: { type: "string" }, website: { type: "string", description: "Honeypot — leave empty" }, elapsedMs: { type: "number", description: "Milliseconds between opening the form and submitting, measured on the client" } } },
+            { name: "Jane Recruiter", email: "jane@example.com", message: "Hi Nilay, let's talk!", website: "", elapsedMs: 15000 }
           ),
           responses: { 200: ok("Sent"), ...publicErrors },
         },

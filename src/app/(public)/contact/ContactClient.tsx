@@ -95,7 +95,10 @@ export default function ContactClient() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, website: honeypot, startedAt }),
+        // Send the elapsed time measured on this device's clock only: comparing a
+        // client timestamp with the server clock dropped real messages whenever
+        // the visitor's clock ran ahead.
+        body: JSON.stringify({ ...formData, website: honeypot, elapsedMs: Date.now() - startedAt }),
       });
 
       const json = await res.json().catch(() => ({}));

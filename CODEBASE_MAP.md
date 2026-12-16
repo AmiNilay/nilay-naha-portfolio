@@ -439,7 +439,8 @@ my-portfolio/
 | [`githubUpload.ts`](file:///e:/my-portfolio/src/lib/githubUpload.ts) | GitHub REST API integration for uploading binary files (`uploadToGithub`) and deleting files (`deleteFromGithub`). |
 | [`markdownProcessor.ts`](file:///e:/my-portfolio/src/lib/markdownProcessor.ts) | Unified / Remark / Rehype pipeline converting raw markdown to sanitized HTML with KaTeX math and automatic heading IDs. |
 | [`skillData.ts`](file:///e:/my-portfolio/src/lib/skillData.ts) | Master taxonomy of technical skills categorized into AI/ML, Backend, Databases, and DevOps with React Icons and brand colors. |
-| [`utils.ts`](file:///e:/my-portfolio/src/lib/utils.ts) | Export of `cn(...)` combining `clsx` and `tailwind-merge` for safe conditional class construction. |
+| [`utils.ts`](file:///e:/my-portfolio/src/lib/utils.ts) | `cn(...)` (`clsx` + `tailwind-merge`), `safeUrl()` (only http(s)/mailto/tel/relative links — use for every CMS link), `formatDate()`. |
+| [`sessionKeys.ts`](file:///e:/my-portfolio/src/lib/sessionKeys.ts) | sessionStorage keys shared between routes (e.g. `TAILORED_JD_KEY`: /match → /resume/tailored). |
 | [`models/Admin.ts`](file:///e:/my-portfolio/src/lib/models/Admin.ts) | Legacy/duplicate schema for Admin credentials. |
 | [`models/Blog.ts`](file:///e:/my-portfolio/src/lib/models/Blog.ts) | Legacy/duplicate schema for Blog. |
 | [`models/Project.ts`](file:///e:/my-portfolio/src/lib/models/Project.ts) | Legacy/duplicate schema for Project. |

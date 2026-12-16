@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Download, ArrowLeft, Loader2 } from "lucide-react";
-import { TAILORED_JD_KEY } from "../../match/MatchClient";
+import { TAILORED_JD_KEY } from "@/lib/sessionKeys";
 import { safeUrl } from "@/lib/utils";
 
 interface Resume {

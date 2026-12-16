@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Briefcase, CheckCircle2, XCircle, FileText, Mail, Loader2, Sparkles, ArrowUpRight } from "lucide-react";
-
-export const TAILORED_JD_KEY = "tailored_resume_jd";
+import { TAILORED_JD_KEY } from "@/lib/sessionKeys";
 
 interface MatchResult {
   score: number;

@@ -25,10 +25,13 @@ export async function POST(req: NextRequest) {
 
     try {
         const body = await req.json();
-        const { name, email, message, website, startedAt } = body ?? {};
+        const { name, email, message, website, elapsedMs } = body ?? {};
 
         // 2. Bot traps: honeypot field filled, or submitted impossibly fast. Pretend success.
-        const tooFast = typeof startedAt === 'number' && Date.now() - startedAt < MIN_FILL_MS;
+        // elapsedMs is measured entirely on the visitor's clock (form open → submit).
+        // The old `startedAt` (client epoch vs server Date.now()) misfired on clock
+        // skew and silently discarded genuine messages, so it is no longer used.
+        const tooFast = typeof elapsedMs === 'number' && Number.isFinite(elapsedMs) && elapsedMs >= 0 && elapsedMs < MIN_FILL_MS;
         if ((typeof website === 'string' && website.trim()) || tooFast) {
             return NextResponse.json({ success: true, message: 'Message received!' });
         }

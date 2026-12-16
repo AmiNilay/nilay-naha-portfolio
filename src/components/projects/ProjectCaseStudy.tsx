@@ -34,7 +34,7 @@ const STEPS = [
 ] as const;
 
 /** Headline metrics as compact stat tiles (also reused on project cards). */
-export function MetricTiles({ metrics, limit }: { metrics?: ProjectMetric[]; limit?: number }) {
+function MetricTiles({ metrics, limit }: { metrics?: ProjectMetric[]; limit?: number }) {
   const list = (metrics || []).filter((m) => m.label && m.value).slice(0, limit);
   if (!list.length) return null;
   return (

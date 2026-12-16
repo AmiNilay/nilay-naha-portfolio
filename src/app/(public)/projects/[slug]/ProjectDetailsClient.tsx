@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { driveImageUrl } from "@/lib/driveMedia";
+import { projectImageUrl } from "@/lib/driveMedia";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -32,13 +32,6 @@ const appleSpring = {
 };
 
 // Safe image resolver supporting direct GitHub URLs and Google Drive thumbnails
-export const getCleanImageUrl = (image?: string, gDriveImage?: string) => {
-  if (image && image.trim()) return image.trim();
-  if (!gDriveImage || !gDriveImage.trim()) return "";
-  if (gDriveImage.includes("<iframe")) return gDriveImage;
-  return driveImageUrl(gDriveImage, 1600);
-};
-
 interface Project {
   _id: string;
   title: string;
@@ -390,7 +383,7 @@ export default function ProjectDetailsClient({ initialData = null }: ProjectDeta
   }
 
   const techStack = project.tags || (typeof project.techStack === "string" ? project.techStack.split(",") : project.techStack) || [];
-  const displayImage = getCleanImageUrl(project.image, project.gDriveImage);
+  const displayImage = projectImageUrl(project.image, project.gDriveImage);
 
   return (
     <div className={`min-h-screen pb-32 transition-colors duration-300 ${focusMode ? "bg-zinc-50 dark:bg-zinc-950" : "bg-transparent"}`}>

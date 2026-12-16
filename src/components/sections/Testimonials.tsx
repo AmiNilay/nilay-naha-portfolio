@@ -7,7 +7,7 @@ import { Quote, Linkedin, MessageSquareQuote } from "lucide-react";
 import { fetchWithSessionCache } from "@/lib/clientCache";
 import { safeUrl } from "@/lib/utils";
 
-export interface TestimonialItem {
+interface TestimonialItem {
   _id: string;
   name: string;
   role?: string;

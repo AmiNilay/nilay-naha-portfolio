@@ -137,7 +137,7 @@ When Claude Code or any agent compacts or summarizes conversation context, the f
    - Before executing `git push`, **ALWAYS** run `git pull --rebase origin main` to ensure local is in sync with remote commits without conflict.
 3. **Google Drive Fallback:**
    - Google Drive URLs must be parsed through regex to generate working thumbnail URLs (`thumbnail?id=...` or `lh3.googleusercontent.com`) or embed URLs (`preview`). Do not use deprecated `uc?export=view` URLs.
-   - **Always use [`@/lib/driveMedia`](file:///e:/my-portfolio/src/lib/driveMedia.ts)** (`driveImageUrl`, `driveGifUrl`, `drivePreviewUrl`, `mediaKindFromUrl`) and render media with [`MediaFrame`](file:///e:/my-portfolio/src/components/ui/MediaFrame.tsx). Drive links may carry `#gif` / `#video` hints — store links as pasted.
+   - **Always use [`@/lib/driveMedia`](file:///e:/my-portfolio/src/lib/driveMedia.ts)** (`driveImageUrl`, `driveGifUrl`, `drivePreviewUrl`, `mediaKindFromUrl`, `projectImageUrl`) and render media with [`MediaFrame`](file:///e:/my-portfolio/src/components/ui/MediaFrame.tsx). Drive links may carry `#gif` / `#video` hints — store links as pasted.
 4. **Free media only:** in-content images/GIFs/videos are Google Drive links (no uploads) — the owner has no paid storage.
 
 ### D. Navigation & Gestures

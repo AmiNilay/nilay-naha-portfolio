@@ -11,7 +11,7 @@ const PageVisitSchema = new Schema(
 );
 
 /** Visits auto-expire after 180 days (same retention as ChatLog / AuditLog). */
-export const PAGE_VISIT_TTL_S = 60 * 60 * 24 * 180;
+const PAGE_VISIT_TTL_S = 60 * 60 * 24 * 180;
 
 PageVisitSchema.index({ sessionId: 1, createdAt: 1 });
 PageVisitSchema.index({ createdAt: 1 }, { expireAfterSeconds: PAGE_VISIT_TTL_S });

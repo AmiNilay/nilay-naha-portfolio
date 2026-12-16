@@ -17,13 +17,13 @@ export const TOPICS = [
   "Career & Learning",
 ] as const;
 
-export type Topic = (typeof TOPICS)[number];
+type Topic = (typeof TOPICS)[number];
 
 const norm = (s: string) => s.trim().toLowerCase();
 const TOPIC_BY_KEY = new Map<string, Topic>(TOPICS.map((t) => [norm(t), t]));
 
 /** The taxonomy topics among an item's tags, in taxonomy order. */
-export function topicsOf(tags: readonly string[] | undefined | null): Topic[] {
+function topicsOf(tags: readonly string[] | undefined | null): Topic[] {
   const keys = new Set((tags || []).map(norm));
   return TOPICS.filter((t) => keys.has(norm(t)));
 }

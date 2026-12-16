@@ -3,6 +3,8 @@ import Project from "@/models/Project";
 import Post from "@/models/Post";
 import About from "@/models/About";
 import Hero from "@/models/Hero";
+import { pickFields } from "@/lib/audit";
+import { deleteFromGithub } from "@/lib/githubUpload";
 import type { Json, McpTool } from "@/lib/mcpProtocol";
 
 /**
@@ -98,6 +100,24 @@ async function resolveRelatedBlog(data: Json) {
 
 const idArg = { id: str("MongoDB _id or slug") };
 
+/**
+ * Top-level schema fields of a singleton model (About / Hero), used to whitelist
+ * `fields` from agents. pickFields() also strips Mongo operators ($set, $unset…)
+ * and dotted keys, so an agent (or injected text) can only set real fields.
+ */
+const schemaFields = (model: any) =>
+  Object.keys(model.schema.paths)
+    .map((p) => p.split(".")[0])
+    .filter((p) => !["_id", "__v", "createdAt", "updatedAt"].includes(p));
+
+const safeFields = (model: any, fields: unknown) => {
+  const body = pickFields(fields, schemaFields(model));
+  if (!Object.keys(body).length) throw new Error(`No valid fields. Allowed: ${schemaFields(model).join(", ")}`);
+  return body;
+};
+
+const UPDATE_OPTS = { new: true, runValidators: true } as const;
+
 async function write<T>(fn: () => Promise<T>): Promise<T> {
   const result = await fn();
   revalidatePublicPages();
@@ -144,7 +164,7 @@ export const MCP_TOOLS: McpTool[] = [
         if (data.gDriveImage) data.gDriveImage = driveThumb(data.gDriveImage);
         if (data.publishDate) data.publishDate = new Date(data.publishDate);
         await resolveRelatedBlog(data);
-        return Project.findOneAndUpdate(byIdOrSlug(args.id), data, { new: true }).lean();
+        return Project.findOneAndUpdate(byIdOrSlug(args.id), { $set: data }, UPDATE_OPTS).lean();
       }),
   },
   {
@@ -152,7 +172,13 @@ export const MCP_TOOLS: McpTool[] = [
     description: "Permanently delete a project.",
     inputSchema: { type: "object", properties: idArg, required: ["id"] },
     annotations: { destructiveHint: true },
-    run: (args) => write(() => Project.findOneAndDelete(byIdOrSlug(args.id)).lean()),
+    run: (args) =>
+      write(async () => {
+        const deleted: any = await Project.findOneAndDelete(byIdOrSlug(args.id)).lean();
+        // Keep the assets repo in sync (no-op for non-GitHub URLs).
+        if (deleted?.image) await deleteFromGithub(deleted.image);
+        return deleted;
+      }),
   },
   {
     name: "list_posts",
@@ -188,7 +214,7 @@ export const MCP_TOOLS: McpTool[] = [
       write(() => {
         const data = pick(args, POST_FIELDS);
         if (data.gDriveImage) data.gDriveImage = driveThumb(data.gDriveImage);
-        return Post.findOneAndUpdate(byIdOrSlug(args.id), data, { new: true }).lean();
+        return Post.findOneAndUpdate(byIdOrSlug(args.id), { $set: data }, UPDATE_OPTS).lean();
       }),
   },
   {
@@ -196,7 +222,12 @@ export const MCP_TOOLS: McpTool[] = [
     description: "Permanently delete a blog post.",
     inputSchema: { type: "object", properties: idArg, required: ["id"] },
     annotations: { destructiveHint: true },
-    run: (args) => write(() => Post.findOneAndDelete(byIdOrSlug(args.id)).lean()),
+    run: (args) =>
+      write(async () => {
+        const deleted: any = await Post.findOneAndDelete(byIdOrSlug(args.id)).lean();
+        if (deleted?.coverImage) await deleteFromGithub(deleted.coverImage);
+        return deleted;
+      }),
   },
   {
     name: "get_about",
@@ -210,7 +241,8 @@ export const MCP_TOOLS: McpTool[] = [
     description:
       "Update top-level fields of the About document. Array fields (experience, skills, …) are replaced whole, so read with get_about first.",
     inputSchema: { type: "object", properties: { fields: { type: "object", description: "Fields to set" } }, required: ["fields"] },
-    run: (args) => write(() => About.findOneAndUpdate({}, args.fields || {}, { new: true, upsert: true }).lean()),
+    run: (args) =>
+      write(() => About.findOneAndUpdate({}, { $set: safeFields(About, args.fields) }, { ...UPDATE_OPTS, upsert: true }).lean()),
   },
   {
     name: "get_hero",
@@ -223,6 +255,7 @@ export const MCP_TOOLS: McpTool[] = [
     name: "update_hero",
     description: "Update top-level fields of the home page hero. Read with get_hero first.",
     inputSchema: { type: "object", properties: { fields: { type: "object", description: "Fields to set" } }, required: ["fields"] },
-    run: (args) => write(() => Hero.findOneAndUpdate({}, args.fields || {}, { new: true, upsert: true }).lean()),
+    run: (args) =>
+      write(() => Hero.findOneAndUpdate({}, { $set: safeFields(Hero, args.fields) }, { ...UPDATE_OPTS, upsert: true }).lean()),
   },
 ];

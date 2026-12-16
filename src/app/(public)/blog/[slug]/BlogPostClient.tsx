@@ -109,11 +109,13 @@ export default function BlogPostClient({ initialPost = null, initialHeroAuthor =
     if (!initialPost) {
       const fetchPost = async () => {
         try {
-          const res = await fetch(`/api/blog?slug=${params.slug}`);
+          // render=1: the API returns the body as sanitized HTML; raw post.content is
+          // Markdown/unsanitized and must never reach dangerouslySetInnerHTML.
+          const res = await fetch(`/api/blog?slug=${encodeURIComponent(String(params.slug))}&render=1`);
           const data = await res.json();
 
           if (isMounted && data.post) {
-            setPost(data.post);
+            setPost({ ...data.post, content: typeof data.html === "string" ? data.html : "" });
             setViewCount(data.post.views || 0);
 
             if (data.post.relatedProject) {

@@ -93,8 +93,8 @@ export function buildOpenApiSpec(): Json {
       "/api/projects": {
         get: {
           tags: ["Public"], summary: "List projects or get one",
-          parameters: [qp("slug", "Return one project by slug"), qp("id", "Return one project by MongoDB id"), qp("all", "`1` includes drafts (admin session only)", { type: "string", enum: ["1"] })],
-          responses: { 200: ok("Projects", { type: "object", properties: { projects: { type: "array", items: schemaRef("Project") }, project: schemaRef("Project") } }), 404: ref("NotFound") },
+          parameters: [qp("slug", "Return one project by slug"), qp("id", "Return one project by MongoDB id"), qp("all", "`1` includes drafts (admin session only)", { type: "string", enum: ["1"] }), qp("render", "With `slug`: `1` also returns `html`, the description as sanitized HTML (60/min per IP)", { type: "string", enum: ["1"] })],
+          responses: { 200: ok("Projects", { type: "object", properties: { projects: { type: "array", items: schemaRef("Project") }, project: schemaRef("Project"), html: { type: "string" } } }), 404: ref("NotFound"), 429: ref("TooManyRequests") },
         },
         post: { tags: ["Content (CMS)"], summary: "Create project", security: ADMIN, requestBody: formDataBody(PROJECT_FORM, "Image uploads go to the GitHub assets repo"), responses: { 201: ok("Created", { type: "object", properties: { project: schemaRef("Project") } }), ...adminErrors } },
         put: { tags: ["Content (CMS)"], summary: "Update project", description: "Only sent fields change.", security: ADMIN, requestBody: formDataBody(PROJECT_FORM, "Include `id`"), responses: { 200: ok("Updated"), 404: ref("NotFound"), ...adminErrors } },
@@ -104,8 +104,8 @@ export function buildOpenApiSpec(): Json {
         get: {
           tags: ["Public"], summary: "List posts or get one",
           description: "The public list (no `slug`/`id`/`all`) is cached and omits `content`; fetch a single post for its body.",
-          parameters: [qp("slug", "One post by slug"), qp("id", "One post by id"), qp("all", "`1` includes drafts (admin session only)", { type: "string", enum: ["1"] })],
-          responses: { 200: ok("Posts", { oneOf: [{ type: "array", items: schemaRef("Post") }, schemaRef("Post")] }), 404: ref("NotFound") },
+          parameters: [qp("slug", "One post by slug"), qp("id", "One post by id"), qp("all", "`1` includes drafts (admin session only)", { type: "string", enum: ["1"] }), qp("render", "With `slug`: `1` also returns `html`, the body as sanitized HTML (60/min per IP)", { type: "string", enum: ["1"] })],
+          responses: { 200: ok("Posts", { oneOf: [{ type: "array", items: schemaRef("Post") }, schemaRef("Post")] }), 404: ref("NotFound"), 429: ref("TooManyRequests") },
         },
         post: { tags: ["Content (CMS)"], summary: "Create post", security: ADMIN, requestBody: formDataBody(POST_FORM, "Drafts unless published=true"), responses: { 201: ok("Created"), ...adminErrors } },
         put: { tags: ["Content (CMS)"], summary: "Update post", security: ADMIN, requestBody: formDataBody(POST_FORM, "Include `id`"), responses: { 200: ok("Updated"), ...adminErrors } },

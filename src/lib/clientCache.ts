@@ -70,6 +70,15 @@ export function clearMemoryCache(key?: string) {
     if (typeof window !== "undefined") sessionStorage.removeItem(`cache_${key}`);
   } else {
     memoryCache.clear();
-    if (typeof window !== "undefined") sessionStorage.clear();
+    // Remove only this cache's own `cache_*` entries. sessionStorage also holds
+    // the analytics session id, home scroll position and the saved job
+    // description, which sessionStorage.clear() would wipe.
+    if (typeof window !== "undefined") {
+      try {
+        Object.keys(sessionStorage)
+          .filter((k) => k.startsWith("cache_"))
+          .forEach((k) => sessionStorage.removeItem(k));
+      } catch {}
+    }
   }
 }

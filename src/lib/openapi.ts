@@ -217,7 +217,7 @@ export function buildOpenApiSpec(): Json {
         post: { tags: ["Analytics"], summary: "Record a page visit", description: "Cookie-free page-flow tracking. Rate limit: **300 / IP / hour**.", requestBody: body({ type: "object", required: ["sessionId", "path"], properties: { sessionId: { type: "string" }, path: { type: "string" }, referrerPath: { type: "string" } } }), responses: { 200: ok("Recorded"), ...publicErrors } },
       },
       "/api/admin/analytics/flow": {
-        get: { tags: ["Analytics"], summary: "User-flow statistics", security: ADMIN, parameters: [qp("days", "Window in days (1–365, default 30)", { type: "integer" })], responses: { 200: ok("Flow stats"), ...adminErrors } },
+        get: { tags: ["Analytics"], summary: "User-flow statistics", description: "Uses at most the 50,000 most recent visits in the window; `truncated: true` when that cap was hit.", security: ADMIN, parameters: [qp("days", "Window in days (1–365, default 30)", { type: "integer" })], responses: { 200: ok("Flow stats"), ...adminErrors } },
       },
       "/api/push/subscribe": {
         post: { tags: ["Push"], summary: "Store a Web Push subscription", description: "HTTPS endpoints only. Rate limit: **10 / IP / hour**.", requestBody: body({ type: "object", required: ["endpoint", "keys"], properties: { endpoint: { type: "string", format: "uri" }, keys: { type: "object", properties: { p256dh: { type: "string" }, auth: { type: "string" } } } } }), responses: { 200: ok("Subscribed"), ...publicErrors } },

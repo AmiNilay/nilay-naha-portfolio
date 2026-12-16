@@ -1,3 +1,4 @@
+import "server-only";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { invalidateKnowledge } from "@/lib/chatEngine";
 import { PUBLIC_DATA_TAG } from "@/lib/publicCache";

@@ -1,3 +1,4 @@
+import "server-only";
 import { revalidatePublicPages } from "@/lib/revalidate";
 import Project from "@/models/Project";
 import Post from "@/models/Post";

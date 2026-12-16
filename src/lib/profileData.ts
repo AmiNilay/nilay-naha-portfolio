@@ -1,3 +1,4 @@
+import "server-only";
 import { cache } from "react";
 import { connectToDB } from "@/lib/connectToDB";
 import About from "@/models/About";

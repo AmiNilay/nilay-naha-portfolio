@@ -1,3 +1,4 @@
+import "server-only";
 // src/lib/githubUpload.ts
 
 const DEFAULT_ASSETS_REPO = "my-portfolio-assets";

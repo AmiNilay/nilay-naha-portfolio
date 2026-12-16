@@ -1,3 +1,4 @@
+import "server-only";
 import { isAdminRequest } from "@/lib/adminAuth";
 
 /**

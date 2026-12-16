@@ -177,7 +177,7 @@ Before reporting any task complete or delivering code changes, perform the follo
 - [ ] **Type Check:** Run `npx tsc --noEmit` from the root directory. Ensure **zero** compile errors.
 - [ ] **Import Audit:** Ensure all models are imported from `@/models/*` and database connections use `@/lib/connectToDB`.
 - [ ] **Middleware Audit:** If any new public API endpoint was added, verify it is registered in `publicApiRoutes` in `src/middleware.ts`.
-- [ ] **Client/Server Boundary:** Verify `"use client"` directive is present on all components using React hooks (`useState`, `useEffect`, `useRouter`, `usePathname`) or browser APIs.
+- [ ] **Client/Server Boundary:** Verify `"use client"` directive is present on all components using React hooks (`useState`, `useEffect`, `useRouter`, `usePathname`) or browser APIs. New server-only modules in `src/lib` start with `import "server-only";` (not `adminAuth`/`rateLimit`, which Edge middleware imports).
 - [ ] **Responsive Design:** Ensure changes display properly on mobile screens ($< 768\text{ px}$) and desktop displays.
 - [ ] **Theme Safety:** Confirm UI components support both dark and light mode color tokens.
 

@@ -1,14 +1,11 @@
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
-const ORIGIN = "http://localhost:3124";
 const DRIVE = "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWx/view";
 
 /** Saves the About data (through the API, which also refreshes the public cache) and opens the page. */
-async function open(page: Page, admin: { signIn: (p: Page) => Promise<void> }, about: object) {
-  await admin.signIn(page);
-  const saved = await page.request.put("/api/about", { data: about, headers: { origin: ORIGIN } });
-  expect(saved.ok()).toBe(true);
+async function open(page: Page, admin: { json: (url: string, data: unknown, method: "PUT") => Promise<unknown> }, about: object) {
+  await admin.json("/api/about", about, "PUT");
   // No calls to the real GitHub from the test.
   await page.route("**/api/github", (route) => route.fulfill({ json: { activity: [], repos: [] } }));
   await page.goto("/about");

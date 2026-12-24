@@ -9,7 +9,7 @@ interface Admin {
   signIn: (page: Page) => Promise<void>;
   /** Writes through the API (which also refreshes the public cache). */
   form: (url: string, method: "POST" | "PUT", fields: Record<string, string>) => Promise<any>;
-  json: (url: string, data: unknown) => Promise<any>;
+  json: (url: string, data: unknown, method?: "POST" | "PUT") => Promise<any>;
 }
 
 export const test = base.extend<{ admin: Admin }>({
@@ -32,7 +32,7 @@ export const test = base.extend<{ admin: Admin }>({
       db,
       signIn: (page) => page.context().addCookies([{ name: "admin_token", value: token, url: ORIGIN }]),
       form: async (url, method, fields) => ok(await api.fetch(url, { method, headers, multipart: fields })),
-      json: async (url, data) => ok(await api.post(url, { headers, data })),
+      json: async (url, data, method = "POST") => ok(await api.fetch(url, { method, headers, data })),
     });
     await api.dispose();
     await client.close();

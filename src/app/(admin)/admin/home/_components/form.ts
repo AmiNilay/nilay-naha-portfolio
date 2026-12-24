@@ -1,0 +1,33 @@
+/** Everything the Home editor edits, with the values shown before the saved ones load. */
+export const initialHeroForm = {
+  siteTitle: "Nilay Naha - Software Engineer",
+  siteSubtitle: "Software Engineer",
+  badgeText: "Software Engineer",
+  showAvailability: true,
+  line1Bold: "Build",
+  line1Accent: "clean backends",
+  line2Bold: "ship",
+  line2Accent: "real products",
+  bio: "",
+  socialGithub: "",
+  socialLinkedin: "",
+  socialTwitter: "",
+  socialInstagram: "",
+  bookingUrl: "",
+  socialEmail: "",
+  profilePic: "",
+  resumeUrl: "",
+  gDriveProfilePic: "",
+  gDriveResume: "",
+  techStack: "Python, FastAPI, Docker, PostgreSQL, MongoDB",
+  techMarqueeSpeed: 40,
+  stat1Value: "5+",
+  stat1Label: "Projects Built",
+  stat2Value: "100%",
+  stat2Label: "Open Source",
+  stat3Value: "AIML",
+  stat3Label: "Class of 2026",
+  portfolioLastUpdated: "",
+};
+
+export type HeroForm = typeof initialHeroForm;

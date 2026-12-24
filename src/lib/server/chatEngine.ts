@@ -7,6 +7,7 @@ import Post from "@/models/Post";
 import Chatbot from "@/models/Chatbot";
 import Testimonial from "@/models/Testimonial";
 import { ALL_SKILLS } from "@/lib/skillData";
+import { isAboutHim, offTopicSubject } from "@/lib/server/chatScope";
 import { PUBLISHED_POST, PUBLISHED_PROJECT, isPublicPost, isPublicProject } from "@/lib/server/visibility";
 
 /**
@@ -33,6 +34,8 @@ export interface ChatReply {
   /** Page the widget should open for the visitor (a specific project or article). */
   navigate?: string;
   emotion: "happy" | "thinking" | "confused" | "excited";
+  /** Declined as unrelated to the portfolio (not a content gap). */
+  offTopic?: boolean;
 }
 
 const NAME = "Nilay";
@@ -649,6 +652,25 @@ function followUp(kb: Knowledge, context: string | undefined, raw: string): Chat
   return null;
 }
 
+/** Polite refusal for anything that isn't about the portfolio. */
+function declineOffTopic(kb: Knowledge, raw: string, subject: string | null): ChatReply {
+  let reply = `That's outside what I can help with. I'm ${NAME}'s portfolio assistant, so ask me about his projects, skills or experience.`;
+  if (subject === "code") {
+    const haystack = words(raw);
+    const skill = (kb.about.skills || []).find((s: string) => haystack.includes(words(s)));
+    reply = `I don't write code or content here, but I can show you what ${NAME} has built${skill ? ` with ${skill}` : ""}.`;
+  } else if (subject && subject !== "that") {
+    reply = `I'm ${NAME}'s portfolio assistant, so I can't help with ${subject}. I can tell you about his projects, skills or experience.`;
+  }
+  return {
+    reply,
+    links: [{ label: "Projects", url: "/projects" }],
+    quickReplies: ["What projects has he built?", "What's his tech stack?", "How can I contact him?"],
+    emotion: "confused",
+    offTopic: true,
+  };
+}
+
 // ── Public entry point ────────────────────────────────────────────────────────
 export async function answerQuestion(question: string, context?: string): Promise<ChatReply> {
   const kb = await loadKnowledge();
@@ -661,12 +683,26 @@ export async function answerQuestion(question: string, context?: string): Promis
   const intents = detectIntents(raw, tokens);
   const top = intents[0]?.[0];
 
+  if (/^(how are you( doing)?|how('s| is) it going|what'?s up|how do you do)\W*$/i.test(raw)) {
+    return {
+      reply: `I'm doing well, thanks for asking! I can tell you all about ${NAME}'s work. What would you like to know?`,
+      links: [],
+      quickReplies: ["Give me a quick overview", "What projects has he built?"],
+      emotion: "happy",
+    };
+  }
+
   // 1. Pure small talk: every meaningful word is a greeting/thanks/bye, so
   // "cool, how do I contact him?" is still answered.
   const smallTalk = [...INTENT_KEYWORDS.greeting, ...INTENT_KEYWORDS.thanks, ...INTENT_KEYWORDS.farewell, "much", "good", "nice", "there", "ok", "okay"].map(stem);
   if (top && ["greeting", "thanks", "farewell"].includes(top) && tokens.every((t) => smallTalk.includes(t))) {
     return INTENT_ANSWERS[top]!(kb)!;
   }
+
+  // Unrelated requests are declined before follow-ups or search can latch on to a
+  // stray word. A project or article named in the question is always on topic.
+  const subject = offTopicSubject(raw);
+  if (subject && !["project", "post"].includes(findEntity(kb, raw)?.type || "")) return declineOffTopic(kb, raw, subject);
 
   // 2. Follow-up on the previous topic.
   const follow = followUp(kb, context, raw);
@@ -806,9 +842,10 @@ export async function answerQuestion(question: string, context?: string): Promis
     }
   }
 
-  // 6. Honest fallback.
+  // 6. Nothing matched. Not about him: off topic. About him: a content gap.
+  if (!isAboutHim(raw)) return declineOffTopic(kb, raw, null);
   return {
-    reply: `I don't have information about that on ${NAME}'s portfolio. I can help with his projects, experience, skills, education, or how to reach him — or you can ask ${NAME} directly through the contact page.`,
+    reply: `I don't have information about that on ${NAME}'s portfolio. Did you mean his projects, skills or experience? You can also ask ${NAME} directly through the contact page.`,
     links: [{ label: "Contact page", url: "/contact" }],
     quickReplies: ["Give me a quick overview", "What projects has he built?", "What's his tech stack?"],
     emotion: "confused",

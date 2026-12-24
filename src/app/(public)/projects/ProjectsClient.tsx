@@ -100,12 +100,13 @@ export default function ProjectsClient() {
   const filteredProjects = useMemo(() => {
     return projects.filter((p) => {
       const plainTextDesc = stripHtml(p.description);
+      const pTags = p.tags || (typeof p.techStack === "string" ? p.techStack.split(",") : p.techStack) || [];
       const matchesSearch =
+        pTags.join(" ").toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         plainTextDesc.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (p.role && p.role.toLowerCase().includes(searchQuery.toLowerCase()));
 
-      const pTags = p.tags || (typeof p.techStack === "string" ? p.techStack.split(",") : p.techStack) || [];
       const matchesFilter =
         activeFilter === "All" ||
         pTags.some((t: string) => t.trim().toLowerCase() === activeFilter.toLowerCase());

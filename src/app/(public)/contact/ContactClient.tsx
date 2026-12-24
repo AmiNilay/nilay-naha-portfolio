@@ -437,6 +437,7 @@ export default function ContactClient() {
                     </label>
                     <input
                       id="contact-name"
+                      maxLength={100}
                       type="text"
                       required
                       value={formData.name}
@@ -456,6 +457,7 @@ export default function ContactClient() {
                     </label>
                     <input
                       id="contact-email"
+                      maxLength={254}
                       type="email"
                       required
                       value={formData.email}
@@ -477,6 +479,7 @@ export default function ContactClient() {
                   <textarea
                     id="contact-message"
                     required
+                    maxLength={5000}
                     rows={3}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}

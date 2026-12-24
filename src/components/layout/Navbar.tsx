@@ -24,7 +24,8 @@ export default function Navbar() {
   }
 
   const [isOpen, setIsOpen] = useState(false);
-  const { theme, setTheme } = useTheme();
+  // resolvedTheme: the colours on screen, also while the preference is "system".
+  const { resolvedTheme: theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
 

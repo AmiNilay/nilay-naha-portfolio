@@ -81,7 +81,8 @@ export default function PageNavigation() {
     // --- TOUCH ---
     const handleTouchStart = (e: TouchEvent) => {
       // A swipe on a sideways-scrolling row or code block scrolls it, not the page.
-      if (startsInHorizontalScroller(e.target)) {
+      const inDialog = e.target instanceof Element && e.target.closest('[role="dialog"]');
+      if (inDialog || startsInHorizontalScroller(e.target)) {
         touchStart.current = null;
         return;
       }

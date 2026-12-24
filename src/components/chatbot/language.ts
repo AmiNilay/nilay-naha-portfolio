@@ -21,6 +21,10 @@ export const LANGUAGES: { code: ChatLang; label: string; speech: string }[] = [
 
 export const speechLocale = (lang: ChatLang) => LANGUAGES.find((l) => l.code === lang)?.speech || "en-IN";
 
+/** Hindi and Marathi share a script, so the visitor's Marathi choice wins over a "hi" guess. */
+export const replyLanguage = (detected: ChatLang | null, picked: ChatLang): ChatLang =>
+  detected === "hi" && picked === "mr" ? "mr" : detected || picked;
+
 /** Script-based detection for Indian languages; LanguageDetector API for the rest. */
 export async function detectLanguage(text: string): Promise<ChatLang | null> {
   if (/[ঀ-৿]/.test(text)) return "bn";

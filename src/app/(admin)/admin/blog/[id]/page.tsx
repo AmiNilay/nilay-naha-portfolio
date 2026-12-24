@@ -176,8 +176,8 @@ export default function EditBlogPostPage() {
         const err = await res.json();
         throw new Error(err.error || "Update failed");
       }
-    } catch {
-      setToast({ message: "An error occurred while saving article.", type: "error" });
+    } catch (err: any) {
+      setToast({ message: err?.message || "An error occurred while saving article.", type: "error" });
     } finally {
       setSaving(false);
     }

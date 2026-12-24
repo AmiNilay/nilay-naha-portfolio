@@ -1,5 +1,6 @@
 "use client";
 
+import LoadError from "@/components/admin/LoadError";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -44,6 +45,7 @@ const getGDriveThumb = (url?: string) => {
 export default function AdminProjects() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -66,6 +68,7 @@ export default function AdminProjects() {
       setProjects(data.projects || []);
     } catch (err) {
       console.error("Fetch error:", err);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -127,6 +130,8 @@ export default function AdminProjects() {
     if (sortBy === "Alphabetical") return a.title.localeCompare(b.title);
     return 0;
   });
+
+  if (loadError) return <LoadError what="projects" />;
 
   if (loading) {
     return (
@@ -273,7 +278,7 @@ export default function AdminProjects() {
                     </div>
                     <div className="flex items-center gap-2.5 text-xs text-zinc-400">
                       <span className="font-mono text-[11px] bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded-md text-zinc-600 dark:text-zinc-300">
-                        /{p.slug.toLowerCase()}
+                        /{p.slug}
                       </span>
                       <span>•</span>
                       <span>

@@ -1,5 +1,6 @@
 "use client";
 
+import LoadError from "@/components/admin/LoadError";
 import { useState, useEffect } from "react";
 import {
   Mail,
@@ -37,6 +38,7 @@ export default function AdminDashboard() {
     unreadMessages: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [filter, setFilter] = useState<"all" | "unread" | "read">("all");
 
   useEffect(() => {
@@ -51,6 +53,8 @@ export default function AdminDashboard() {
         fetch("/api/projects?all=1"),
         fetch("/api/blog?all=1"),
       ]);
+
+      if (![msgRes, projRes, blogRes].every((r) => r.ok)) throw new Error("Failed to load");
 
       const msgData = await msgRes.json();
       const projData = await projRes.json();
@@ -67,6 +71,7 @@ export default function AdminDashboard() {
       });
     } catch (error) {
       console.error("Failed to fetch dashboard data", error);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -113,6 +118,8 @@ export default function AdminDashboard() {
     if (filter === "read") return m.read;
     return true;
   });
+
+  if (loadError) return <LoadError what="the dashboard" />;
 
   if (loading) {
     return (

@@ -87,7 +87,7 @@ export async function generateMetadata({
 
   if (!project) {
     return {
-      title: "Project Not Found | Nilay Naha",
+      title: "Project Not Found",
       description: "The requested case study could not be found.",
     };
   }
@@ -99,7 +99,7 @@ export async function generateMetadata({
   const coverUrl = project.image || project.gDriveImage || "/og-image.png";
 
   return {
-    title: `${project.title} — Case Study | Nilay Naha`,
+    title: `${project.title} — Case Study`,
     description,
     openGraph: {
       title: `${project.title} — Engineering Case Study`,

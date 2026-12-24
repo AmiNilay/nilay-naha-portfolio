@@ -57,7 +57,7 @@ export async function generateMetadata({
 
   if (!post) {
     return {
-      title: "Article Not Found | Nilay Naha",
+      title: "Article Not Found",
       description: "This publication could not be found.",
     };
   }
@@ -73,7 +73,7 @@ export async function generateMetadata({
   const coverUrl = driveImageUrl(post.coverImage || post.gDriveImage, 1200) || "/og-image.png";
 
   return {
-    title: `${title} | Nilay Naha`,
+    title, // the root layout template appends the name
     description,
     alternates: { canonical: post.canonicalUrl || `/blog/${params.slug}` },
     openGraph: {

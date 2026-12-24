@@ -104,6 +104,12 @@ async function resolveRelatedBlog(data: Json) {
 
 const idArg = { id: str("MongoDB _id or slug") };
 
+/** A missing item is an error, not a successful `null`. */
+function found<T>(doc: T | null, kind: string, id: string): T {
+  if (!doc) throw new Error(`No ${kind} with id or slug "${id}"`);
+  return doc;
+}
+
 /**
  * Top-level schema fields of a singleton model (About / Hero), used to whitelist
  * `fields` from agents. pickFields() also strips Mongo operators ($set, $unset…)
@@ -142,7 +148,7 @@ export const MCP_TOOLS: McpTool[] = [
     description: "Get one project in full.",
     inputSchema: { type: "object", properties: idArg, required: ["id"] },
     annotations: { readOnlyHint: true },
-    run: async ({ id }) => Project.findOne(byIdOrSlug(id)).lean(),
+    run: async ({ id }) => found(await Project.findOne(byIdOrSlug(id)).lean(), "project", id),
   },
   {
     name: "create_project",
@@ -168,7 +174,7 @@ export const MCP_TOOLS: McpTool[] = [
         if (data.gDriveImage) data.gDriveImage = driveThumb(data.gDriveImage);
         if (data.publishDate) data.publishDate = new Date(data.publishDate);
         await resolveRelatedBlog(data);
-        return Project.findOneAndUpdate(byIdOrSlug(args.id), { $set: data }, UPDATE_OPTS).lean();
+        return found(await Project.findOneAndUpdate(byIdOrSlug(args.id), { $set: data }, UPDATE_OPTS).lean(), "project", args.id);
       }),
   },
   {
@@ -178,7 +184,7 @@ export const MCP_TOOLS: McpTool[] = [
     annotations: { destructiveHint: true },
     run: (args) =>
       write(async () => {
-        const deleted: any = await Project.findOneAndDelete(byIdOrSlug(args.id)).lean();
+        const deleted: any = found(await Project.findOneAndDelete(byIdOrSlug(args.id)).lean(), "project", args.id);
         // Keep the assets repo in sync (no-op for non-GitHub URLs).
         if (deleted?.image) await deleteFromGithub(deleted.image);
         return deleted;
@@ -196,7 +202,7 @@ export const MCP_TOOLS: McpTool[] = [
     description: "Get one blog post in full.",
     inputSchema: { type: "object", properties: idArg, required: ["id"] },
     annotations: { readOnlyHint: true },
-    run: async ({ id }) => Post.findOne(byIdOrSlug(id)).lean(),
+    run: async ({ id }) => found(await Post.findOne(byIdOrSlug(id)).lean(), "post", id),
   },
   {
     name: "create_post",
@@ -215,10 +221,10 @@ export const MCP_TOOLS: McpTool[] = [
     description: "Update fields of a blog post (set published: true to publish it).",
     inputSchema: { type: "object", properties: { ...idArg, ...POST_FIELDS }, required: ["id"] },
     run: (args) =>
-      write(() => {
+      write(async () => {
         const data = pick(args, POST_FIELDS);
         if (data.gDriveImage) data.gDriveImage = driveThumb(data.gDriveImage);
-        return Post.findOneAndUpdate(byIdOrSlug(args.id), { $set: data }, UPDATE_OPTS).lean();
+        return found(await Post.findOneAndUpdate(byIdOrSlug(args.id), { $set: data }, UPDATE_OPTS).lean(), "post", args.id);
       }),
   },
   {
@@ -228,7 +234,7 @@ export const MCP_TOOLS: McpTool[] = [
     annotations: { destructiveHint: true },
     run: (args) =>
       write(async () => {
-        const deleted: any = await Post.findOneAndDelete(byIdOrSlug(args.id)).lean();
+        const deleted: any = found(await Post.findOneAndDelete(byIdOrSlug(args.id)).lean(), "post", args.id);
         if (deleted?.coverImage) await deleteFromGithub(deleted.coverImage);
         return deleted;
       }),

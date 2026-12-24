@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 import Hero from "@/components/sections/Hero";
 import { primeCache } from "@/lib/clientCache";
+import { startsInHorizontalScroller } from "@/lib/utils";
 import ProjectsPage from "./projects/ProjectsClient";
 import BlogPage from "./blog/BlogClient";
 import AboutPage from "./about/AboutClient";
@@ -125,6 +126,11 @@ export default function HomeClient({ initialHero = null }: { initialHero?: Recor
 
   // ── Touch navigation — with ghost-swipe thresholds from CLAUDE.md ───────
   const handleTouchStart = (e: React.TouchEvent) => {
+    // A swipe on a sideways-scrolling row or code block scrolls it, not the slide.
+    if (startsInHorizontalScroller(e.target)) {
+      touchStart.current = null;
+      return;
+    }
     touchStart.current = {
       x: e.targetTouches[0].clientX,
       y: e.targetTouches[0].clientY,

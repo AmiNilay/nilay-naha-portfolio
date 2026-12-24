@@ -65,7 +65,7 @@ export default function AdminDashboard() {
       setMessages(fetchedMessages);
       setStats({
         projects: projData.projects?.length || 0,
-        blogs: blogData.posts?.length || 0,
+        blogs: blogData.posts?.filter((p: { published?: boolean }) => p.published).length || 0,
         totalMessages: fetchedMessages.length,
         unreadMessages: fetchedMessages.filter((m: Message) => !m.read).length,
       });

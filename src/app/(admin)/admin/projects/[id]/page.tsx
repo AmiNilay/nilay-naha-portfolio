@@ -1,5 +1,6 @@
 "use client";
 
+import { toLocalInput } from "@/lib/content";
 import { useState, useEffect, useCallback } from "react";
 import TopicChips from "@/components/admin/TopicChips";
 import { useRouter, useParams } from "next/navigation";
@@ -22,6 +23,8 @@ import { SafeEmbed } from "@/components/ui/MediaFrame";
 const getCroppedImg = async (imageSrc: string, pixelCrop: any): Promise<File> => {
   const image = await new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new window.Image();
+    // Without this, a saved image from another host taints the canvas.
+    if (/^https?:/i.test(imageSrc)) img.crossOrigin = "anonymous";
     img.src = imageSrc;
     img.onload = () => resolve(img);
     img.onerror = (e) => reject(e);
@@ -86,7 +89,7 @@ export default function ProjectEditorPage() {
       .catch(err => console.error("Failed to fetch blogs", err));
 
     if (isNew) {
-      setFormData(prev => ({ ...prev, publishDate: new Date().toISOString().slice(0, 16) }));
+      setFormData(prev => ({ ...prev, publishDate: toLocalInput(Date.now()) }));
       return;
     }
     fetch(`/api/projects?id=${id}&all=1`)
@@ -98,7 +101,7 @@ export default function ProjectEditorPage() {
         if (!data.project) throw new Error("Project missing from response");
         if (data.project) {
           const p = data.project;
-          const formattedDate = p.publishDate ? new Date(p.publishDate).toISOString().slice(0, 16) : new Date().toISOString().slice(0, 16);
+          const formattedDate = toLocalInput(p.publishDate || Date.now());
           setFormData({
             title: p.title || "", slug: p.slug || "", description: p.description || "",
             githubLink: p.githubLink || "", liveLink: p.liveLink || "", appLink: p.appLink || "", image: p.image || "",
@@ -253,6 +256,7 @@ export default function ProjectEditorPage() {
         if (key !== "image") data.append(key, value as string);
       });
       data.append("tags", tags.join(","));
+      if (formData.publishDate) data.set("publishDate", new Date(formData.publishDate).toISOString());
       appendCaseStudy(data, caseStudy);
       
       if (newImage) {
@@ -693,6 +697,17 @@ export default function ProjectEditorPage() {
                 onChange={(e) => setFormData({ ...formData, liveLink: e.target.value })} 
                 className="w-full px-4 py-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-xs font-medium outline-none focus:ring-2 focus:ring-blue-500/20" 
                 placeholder="https://app.nilaynaha.dev" 
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="appLink" className="text-[11px] font-semibold tracking-wider text-zinc-500 dark:text-zinc-400 uppercase block">App Download URL</label>
+              <input
+                id="appLink"
+                value={formData.appLink}
+                onChange={(e) => setFormData({ ...formData, appLink: e.target.value })}
+                className="w-full px-4 py-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-xs font-medium outline-none focus:ring-2 focus:ring-blue-500/20"
+                placeholder="Play Store or installer link"
               />
             </div>
 

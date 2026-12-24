@@ -166,11 +166,12 @@ export default function AdminAbout() {
       },
     ]);
   const updateEducation = (index: number, field: keyof Education, value: string) => {
-    const newEdu = [...education];
-    if (field === "relevantCoursework")
-      newEdu[index].relevantCoursework = value.split(",").map((s) => s.trimStart());
-    else newEdu[index][field] = value as never;
-    setEducation(newEdu);
+    // Functional update: a photo upload may finish after more typing.
+    setEducation((current) =>
+      current.map((e, i) =>
+        i !== index ? e : { ...e, [field]: field === "relevantCoursework" ? value.split(",").map((s) => s.trimStart()) : value }
+      )
+    );
   };
   const removeEducation = (index: number) =>
     setEducation(education.filter((_, i) => i !== index));

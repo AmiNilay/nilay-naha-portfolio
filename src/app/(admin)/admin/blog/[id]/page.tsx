@@ -1,5 +1,6 @@
 "use client";
 
+import { toLocalInput } from "@/lib/content";
 import { useState, useEffect, ChangeEvent } from "react";
 import TopicChips from "@/components/admin/TopicChips";
 import { useRouter, useParams } from "next/navigation";
@@ -28,6 +29,7 @@ export default function EditBlogPostPage() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showSEO, setShowSEO] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
+  const [removeCover, setRemoveCover] = useState(false);
 
   const [editorTab, setEditorTab] = useState<"write" | "preview">("write");
   const [availableProjects, setAvailableProjects] = useState<{_id: string, title: string}[]>([]);
@@ -56,7 +58,7 @@ export default function EditBlogPostPage() {
       .catch(err => console.error("Failed to fetch projects", err));
 
     if (isNew) {
-      setFormData(prev => ({ ...prev, publishDate: new Date().toISOString().slice(0, 16) }));
+      setFormData(prev => ({ ...prev, publishDate: toLocalInput(Date.now()) }));
       return;
     }
 
@@ -69,7 +71,7 @@ export default function EditBlogPostPage() {
         if (!data.post) throw new Error("Post missing from response");
         if (data.post) {
           const p = data.post;
-          const formattedDate = p.publishDate ? new Date(p.publishDate).toISOString().slice(0, 16) : new Date().toISOString().slice(0, 16);
+          const formattedDate = toLocalInput(p.publishDate || Date.now());
 
           setFormData({
             title: p.title || "", slug: p.slug || "", excerpt: p.excerpt || "",
@@ -162,6 +164,9 @@ export default function EditBlogPostPage() {
     data.append("featured", String(formData.featured));
     data.append("published", String(formData.status === "Published"));
     data.append("tags", tags.join(","));
+    if (removeCover && !formData.image) data.append("removeCover", "true");
+    // The input holds local time; send an exact moment.
+    if (formData.publishDate) data.set("publishDate", new Date(formData.publishDate).toISOString());
     
     if (!isNew && id) data.append("id", id as string);
     if (formData.image) data.append("image", formData.image);
@@ -535,7 +540,6 @@ export default function EditBlogPostPage() {
                   >
                     <option value="Published">Published (Public)</option>
                     <option value="Draft">Draft (Private)</option>
-                    <option value="Scheduled">Scheduled</option>
                   </select>
                 </div>
 
@@ -594,8 +598,9 @@ export default function EditBlogPostPage() {
                     <img src={imagePreview} alt="Cover Preview" className="w-full h-full object-cover" />
                     <button 
                       type="button" 
-                      onClick={() => { setFormData({...formData, image: null}); setImagePreview(null); }} 
-                      className="absolute top-2.5 right-2.5 p-1.5 rounded-xl bg-rose-600 text-white opacity-0 group-hover:opacity-100 transition-all shadow-md active:scale-90"
+                      aria-label="Remove cover"
+                      onClick={() => { setFormData({...formData, image: null, existingImage: ""}); setImagePreview(null); setRemoveCover(true); }} 
+                      className="absolute top-2.5 right-2.5 p-1.5 rounded-xl bg-rose-600 text-white md:opacity-0 md:group-hover:opacity-100 transition-all shadow-md active:scale-90"
                     >
                       <X size={14} />
                     </button>

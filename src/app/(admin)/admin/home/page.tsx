@@ -148,23 +148,23 @@ export default function AdminHome() {
             resumeUrl: data.resumeUrl || "",
             gDriveProfilePic: data.gDriveProfilePic || "",
             gDriveResume: data.gDriveResume || "",
-            siteTitle: data.siteTitle || prev.siteTitle,
-            siteSubtitle: data.siteSubtitle || prev.siteSubtitle,
-            badgeText: data.badgeText || prev.badgeText,
+            siteTitle: data.siteTitle ?? prev.siteTitle,
+            siteSubtitle: data.siteSubtitle ?? prev.siteSubtitle,
+            badgeText: data.badgeText ?? prev.badgeText,
             showAvailability: data.showAvailability ?? prev.showAvailability,
-            line1Bold: data.line1Bold || prev.line1Bold,
-            line1Accent: data.line1Accent || prev.line1Accent,
-            line2Bold: data.line2Bold || prev.line2Bold,
-            line2Accent: data.line2Accent || prev.line2Accent,
-            techStack: data.techStack || prev.techStack,
+            line1Bold: data.line1Bold ?? prev.line1Bold,
+            line1Accent: data.line1Accent ?? prev.line1Accent,
+            line2Bold: data.line2Bold ?? prev.line2Bold,
+            line2Accent: data.line2Accent ?? prev.line2Accent,
+            techStack: data.techStack ?? prev.techStack,
             techMarqueeSpeed: Number(data.techMarqueeSpeed) || prev.techMarqueeSpeed,
-            stat1Value: data.stat1Value || prev.stat1Value,
-            stat1Label: data.stat1Label || prev.stat1Label,
-            stat2Value: data.stat2Value || prev.stat2Value,
-            stat2Label: data.stat2Label || prev.stat2Label,
-            stat3Value: data.stat3Value || prev.stat3Value,
-            stat3Label: data.stat3Label || prev.stat3Label,
-            portfolioLastUpdated: data.portfolioLastUpdated || prev.portfolioLastUpdated,
+            stat1Value: data.stat1Value ?? prev.stat1Value,
+            stat1Label: data.stat1Label ?? prev.stat1Label,
+            stat2Value: data.stat2Value ?? prev.stat2Value,
+            stat2Label: data.stat2Label ?? prev.stat2Label,
+            stat3Value: data.stat3Value ?? prev.stat3Value,
+            stat3Label: data.stat3Label ?? prev.stat3Label,
+            portfolioLastUpdated: data.portfolioLastUpdated ?? prev.portfolioLastUpdated,
           }));
 
           if (data.profilePic) {
@@ -185,6 +185,12 @@ export default function AdminHome() {
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = ""; // so picking the same file again still fires a change
+    // Cropping would flatten a GIF and cannot read a video: upload those as they are.
+    if (file && (file.type === "image/gif" || file.type.startsWith("video/"))) {
+      setSelectedImage(file);
+      setPreviewUrl(`${URL.createObjectURL(file)}#${file.type === "image/gif" ? "gif" : "video"}`);
+      return;
+    }
     if (file) {
       const reader = new FileReader();
       reader.onload = () => {
@@ -278,7 +284,7 @@ export default function AdminHome() {
         }
       });
 
-      if (selectedImage) data.append("image", selectedImage, "profile-pic.jpg");
+      if (selectedImage) data.append("image", selectedImage, selectedImage instanceof File ? selectedImage.name : "profile-pic.jpg");
       else if (formData.profilePic === "") data.append("removeImage", "true");
 
       if (selectedResume) data.append("resume", selectedResume);
@@ -308,7 +314,7 @@ export default function AdminHome() {
       });
 
       if (updated.profilePic !== undefined) {
-        setPreviewUrl(updated.profilePic);
+        setPreviewUrl(updated.profilePic || updated.gDriveProfilePic || null);
         setFormData((prev) => ({ ...prev, profilePic: updated.profilePic }));
       }
       if (updated.resumeUrl !== undefined) {

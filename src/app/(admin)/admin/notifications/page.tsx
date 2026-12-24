@@ -44,6 +44,11 @@ export default function NotificationsAdminPage() {
       return;
     }
 
+    if (formData.url && !/^\/(?!\/)/.test(formData.url)) {
+      setToast({ message: "Use a page on this site, for example /blog.", type: "error" });
+      return;
+    }
+
     if (!confirm(`Are you sure you want to broadcast this alert to ${subscriberCount} registered devices?`)) {
       return;
     }

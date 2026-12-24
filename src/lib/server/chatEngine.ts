@@ -652,7 +652,11 @@ function followUp(kb: Knowledge, context: string | undefined, raw: string): Chat
 // ── Public entry point ────────────────────────────────────────────────────────
 export async function answerQuestion(question: string, context?: string): Promise<ChatReply> {
   const kb = await loadKnowledge();
-  const raw = question.trim().slice(0, 500);
+  // "Great projects! What is his CGPA?": answer the question, not the praise before it.
+  const raw = question
+    .trim()
+    .slice(0, 500)
+    .replace(/^(?:great|awesome|cool|nice|thanks|thank you|hi|hello|hey)\b[^.!?]{0,30}[.!]\s+(?=\S)/i, "");
   const tokens = tokenize(raw);
   const intents = detectIntents(raw, tokens);
   const top = intents[0]?.[0];

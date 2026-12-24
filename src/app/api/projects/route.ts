@@ -170,6 +170,10 @@ export async function PUT(req: Request) {
 
     if (!id) return NextResponse.json({ error: "ID required" }, { status: 400 });
 
+    // Required fields may be changed but not blanked: say so instead of keeping the old text.
+    const blank = ["title", "slug", "description"].find((k) => formData.has(k) && !String(formData.get(k)).trim());
+    if (blank) return NextResponse.json({ error: `The ${blank} cannot be empty.` }, { status: 400 });
+
     const project = id.match(/^[0-9a-fA-F]{24}$/) 
       ? await Project.findById(id) 
       : await Project.findOne({ slug: id });
@@ -235,6 +239,7 @@ export async function DELETE(req: Request) {
     const deleted = id.match(/^[0-9a-fA-F]{24}$/)
       ? await Project.findByIdAndDelete(id)
       : await Project.findOneAndDelete({ slug: id });
+    if (!deleted) return NextResponse.json({ error: "Not found" }, { status: 404 });
     // Remove the image from the assets repo too (no-op for non-GitHub URLs).
     if (deleted?.image) await deleteFromGithub(deleted.image);
     revalidatePublicPages();

@@ -7,6 +7,7 @@ interface Insights {
   days: number;
   total: number;
   unansweredCount: number;
+  offTopicCount: number;
   visitors: number;
   topQuestions: { question: string; count: number }[];
   topTopics: { topic: string; count: number }[];
@@ -69,7 +70,7 @@ export default function InsightsPage() {
     fetchData(days);
   }, [days, fetchData]);
 
-  const answeredRate = data && data.total > 0 ? Math.round(((data.total - data.unansweredCount) / data.total) * 100) : 0;
+  const answeredRate = data && data.total > 0 ? Math.round(((data.total - data.unansweredCount - data.offTopicCount) / data.total) * 100) : 0;
   const maxTopic = Math.max(1, ...(data?.topTopics.map((t) => t.count) ?? []));
 
   return (

@@ -13,7 +13,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Too many requests — please try again later." }, { status: 429 });
   }
   try {
-    const { jd: rawJd, resume } = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    const { jd: rawJd, resume } = body;
     // Cap input size: scoring cost grows with text length.
     const jd = typeof rawJd === "string" ? rawJd.slice(0, 20000) : "";
     const hasJd = typeof jd === "string" && jd.trim().length >= 20;

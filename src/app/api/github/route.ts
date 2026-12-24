@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectToDB } from "@/lib/server/connectToDB";
 import Hero from "@/models/Hero";
+import { describeEvent } from "@/lib/server/githubActivity";
 
 export const dynamic = "force-dynamic";
 
@@ -36,27 +37,6 @@ async function gh(path: string) {
   return res.json();
 }
 
-function describe(e: any): { type: string; text: string } | null {
-  const repo = e.repo?.name;
-  switch (e.type) {
-    case "PushEvent": {
-      const n = e.payload?.size ?? e.payload?.commits?.length ?? 0;
-      const msg = e.payload?.commits?.[e.payload.commits.length - 1]?.message?.split("\n")[0];
-      return { type: "push", text: `Pushed ${n || ""} commit${n === 1 ? "" : "s"} to ${repo}${msg ? ` — “${msg.slice(0, 90)}”` : ""}`.replace("  ", " ") };
-    }
-    case "PullRequestEvent":
-      return { type: "pr", text: `${e.payload?.action === "closed" && e.payload?.pull_request?.merged ? "Merged" : "Opened"} a pull request in ${repo}` };
-    case "CreateEvent":
-      return e.payload?.ref_type === "repository"
-        ? { type: "create", text: `Created repository ${repo}` }
-        : { type: "create", text: `Created ${e.payload?.ref_type} ${e.payload?.ref || ""} in ${repo}`.trim() };
-    case "ReleaseEvent":
-      return { type: "release", text: `Released ${e.payload?.release?.tag_name || "a new version"} of ${repo}` };
-    default:
-      return null;
-  }
-}
-
 export async function GET() {
   if (cache && Date.now() - cache.at < TTL_MS) return NextResponse.json(cache.data);
 
@@ -69,7 +49,7 @@ export async function GET() {
 
     const activity = (events as any[])
       .map((e) => {
-        const d = describe(e);
+        const d = describeEvent(e);
         return d && { ...d, repo: e.repo?.name, url: `https://github.com/${e.repo?.name}`, at: e.created_at };
       })
       .filter(Boolean)

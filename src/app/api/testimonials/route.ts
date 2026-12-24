@@ -67,7 +67,10 @@ export async function PUT(req: NextRequest) {
     await connectToDB();
     const body = await req.json();
     if (!isObjectId(body?.id)) return NextResponse.json({ error: "id is required" }, { status: 400 });
-    const testimonial = await Testimonial.findByIdAndUpdate(body.id, pickFields(body), { new: true });
+    const data = pickFields(body);
+    const blank = ["name", "quote"].find((k) => k in data && !String(data[k]).trim());
+    if (blank) return NextResponse.json({ error: "Name and quote are required" }, { status: 400 });
+    const testimonial = await Testimonial.findByIdAndUpdate(body.id, data, { new: true });
     if (!testimonial) return NextResponse.json({ error: "Not found" }, { status: 404 });
     revalidatePublicPages();
     await audit(req, { actor: "admin", action: "testimonial.update", target: body.id });

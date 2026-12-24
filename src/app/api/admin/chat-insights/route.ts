@@ -14,12 +14,14 @@ export async function GET(req: Request) {
   }
   const daysParam = Number(new URL(req.url).searchParams.get("days"));
   const days = [7, 30, 90].includes(daysParam) ? daysParam : 30;
-  const since = new Date(Date.now() - days * DAY);
+  // From the start of the chart's first day (India time), so totals match the chart.
+  const IST = 5.5 * 60 * 60 * 1000;
+  const since = new Date(Math.floor((Date.now() + IST) / DAY) * DAY - IST - (days - 1) * DAY);
 
   try {
     await connectToDB();
     const match = { createdAt: { $gte: since } };
-    const [total, unansweredCount, visitors, topQuestions, topTopics, gaps, daily, offTopic] = await Promise.all([
+    const [total, unansweredCount, visitors, topQuestions, topTopics, gaps, daily, offTopic, offTopicCount] = await Promise.all([
       ChatLog.countDocuments(match),
       ChatLog.countDocuments({ ...match, unanswered: true }),
       ChatLog.distinct("ipHash", match).then((v: string[]) => v.length),
@@ -53,6 +55,7 @@ export async function GET(req: Request) {
         { $sort: { count: -1 } },
         { $limit: 15 },
       ]),
+      ChatLog.countDocuments({ ...match, offTopic: true }),
     ]);
 
     // Fill missing days with zero so the sparkline has a point per day.
@@ -66,6 +69,7 @@ export async function GET(req: Request) {
       days,
       total,
       unansweredCount,
+      offTopicCount,
       visitors,
       topQuestions: topQuestions.map((q: any) => ({ question: q.sample, count: q.count })),
       topTopics: topTopics.map((t: any) => ({ topic: t._id, count: t.count })),

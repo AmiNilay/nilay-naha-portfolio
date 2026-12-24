@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectToDB } from "@/lib/server/connectToDB";
 import { revalidatePublicPages } from "@/lib/server/revalidate";
 import { audit, isObjectId } from "@/lib/server/audit";
+import { readMinutes } from "@/lib/content";
 import Post from "@/models/Post";
 import { uploadToGithub, deleteFromGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
 import { includeDrafts, isPublicPost } from "@/lib/server/visibility";
@@ -58,11 +59,13 @@ export async function PUT(
     const excerpt = text("excerpt") ?? text("description");
 
     // Required fields may be changed but not blanked.
-    if (title !== undefined && title.trim()) post.title = title;
-    if (slug !== undefined && slug.trim()) post.slug = slug;
-    if (content !== undefined && content.trim()) {
+    const blank = Object.entries({ title, slug, content }).find(([, v]) => v !== undefined && !v.trim());
+    if (blank) return NextResponse.json({ error: `The ${blank[0]} cannot be empty.` }, { status: 400 });
+    if (title !== undefined) post.title = title;
+    if (slug !== undefined) post.slug = slug;
+    if (content !== undefined) {
       post.content = content;
-      post.readTime = Math.ceil(content.split(/\s+/).length / 200) || 1;
+      post.readTime = readMinutes(content);
     }
     if (excerpt !== undefined) post.excerpt = excerpt;
 

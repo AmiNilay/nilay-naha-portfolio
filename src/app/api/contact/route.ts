@@ -35,6 +35,11 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'Please provide a name, a valid email and a message' }, { status: 400 });
         }
 
+        // Refuse rather than silently cut off what the visitor wrote.
+        if (message.trim().length > 5000) {
+            return NextResponse.json({ error: 'Please keep the message under 5,000 characters' }, { status: 400 });
+        }
+
         await connectToDB();
         await Contact.create(clean);
 

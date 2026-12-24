@@ -250,7 +250,7 @@ const INTENT_KEYWORDS: Record<IntentName, string[]> = {
   thanks: ["thank", "thanks", "thx", "appreciate", "great", "awesome", "helpful", "cool"],
   farewell: ["bye", "goodbye", "later", "cya"],
   projects: ["project", "build", "app", "showcase", "develop"],
-  experience: ["experience", "work", "intern", "company", "role", "professional", "industry", "employ"],
+  experience: ["experience", "work", "intern", "company", "role", "professional", "industry", "employ", "fresher"],
   currentRole: ["current", "currently", "now", "present"],
   education: ["education", "study", "degree", "university", "btech", "b.tech", "diploma", "cgpa", "graduate", "graduation", "academic", "qualification"],
   skills: ["skill", "language", "framework", "proficient", "expertise", "know", "familiar", "backend", "frontend", "database"],
@@ -749,6 +749,26 @@ async function answerOne(question: string, context?: string): Promise<ChatReply>
   if (entity?.type === "post") return answerPost(entity.value);
   if (entity?.type === "experience") return answerExperienceEntry(entity.value);
 
+  // "What is this website built with?" is about the portfolio project itself.
+  if (/\b(this|the) (web ?site|site|portfolio)\b/i.test(raw) && /\b(built|build|made|tech|stack|created|develop\w*)\b/i.test(raw)) {
+    const site = kb.projects.find((p) => /portfolio/i.test(p.title));
+    if (site) return answerProject(site);
+  }
+
+  // Mobile apps count only when a project's name or tech says so: "mobile
+  // friendly" in a description must not turn a website into a mobile app.
+  if (/\b(mobile|android|ios) (app|application)s?\b/i.test(raw)) {
+    const mobile = kb.projects.find((p) => /\b(mobile|android|ios|flutter|react native|kotlin|swift)\b/i.test(`${p.title} ${projectTech(p).join(" ")}`));
+    if (mobile) return answerProject(mobile);
+    return {
+      reply: `I don't see a mobile app among ${NAME}'s projects on this site. You can browse what he has built, or ask him directly through the contact page.`,
+      links: [{ label: "Projects", url: "/projects" }, { label: "Contact page", url: "/contact" }],
+      quickReplies: ["What projects has he built?", "What's his tech stack?"],
+      context: "projects",
+      emotion: "thinking",
+    };
+  }
+
   // 4. "Does he know / use X?" — answer about X specifically, honestly if it's not listed.
   if (/\b(know|knows|use|uses|used|familiar|proficient|skilled|good at|work(?:ed)? with|experience (?:with|in))\b/i.test(raw)) {
     const skill = skillQuestion(kb, raw);
@@ -796,7 +816,7 @@ async function answerOne(question: string, context?: string): Promise<ChatReply>
     const bySkill = skillQuestion(kb, raw);
     if (bySkill) return bySkill;
     const projectWords = new Set([...(INTENT_KEYWORDS.projects || []), "which", "one", "any"].map(stem));
-    const descriptive = Array.from(new Set(tokens.filter((t) => !projectWords.has(t))));
+    const descriptive = Array.from(new Set(tokens.filter((t) => !Array.from(projectWords).some((w) => tokenMatches(t, w)))));
     if (descriptive.length) {
       const best = kb.docs
         .filter((d) => d.kind === "project")

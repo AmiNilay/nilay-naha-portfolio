@@ -19,7 +19,7 @@ export async function GET(req: Request) {
   try {
     await connectToDB();
     const match = { createdAt: { $gte: since } };
-    const [total, unansweredCount, visitors, topQuestions, topTopics, gaps, daily] = await Promise.all([
+    const [total, unansweredCount, visitors, topQuestions, topTopics, gaps, daily, offTopic] = await Promise.all([
       ChatLog.countDocuments(match),
       ChatLog.countDocuments({ ...match, unanswered: true }),
       ChatLog.distinct("ipHash", match).then((v: string[]) => v.length),
@@ -47,6 +47,12 @@ export async function GET(req: Request) {
         { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "Asia/Kolkata" } }, count: { $sum: 1 } } },
         { $sort: { _id: 1 } },
       ]),
+      ChatLog.aggregate([
+        { $match: { ...match, offTopic: true } },
+        { $group: { _id: "$normalized", count: { $sum: 1 }, sample: { $last: "$question" } } },
+        { $sort: { count: -1 } },
+        { $limit: 15 },
+      ]),
     ]);
 
     // Fill missing days with zero so the sparkline has a point per day.
@@ -64,6 +70,7 @@ export async function GET(req: Request) {
       topQuestions: topQuestions.map((q: any) => ({ question: q.sample, count: q.count })),
       topTopics: topTopics.map((t: any) => ({ topic: t._id, count: t.count })),
       gaps: gaps.map((g: any) => ({ question: g.sample, count: g.count, last: g.last })),
+      offTopic: offTopic.map((q: any) => ({ question: q.sample, count: q.count })),
       series,
     });
   } catch (error) {

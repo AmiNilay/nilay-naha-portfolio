@@ -79,13 +79,11 @@ export async function PUT(req: Request) {
 
     // Handle Image Removal
     if (formData.get("removeImage") === "true") {
-      if (currentHero.profilePic) await deleteFromGithub(currentHero.profilePic);
       updateData.profilePic = "";
     }
 
     // ✅ NEW: Handle Resume Removal
     if (formData.get("removeResume") === "true") {
-      if (currentHero.resumeUrl) await deleteFromGithub(currentHero.resumeUrl);
       updateData.resumeUrl = "";
     }
 
@@ -94,7 +92,6 @@ export async function PUT(req: Request) {
       const newUrl = await uploadToGithub(imageFile);
       if (newUrl) {
         updateData.profilePic = newUrl;
-        if (currentHero.profilePic) await deleteFromGithub(currentHero.profilePic);
       }
     }
 
@@ -103,7 +100,6 @@ export async function PUT(req: Request) {
       const newUrl = await uploadToGithub(resumeFile);
       if (newUrl) {
         updateData.resumeUrl = newUrl;
-        if (currentHero.resumeUrl) await deleteFromGithub(currentHero.resumeUrl);
       }
     }
 
@@ -112,6 +108,12 @@ export async function PUT(req: Request) {
       { $set: sanitizeHeroHtml(updateData) },
       { new: true, upsert: true }
     );
+
+    // Delete replaced/removed assets only after the new state is saved.
+    for (const key of ["profilePic", "resumeUrl"] as const) {
+      const old = currentHero[key];
+      if (old && updateData[key] !== undefined && updateData[key] !== old) await deleteFromGithub(old);
+    }
 
     revalidatePublicPages();
     await audit(req, { actor: "admin", action: "hero.update", target: Object.keys(updateData).join(",") });

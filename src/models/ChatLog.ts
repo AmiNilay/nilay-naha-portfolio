@@ -10,6 +10,7 @@ const ChatLogSchema = new Schema({
   normalized: { type: String, index: true },
   context: { type: String, default: "" },
   unanswered: { type: Boolean, default: false, index: true },
+  offTopic: { type: Boolean, default: false }, // declined as unrelated; not a content gap
   language: { type: String, default: "" },
   path: { type: String, default: "" },
   ipHash: { type: String, default: "" },

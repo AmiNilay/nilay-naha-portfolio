@@ -238,7 +238,7 @@ export function buildOpenApiSpec(): Json {
         get: { tags: ["Admin"], summary: "Latest audit-log entries", description: "Logins, CMS writes and admin-MCP tool calls (hashed IPs, 180-day TTL).", security: ADMIN, responses: { 200: ok("Entries"), ...adminErrors } },
       },
       "/api/admin/chat-insights": {
-        get: { tags: ["Admin"], summary: "Chat assistant insights", security: ADMIN, parameters: [qp("days", "7, 30 or 90", { type: "integer", enum: [7, 30, 90] })], responses: { 200: ok("Totals, top questions/topics, unanswered questions, daily volume"), ...adminErrors } },
+        get: { tags: ["Admin"], summary: "Chat assistant insights", security: ADMIN, parameters: [qp("days", "7, 30 or 90", { type: "integer", enum: [7, 30, 90] })], responses: { 200: ok("Totals, top questions/topics, unanswered questions, off-topic questions, daily volume"), ...adminErrors } },
       },
       "/api/admin/preview": {
         post: { tags: ["Admin"], summary: "Render content exactly as the public page will", security: ADMIN, requestBody: body({ type: "object", required: ["content"], properties: { content: { type: "string" } } }, { content: "::image[Demo](https://drive.google.com/file/d/<id>/view)" }), responses: { 200: ok("Rendered HTML", { type: "object", properties: { html: { type: "string" } } }), ...adminErrors } },

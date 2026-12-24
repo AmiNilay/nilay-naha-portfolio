@@ -12,6 +12,7 @@ interface Insights {
   topTopics: { topic: string; count: number }[];
   gaps: { question: string; count: number; last: string }[];
   series: { date: string; count: number }[];
+  offTopic: { question: string; count: number }[];
 }
 
 const RANGE_OPTIONS = [7, 30, 90];
@@ -158,6 +159,25 @@ export default function InsightsPage() {
                   <li key={g.question} className="py-2.5 flex items-start justify-between gap-4">
                     <span className="text-sm text-zinc-800 break-words">{g.question}</span>
                     <span className="shrink-0 text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-lg">×{g.count}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className={card}>
+            <h2 className="text-sm font-extrabold text-zinc-900 mb-1">Off-topic questions</h2>
+            <p className="text-xs text-zinc-500 mb-4">
+              Declined as unrelated to your portfolio. If one is really about you, add a curated answer in Train Chatbot.
+            </p>
+            {data.offTopic.length === 0 ? (
+              <p className="text-sm text-zinc-400 italic">No off-topic questions in this period.</p>
+            ) : (
+              <ul className="divide-y divide-zinc-100">
+                {data.offTopic.map((q) => (
+                  <li key={q.question} className="py-2.5 flex items-start justify-between gap-4">
+                    <span className="text-sm text-zinc-800 break-words">{q.question}</span>
+                    <span className="shrink-0 text-xs font-bold text-zinc-500">×{q.count}</span>
                   </li>
                 ))}
               </ul>

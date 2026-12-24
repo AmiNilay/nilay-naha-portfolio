@@ -4,7 +4,7 @@ import { revalidatePublicPages } from "@/lib/server/revalidate";
 import { cachedPublic } from "@/lib/server/publicCache";
 import { audit, writeErrorResponse } from "@/lib/server/audit";
 import { includeDrafts, PUBLISHED_PROJECT } from "@/lib/server/visibility";
-import { canonicalIframe } from "@/lib/driveMedia";
+import { canonicalIframe, extractDriveId } from "@/lib/driveMedia";
 import Project from "@/models/Project";
 import { processContent } from "@/lib/server/markdownProcessor";
 import { rateLimit, MINUTE } from "@/lib/rateLimit";
@@ -17,8 +17,9 @@ const formatGDriveUrl = (url: string | null) => {
   if (!url) return "";
   // Pasted embed code: keep only an allow-listed iframe src (never raw HTML).
   if (url.includes("<iframe")) return canonicalIframe(url);
-  const match = url.match(/[-\w]{25,}/);
-  return match ? `https://drive.google.com/thumbnail?id=${match[0]}&sz=w1000` : url;
+  // Only Drive links are rewritten; other URLs often contain long file names.
+  const id = extractDriveId(url);
+  return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1000` : url;
 };
 
 // Case-study / evaluation fields. Text fields arrive as strings; metrics and

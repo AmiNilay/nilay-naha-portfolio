@@ -54,6 +54,7 @@ const POST_FORM = {
   id: { type: "string", description: "PUT only" }, title: { type: "string" }, slug: { type: "string" },
   excerpt: { type: "string" }, content: { type: "string", description: "Markdown/HTML + media lines" },
   category: { type: "string" }, tags: { type: "string" }, published: { type: "string", enum: ["true", "false"] },
+  removeCover: { type: "string", enum: ["true"], description: "PUT only: remove the cover image" },
   readTime: { type: "string" }, gDriveImage: { type: "string" }, relatedProject: { type: "string" },
   metaTitle: { type: "string" }, metaDescription: { type: "string" }, canonicalUrl: { type: "string", description: "http(s) URL" },
   image: { type: "string", format: "binary" },
@@ -227,7 +228,7 @@ export function buildOpenApiSpec(): Json {
       },
       "/api/push/broadcast": {
         get: { tags: ["Push"], summary: "Subscriber count", security: ADMIN, responses: { 200: ok("Count", { type: "object", properties: { count: { type: "integer" } } }), ...adminErrors } },
-        post: { tags: ["Push"], summary: "Send a push notification to all subscribers", security: ADMIN, requestBody: body({ type: "object", required: ["title"], properties: { title: { type: "string" }, body: { type: "string", maxLength: 400 }, url: { type: "string", description: "Must be a path on this site" } } }), responses: { 200: ok("Sent"), ...adminErrors } },
+        post: { tags: ["Push"], summary: "Send a push notification to all subscribers", security: ADMIN, requestBody: body({ type: "object", required: ["title"], properties: { title: { type: "string" }, body: { type: "string", maxLength: 400 }, url: { type: "string", description: "Must be a path on this site" } } }), responses: { 200: ok("Sent"), 400: ref("BadRequest"), ...adminErrors } },
       },
       "/api/auth/login": {
         post: { tags: ["Admin"], summary: "Admin login", description: "Sets the signed `admin_token` cookie (7 days). Throttled: **5 attempts / IP / 15 min**.", requestBody: body({ type: "object", required: ["email", "password"], properties: { email: { type: "string" }, password: { type: "string", format: "password" } } }), responses: { 200: ok("Logged in"), 401: ref("Unauthorized"), 429: ref("TooManyRequests") } },

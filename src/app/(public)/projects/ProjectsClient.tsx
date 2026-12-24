@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { plainText } from "@/lib/content";
 import { coverFallback, projectImageUrl } from "@/lib/driveMedia";
 import Link from "next/link";
 import { fetchWithSessionCache } from "@/lib/clientCache";
@@ -45,6 +46,8 @@ const appleSpring = {
 export default function ProjectsClient() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
 
@@ -58,6 +61,7 @@ export default function ProjectsClient() {
         }
       } catch (err) {
         console.error("Fetch projects failed:", err);
+        if (isMounted) setLoadFailed(true);
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -67,20 +71,7 @@ export default function ProjectsClient() {
     return () => {
       isMounted = false;
     };
-  }, []);
-
-  const stripHtml = (html: string) => {
-    if (!html) return "";
-    let text = html;
-    text = text.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "");
-    text = text.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "");
-    text = text.replace(/<\/(p|div|h[1-6]|li|ul|ol|table|tr|td|th)>/gi, " ");
-    text = text.replace(/<br\s*\/?>/gi, " ");
-    text = text.replace(/<[^>]*>?/gm, "");
-    text = text.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-    text = text.replace(/\s+/g, " ").trim();
-    return text;
-  };
+  }, [attempt]);
 
   // Filter tabs = shared topic taxonomy (only topics in use), not raw tech tags,
   // so every tab groups projects instead of matching a single one.
@@ -99,7 +90,7 @@ export default function ProjectsClient() {
   // Filtered list based on search and selected tab
   const filteredProjects = useMemo(() => {
     return projects.filter((p) => {
-      const plainTextDesc = stripHtml(p.description);
+      const plainTextDesc = plainText(p.description);
       const pTags = p.tags || (typeof p.techStack === "string" ? p.techStack.split(",") : p.techStack) || [];
       const matchesSearch =
         pTags.join(" ").toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -127,6 +118,25 @@ export default function ProjectsClient() {
         <span className="text-[11px] font-semibold tracking-wider text-zinc-500 dark:text-zinc-400 uppercase">
           Loading Portfolio Case Studies...
         </span>
+      </div>
+    );
+  }
+
+  if (loadFailed) {
+    return (
+      <div role="alert" className="min-h-[75vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
+        <p className="text-sm font-semibold text-zinc-600 dark:text-zinc-300">Projects could not be loaded. Please try again.</p>
+        <button
+          type="button"
+          onClick={() => {
+            setLoadFailed(false);
+            setLoading(true);
+            setAttempt((n) => n + 1);
+          }}
+          className="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900"
+        >
+          Retry
+        </button>
       </div>
     );
   }
@@ -248,7 +258,7 @@ export default function ProjectsClient() {
                     </h2>
                   </Link>
                   <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-3">
-                    {stripHtml(featuredProject.description)}
+                    {plainText(featuredProject.description)}
                   </p>
                 </div>
 
@@ -402,7 +412,7 @@ export default function ProjectsClient() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             <AnimatePresence>
               {filteredProjects.map((project, idx) => {
-                const plainTextDesc = stripHtml(project.description);
+                const plainTextDesc = plainText(project.description);
                 const tags = project.tags || (typeof project.techStack === "string" ? project.techStack.split(",") : project.techStack) || [];
                 const displayTags = tags.slice(0, 3);
                 const displayImage = projectImageUrl(project.image, project.gDriveImage);

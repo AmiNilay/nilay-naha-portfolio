@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { plainText } from "@/lib/content";
 import { driveImageUrl } from "@/lib/driveMedia";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -235,8 +236,9 @@ export default function BlogPostClient({ initialPost = null, initialHeroAuthor =
           url: window.location.href,
         });
         return;
-      } catch {
-        // Fallback to clipboard
+      } catch (err) {
+        // Closing the share sheet is not a request to copy the link.
+        if ((err as Error)?.name === "AbortError") return;
       }
     }
 
@@ -300,7 +302,8 @@ export default function BlogPostClient({ initialPost = null, initialHeroAuthor =
       })
     : "Recent";
 
-  const authorAvatarUrl = heroAuthor?.profilePic || heroAuthor?.gDriveProfilePic || "";
+  const authorAvatar = heroAuthor?.profilePic || heroAuthor?.gDriveProfilePic || "";
+  const authorAvatarUrl = authorAvatar ? driveImageUrl(authorAvatar, 200) : "";
 
   return (
     <article className="relative min-h-screen bg-background text-foreground pt-24 sm:pt-28 pb-28">
@@ -542,7 +545,7 @@ export default function BlogPostClient({ initialPost = null, initialHeroAuthor =
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 16 }}
                 transition={appleSpring}
-                className="hidden lg:block w-72 xl:w-80 shrink-0 sticky top-28 space-y-5"
+                className="w-full lg:w-72 xl:w-80 shrink-0 lg:sticky lg:top-28 space-y-5"
               >
                 {/* 1. Dynamic Table of Contents */}
                 <TableOfContents contentSelector=".blog-content" />
@@ -589,7 +592,7 @@ export default function BlogPostClient({ initialPost = null, initialHeroAuthor =
                       {linkedProject.title}
                     </h5>
                     <p className="text-xs text-muted-foreground line-clamp-3 mb-3 leading-relaxed">
-                      {linkedProject.description?.replace(/<[^>]*>?/gm, "") ||
+                      {plainText(linkedProject.description) ||
                         "Explore the full architecture and source code for this project."}
                     </p>
                     <Link

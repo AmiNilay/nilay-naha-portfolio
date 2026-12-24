@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { CheckCircle, XCircle, X } from "lucide-react";
 
 interface ToastProps {
@@ -15,7 +16,10 @@ export default function Toast({ message, type, onClose }: ToastProps) {
     return () => clearTimeout(timer);
   }, [onClose]);
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  // Portal: a transformed or blurred parent (the navbar pill) would otherwise trap the fixed box.
+  return createPortal(
     <div 
       role="alert" 
       className={`fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-8 sm:right-8 sm:max-w-md z-[200] flex items-center gap-3 px-4 sm:px-6 py-3 sm:py-4 rounded-xl shadow-2xl border transition-all animate-in slide-in-from-right-10 fade-in duration-300 ${
@@ -36,6 +40,7 @@ export default function Toast({ message, type, onClose }: ToastProps) {
       >
         <X size={18} />
       </button>
-    </div>
+    </div>,
+    document.body
   );
 }

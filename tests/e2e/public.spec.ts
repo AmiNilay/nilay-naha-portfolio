@@ -70,3 +70,33 @@ test("bug 19: Ctrl+K works with Caps Lock on", async ({ page }) => {
   await page.keyboard.press("Control+Shift+K"); // sends "K", as Caps Lock does
   await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
 });
+
+test("the starred post is the featured one, and cards show no raw Markdown", async ({ page, admin }) => {
+  await admin.form("/api/blog", "POST", { title: "Older starred", slug: "older", content: "text", excerpt: "**Bold** start", published: "true", featured: "true" });
+  await admin.form("/api/blog", "POST", { title: "Newer plain", slug: "newer", content: "text", excerpt: "second", published: "true" });
+  await page.goto("/blog");
+  await expect(page.locator("article").first()).toContainText("Older starred");
+  await expect(page.getByText("Bold start")).toBeVisible();
+});
+
+test("the 404 page's search button opens search, with no next arrow", async ({ page }) => {
+  await page.goto("/no-such-page");
+  await page.getByRole("button", { name: "Search Site" }).click();
+  await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Page navigation" })).toHaveCount(0);
+});
+
+test("the contact screen shows the links from the CMS", async ({ page, admin }) => {
+  await admin.form("/api/hero", "PUT", { socialGithub: "https://github.com/someone-else" });
+  await page.goto("/contact");
+  await expect(page.getByText("github.com/someone-else")).toBeVisible();
+});
+
+test("a failed projects request offers a retry", async ({ page }) => {
+  await page.route("**/api/projects", (route) => route.fulfill({ status: 500, body: "{}" }));
+  await page.goto("/projects");
+  await expect(page.getByText("Projects could not be loaded")).toBeVisible();
+  await page.unroute("**/api/projects");
+  await page.getByRole("button", { name: "Retry" }).click();
+  await expect(page.getByRole("heading", { name: "Selected Projects" })).toBeVisible();
+});

@@ -729,7 +729,7 @@ export default function ProjectDetailsClient({ initialData = null }: ProjectDeta
           {/* SIDEBAR (Hidden in Focus Mode) */}
           {!focusMode && (
             <aside className="space-y-6">
-              <div className="sticky top-40 max-h-[calc(100dvh-11rem)] overflow-y-auto no-scrollbar overscroll-contain space-y-6 pb-2">
+              <div className="lg:sticky lg:top-40 lg:max-h-[calc(100dvh-11rem)] lg:overflow-y-auto no-scrollbar lg:overscroll-contain space-y-6 pb-2">
                 
                 {/* DELIVERABLES RESOURCE DOCK */}
                 <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-3">

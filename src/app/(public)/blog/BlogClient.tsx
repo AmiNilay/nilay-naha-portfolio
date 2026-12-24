@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
+import { plainText } from "@/lib/content";
 import { driveImageUrl } from "@/lib/driveMedia";
 import Link from "next/link";
 import { fetchWithSessionCache, clearMemoryCache } from "@/lib/clientCache";
@@ -26,6 +27,7 @@ interface BlogPost {
   title: string;
   slug: string;
   excerpt: string;
+  featured?: boolean;
   coverImage?: string;
   gDriveImage?: string;
   createdAt: string;
@@ -61,6 +63,7 @@ export default function BlogClient() {
       if (forceRefresh) {
         clearMemoryCache("blog_posts");
         setLoading(true);
+        setError(null);
       }
 
       const data = await fetchWithSessionCache<any>("blog_posts", "/api/blog");
@@ -107,10 +110,10 @@ export default function BlogClient() {
     });
   }, [posts, searchQuery, activeFilter]);
 
-  // Featured post: The latest post when not searching/filtering
+  // Featured post: the starred one (else the latest) when not searching/filtering
   const isDefaultView = !searchQuery.trim() && activeFilter === "All Topics";
-  const featuredPost = isDefaultView && filteredPosts.length > 0 ? filteredPosts[0] : null;
-  const gridPosts = isDefaultView ? filteredPosts.slice(1) : filteredPosts;
+  const featuredPost = isDefaultView ? filteredPosts.find((p) => p.featured) ?? filteredPosts[0] ?? null : null;
+  const gridPosts = featuredPost ? filteredPosts.filter((p) => p !== featuredPost) : filteredPosts;
 
   const totalReadMinutes = useMemo(() => {
     return posts.reduce((acc, p) => acc + (Number(p.readTime) || 4), 0);
@@ -376,7 +379,7 @@ export default function BlogClient() {
 
                       {/* Excerpt */}
                       <p className="text-sm sm:text-base text-muted-foreground leading-relaxed line-clamp-3 mb-6">
-                        {featuredPost.excerpt}
+                        {plainText(featuredPost.excerpt)}
                       </p>
                     </div>
 
@@ -514,7 +517,7 @@ export default function BlogClient() {
 
                           {/* Excerpt */}
                           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed line-clamp-3 mb-6">
-                            {post.excerpt}
+                            {plainText(post.excerpt)}
                           </p>
 
                           {/* Card Footer: View Counts & Direct Link Indicator */}

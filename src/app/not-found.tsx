@@ -36,7 +36,7 @@ export default function NotFound() {
 
   // Programmatically trigger the Command Palette (Cmd+K / Ctrl+K)
   const triggerSearch = () => {
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true }));
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true }));
   };
 
   return (

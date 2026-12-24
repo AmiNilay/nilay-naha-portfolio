@@ -35,6 +35,9 @@
 /playwright-report/
 /test-results/
 next-env.d.ts.bak
+/blob-report/
+/playwright/.cache/
+/.mongodb-binaries/
 
 # ==============================================================================
 # Environment Variables & Secrets (CRITICAL FOR SECURITY)
@@ -128,3 +131,9 @@ Desktop.ini
 .gemini/
 .agent/
 .agents/
+CLAUDE.local.md
+
+# ==============================================================================
+# Generated documents (kept on this computer, not published)
+# ==============================================================================
+docs/*.pdf

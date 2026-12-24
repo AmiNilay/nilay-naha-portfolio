@@ -289,12 +289,9 @@ my-portfolio/
 | [`tsconfig.json`](file:///e:/my-portfolio/tsconfig.json) | TypeScript configuration with strict checking and `@/*` alias pointing to `src/*`. |
 | [`docs/PROJECT_DOCUMENTATION.md`](file:///e:/my-portfolio/docs/PROJECT_DOCUMENTATION.md) | High-level technical decisions and engineering solutions documentation. |
 | [`README.md`](file:///e:/my-portfolio/README.md) | Project showcase, overview, live link, tech stack table, and local quick-start guide. |
-| [`CLAUDE.md`](file:///e:/my-portfolio/CLAUDE.md) | Persistent rules and agentic loop protocol for Claude Code and coding agents. |
-| [`docs/RULES.md`](file:///e:/my-portfolio/docs/RULES.md) | Developer guidelines and invariant rules quick-reference. |
+| [`AGENTS.md`](file:///e:/my-portfolio/AGENTS.md) | The single set of rules for every AI agent and contributor. |
 | [`docs/STANDOUT_FEATURES.md`](file:///e:/my-portfolio/docs/STANDOUT_FEATURES.md) | Portfolio rating, shipped standout features and future feature ideas. |
 | [`docs/AI_CONTENT_PROMPT.md`](file:///e:/my-portfolio/docs/AI_CONTENT_PROMPT.md) | Copy-paste AI prompt and the full reference for supported rich content (HTML/CSS, design classes, Drive media lines). Keep in sync with `markdownProcessor`. |
-| [`AGENTS.md`](file:///e:/my-portfolio/AGENTS.md) | Workspace rules recognized by Antigravity, Claude Code, and agentic assistants. |
-| [`GEMINI.md`](file:///e:/my-portfolio/GEMINI.md) | Workspace rules discovered and loaded by Antigravity on every turn. |
 | [`CODEBASE_MAP.md`](file:///e:/my-portfolio/CODEBASE_MAP.md) | Definitive file-by-file logic guide and system architecture map. |
 
 ---
@@ -515,6 +512,7 @@ my-portfolio/
 | 2026-10-22 10:34 | Security hardening (signed sessions, login throttle, rate limits everywhere, CSRF same-origin, CSP + headers, Mongo sanitising, audit log), drafts hidden site-wide, content protection on, chat insights, GitHub activity, book-a-call, interactive demos, Claude-style chat UI with procedural 3D avatar, 15 duplicate/unused files removed. |
 | 2026-10-22 10:21 | Rich HTML/CSS content + Drive image/GIF/video embeds everywhere (AI_CONTENT_PROMPT.md), admin always light, separate Home/About media with GIF/video, Drive URL fixes (incl. blog API), automatic deploy-time "Last updated", setup checklist in STANDOUT_FEATURES.md. |
 | 2026-10-22 10:11 | Public read-only MCP, job match, tailored résumé, on-device smart search, /ai page, chatbot voice + 9 languages, realistic 3D avatar, project case studies & evals, education photo/location/LinkedIn, 172-skill catalog, auto-scrolling hero tech marquee with admin speed, hero responsive fix. |
+| 2026-12-24 19:00 | One rules file: `CLAUDE.md`, `GEMINI.md` and `docs/RULES.md` merged into `AGENTS.md`; `.gitignore` covers generated PDFs and test caches. |
 | 2026-12-24 17:00 | Screen-by-screen audit fixes: admin editors, public screens, search, chat; dead code removed. |
 | 2026-10-22 09:50 | Admin MCP server (`/api/mcp`); AI-crawler rules in robots.txt; Instagram social link; 3D-style chatbot avatar; chatbot auto-navigation and non-repeating follow-ups; home slider keeps section/scroll on reload; ghost cursor moved behind content (z-index -1); urgent-contact copy (email/LinkedIn) replaces the 24 h reply promise; admin pages network-only in the service worker; client cache 60 s expiry. |
 | 2026-10-22 03:27 | Social preview image fix, Person JSON-LD, `/llms.txt`. |

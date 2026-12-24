@@ -143,7 +143,7 @@ test("project editor: table insert, rendered view and QuickLook preview", async 
 
   await page.getByRole("button", { name: "QuickLook Preview" }).click();
   await expect(page.getByText("QuickLook Preview — Untitled Project")).toBeVisible();
-  await page.getByTitle("Close").click();
+  await page.getByTitle("Close", { exact: true }).click();
   await expect(page.getByText("QuickLook Preview — Untitled Project")).toHaveCount(0);
 });
 

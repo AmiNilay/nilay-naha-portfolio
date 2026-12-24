@@ -36,7 +36,7 @@ test("fingerprint of the project editor", async ({ page, admin }) => {
   await print("filled");
   await page.getByRole("button", { name: "QuickLook Preview" }).click();
   await print("quicklook");
-  await page.getByTitle("Close").click();
+  await page.getByTitle("Close", { exact: true }).click();
   await page.locator("#image-upload").setInputFiles({
     name: "p.png",
     mimeType: "image/png",

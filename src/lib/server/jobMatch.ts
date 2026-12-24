@@ -15,11 +15,11 @@ const SKILLS: Record<string, string[]> = {
   Python: ["python", "python3"],
   Java: ["java"],
   "C++": ["c++", "cpp"],
-  "C#": ["c#", "csharp", ".net", "dotnet"],
-  Go: ["golang"],
+  "C#": ["c#", "csharp", ".net", "asp.net", "dotnet"],
+  Go: ["golang"], // plain "Go" is matched by CASED below
   Rust: ["rust"],
   Kotlin: ["kotlin"],
-  Swift: ["swift"],
+  Swift: [],
   Dart: ["dart"],
   PHP: ["php"],
   SQL: ["sql"],
@@ -36,13 +36,13 @@ const SKILLS: Record<string, string[]> = {
   HTML: ["html", "html5"],
   CSS: ["css", "css3", "scss", "sass"],
   "Node.js": ["node", "node.js", "nodejs"],
-  Express: ["express", "express.js", "expressjs"],
+  Express: ["express.js", "expressjs"],
   NestJS: ["nestjs", "nest.js"],
   FastAPI: ["fastapi"],
   Flask: ["flask"],
   Django: ["django"],
-  "Spring Boot": ["spring", "spring boot", "springboot"],
-  "REST APIs": ["rest", "restful", "rest api", "rest apis", "api integration"],
+  "Spring Boot": ["spring boot", "springboot"],
+  "REST APIs": ["restful", "rest api", "rest apis", "api integration"],
   GraphQL: ["graphql"],
   MongoDB: ["mongodb", "mongo", "mongoose"],
   PostgreSQL: ["postgresql", "postgres", "psql"],
@@ -83,15 +83,25 @@ const SKILLS: Record<string, string[]> = {
 };
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Only the listed aliases match; adding the canonical name made "go" and "express" skills.
 const PATTERNS = Object.entries(SKILLS).map(([name, aliases]) => ({
   name,
-  re: new RegExp(`(^|[^a-z0-9+#.])(${[name.toLowerCase(), ...aliases].map(escape).join("|")})(?=$|[^a-z0-9+#])`, "i"),
+  re: aliases.length ? new RegExp(`(^|[^a-z0-9+#.])(${aliases.map(escape).join("|")})(?=$|[^a-z0-9+#])`, "i") : null,
 }));
+
+// Names that are also English words: matched only as written for a technology.
+const CASED: Record<string, RegExp> = {
+  Go: /(^|[^\w+#.])Go(?![\w+#-])(?!\s+(to|the|above|beyond|live|through|ahead|on|into|for)\b)/,
+  Swift: /(^|[^\w.])Swift(?![\w-])(?!\s+(delivery|action|response|resolution|decision|turnaround|execution)\b)/,
+  Express: /(^|[^\w.])Express(?![\w.-])(?!\s+(your|our|their|an?|the|yourself|interest)\b)/,
+  "REST APIs": /(^|[^\w.])REST(?![\w-])/,
+  "Spring Boot": /(^|[^\w.])Spring(?![\w-])(?!\s+\d)/,
+};
 
 /** Canonical skills mentioned in free text. */
 function extractSkills(text: string): string[] {
   const t = ` ${text.toLowerCase()} `;
-  return PATTERNS.filter((p) => p.re.test(t)).map((p) => p.name);
+  return PATTERNS.filter((p) => p.re?.test(t) || CASED[p.name]?.test(text)).map((p) => p.name);
 }
 
 interface MatchResult {

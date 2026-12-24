@@ -8,6 +8,7 @@ import { pickFields } from "@/lib/server/audit";
 import { deleteFromGithub } from "@/lib/server/githubUpload";
 import { sanitizeHeroHtml } from "@/lib/server/markdownProcessor";
 import { canonicalIframe } from "@/lib/driveMedia";
+import { readMinutes } from "@/lib/content";
 import type { Json, McpTool } from "@/lib/server/mcpProtocol";
 
 /**
@@ -74,8 +75,10 @@ const POST_FIELDS: Json = {
   relatedProject: str("Related project: its MongoDB _id or slug"),
 };
 
+// Keeps letters and marks of any script, so a Bengali title still gets a slug.
+const NOT_SLUG = new RegExp("[^\\p{L}\\p{M}\\p{N}]+", "gu");
 const slugify = (s: string) =>
-  s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  s.toLowerCase().trim().replace(NOT_SLUG, "-").replace(/^-+|-+$/g, "") || `item-${Date.now().toString(36)}`;
 
 const driveThumb = (url?: string) => {
   if (!url) return "";
@@ -128,6 +131,12 @@ const safeFields = (model: any, fields: unknown) => {
 
 const UPDATE_OPTS = { new: true, runValidators: true } as const;
 
+/** Agents type statuses freely; store the spelling the site and admin use. */
+const tidyStatus = (data: Json) => {
+  const known = ["Draft", "Published", "Archived"].find((s) => s.toLowerCase() === String(data.status ?? "").trim().toLowerCase());
+  if (known) data.status = known;
+};
+
 async function write<T>(fn: () => Promise<T>): Promise<T> {
   const result = await fn();
   revalidatePublicPages();
@@ -158,6 +167,7 @@ export const MCP_TOOLS: McpTool[] = [
       write(async () => {
         const data = pick(args, PROJECT_FIELDS);
         data.slug = data.slug || slugify(data.title);
+        tidyStatus(data);
         if (data.gDriveImage) data.gDriveImage = driveThumb(data.gDriveImage);
         if (data.publishDate) data.publishDate = new Date(data.publishDate);
         await resolveRelatedBlog(data);
@@ -171,6 +181,7 @@ export const MCP_TOOLS: McpTool[] = [
     run: (args) =>
       write(async () => {
         const data = pick(args, PROJECT_FIELDS);
+        tidyStatus(data);
         if (data.gDriveImage) data.gDriveImage = driveThumb(data.gDriveImage);
         if (data.publishDate) data.publishDate = new Date(data.publishDate);
         await resolveRelatedBlog(data);
@@ -213,6 +224,7 @@ export const MCP_TOOLS: McpTool[] = [
         const data = pick(args, POST_FIELDS);
         data.slug = data.slug || slugify(data.title);
         if (data.gDriveImage) data.gDriveImage = driveThumb(data.gDriveImage);
+        if (!data.readTime && data.content) data.readTime = String(readMinutes(data.content));
         return Post.create(data);
       }),
   },
@@ -224,6 +236,7 @@ export const MCP_TOOLS: McpTool[] = [
       write(async () => {
         const data = pick(args, POST_FIELDS);
         if (data.gDriveImage) data.gDriveImage = driveThumb(data.gDriveImage);
+        if (!data.readTime && data.content) data.readTime = String(readMinutes(data.content));
         return found(await Post.findOneAndUpdate(byIdOrSlug(args.id), { $set: data }, UPDATE_OPTS).lean(), "post", args.id);
       }),
   },

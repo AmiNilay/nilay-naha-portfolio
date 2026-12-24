@@ -37,7 +37,9 @@ export async function PUT(req: NextRequest) {
   await connectToDB();
   const body = await req.json().catch(() => ({}));
   if (!isObjectId(body?.id)) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
-  const rule = await Chatbot.findByIdAndUpdate(body.id, parseRule(body), { new: true });
+  const data = parseRule(body);
+  if (!data.keywords.length || !data.answer.trim()) return NextResponse.json({ error: "Keywords and answer are required" }, { status: 400 });
+  const rule = await Chatbot.findByIdAndUpdate(body.id, data, { new: true });
   invalidateKnowledge();
   await audit(req, { actor: "admin", action: "chatbot.update", target: body.id });
   return NextResponse.json({ success: true, rule });

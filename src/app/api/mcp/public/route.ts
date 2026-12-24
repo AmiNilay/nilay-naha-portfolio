@@ -52,7 +52,7 @@ const TOOLS: McpTool[] = [
           role: e.role, company: e.company, duration: e.duration, description: e.description, companyLinkedin: e.companyLinkedin || undefined,
         })),
         education: (about.education || []).map((e: any) => ({
-          degree: e.degree, institution: e.institution, year: e.year, grade: e.grade || e.cgpa || undefined,
+          degree: e.degree, institution: e.institution, year: e.year, grade: e.grade || e.cgpa || e.percentage || undefined,
         })),
         skills: about.skills || [],
         certifications: (about.certifications || []).map((c: any) => ({ name: c.name, issuer: c.issuer })),

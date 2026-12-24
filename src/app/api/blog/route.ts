@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { connectToDB } from "@/lib/server/connectToDB";
 import { revalidatePublicPages } from "@/lib/server/revalidate";
 import { cachedPublic } from "@/lib/server/publicCache";
-import { audit, writeErrorResponse } from "@/lib/server/audit";
+import { audit, isObjectId, writeErrorResponse } from "@/lib/server/audit";
+import { readMinutes } from "@/lib/content";
 import Post from "@/models/Post";
 import { uploadToGithub, deleteFromGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
 import { driveImageUrl } from "@/lib/driveMedia";
@@ -110,7 +111,7 @@ export async function POST(req: Request) {
       featured: formData.get("featured") === "true",
       tags: parseTags(formData.get("tags")),
       publishDate: publishDate ? new Date(publishDate) : new Date(),
-      readTime: Math.ceil(content.split(/\s+/).length / 200) || 5,
+      readTime: readMinutes(content),
       ...seoFields(formData),
     });
 
@@ -130,6 +131,10 @@ export async function PUT(req: Request) {
 
     if (!id) return NextResponse.json({ error: "ID required" }, { status: 400 });
 
+    // Required fields may be changed but not blanked: say so instead of keeping the old text.
+    const blank = ["title", "slug", "content"].find((k) => formData.has(k) && !String(formData.get(k)).trim());
+    if (blank) return NextResponse.json({ error: `The ${blank} cannot be empty.` }, { status: 400 });
+
     const post = await Post.findById(id);
     if (!post) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
@@ -139,7 +144,7 @@ export async function PUT(req: Request) {
     const content = formData.get("content");
     if (typeof content === "string" && content.trim()) {
       post.content = content;
-      post.readTime = Math.ceil(content.split(/\s+/).length / 200) || 5;
+      post.readTime = readMinutes(content);
     }
 
     if (formData.has("relatedProject")) post.relatedProject = formData.get("relatedProject") as string; // ✅ Update
@@ -180,7 +185,8 @@ export async function DELETE(req: Request) {
     const id = searchParams.get("id");
 
     if (!id) return NextResponse.json({ error: "ID required" }, { status: 400 });
-    const deleted = await Post.findByIdAndDelete(id);
+    const deleted = isObjectId(id) ? await Post.findByIdAndDelete(id) : null;
+    if (!deleted) return NextResponse.json({ error: "Not found" }, { status: 404 });
     // Remove the cover from the assets repo too (no-op for non-GitHub URLs).
     if (deleted?.coverImage) await deleteFromGithub(deleted.coverImage);
 

@@ -360,7 +360,11 @@ function sanitizeInlineHtml(html: unknown): string {
       return [{ type: "element", tagName: tag, properties: props, children }];
     });
   tree.children = clean(tree.children || []);
-  return toHtml(tree);
+  // The admin field shows this string as typed: restore "&" and "<" where they
+  // cannot start a character reference or a tag.
+  return toHtml(tree)
+    .replace(/&#x26;(?![a-z0-9#]+;)/gi, "&")
+    .replace(/&#x3C;(?![a-z!/?])/gi, "<");
 }
 
 /** Hero fields rendered as raw HTML on the home page (badge falls back to `badge`). */

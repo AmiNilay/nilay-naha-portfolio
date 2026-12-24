@@ -7,10 +7,11 @@ import { isAdminRequest } from "@/lib/adminAuth";
  * projects are public unless `status === "Draft"`.
  */
 export const PUBLISHED_POST = { published: true } as const;
-export const PUBLISHED_PROJECT = { status: { $ne: "Draft" } } as const;
+const DRAFT = /^\s*draft\s*$/i;
+export const PUBLISHED_PROJECT = { status: { $not: DRAFT } };
 
 export const isPublicPost = (p: any) => p?.published === true;
-export const isPublicProject = (p: any) => p?.status !== "Draft";
+export const isPublicProject = (p: any) => !DRAFT.test(p?.status ?? "");
 
 /**
  * Admin screens request `?all=1`; drafts are returned only when that flag is

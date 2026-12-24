@@ -80,7 +80,7 @@ export function buildOpenApiSpec(): Json {
       { name: "Recruiter", description: "Job match and tailored resume" },
       { name: "AI/MCP", description: "Chat assistant and Model Context Protocol servers" },
       { name: "Content (CMS)", description: "Create/update/delete content — admin session required for writes" },
-      { name: "Admin", description: "Authentication, audit, insights, previews, uploads" },
+      { name: "Admin", description: "Authentication, audit, insights, previews, uploads. CMS edits reject blank required fields (400); deleting a missing project or post returns 404." },
       { name: "Analytics", description: "First-party, cookie-free tracking" },
       { name: "Push", description: "Web Push subscriptions and broadcasts" },
     ],
@@ -238,7 +238,7 @@ export function buildOpenApiSpec(): Json {
         get: { tags: ["Admin"], summary: "Latest audit-log entries", description: "Logins, CMS writes and admin-MCP tool calls (hashed IPs, 180-day TTL).", security: ADMIN, responses: { 200: ok("Entries"), ...adminErrors } },
       },
       "/api/admin/chat-insights": {
-        get: { tags: ["Admin"], summary: "Chat assistant insights", security: ADMIN, parameters: [qp("days", "7, 30 or 90", { type: "integer", enum: [7, 30, 90] })], responses: { 200: ok("Totals, top questions/topics, unanswered questions, off-topic questions, daily volume"), ...adminErrors } },
+        get: { tags: ["Admin"], summary: "Chat assistant insights", security: ADMIN, parameters: [qp("days", "7, 30 or 90", { type: "integer", enum: [7, 30, 90] })], responses: { 200: ok("Totals, top questions/topics, unanswered questions, off-topic questions and their count, daily volume"), ...adminErrors } },
       },
       "/api/admin/preview": {
         post: { tags: ["Admin"], summary: "Render content exactly as the public page will", security: ADMIN, requestBody: body({ type: "object", required: ["content"], properties: { content: { type: "string" } } }, { content: "::image[Demo](https://drive.google.com/file/d/<id>/view)" }), responses: { 200: ok("Rendered HTML", { type: "object", properties: { html: { type: "string" } } }), ...adminErrors } },

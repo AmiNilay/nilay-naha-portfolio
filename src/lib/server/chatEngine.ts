@@ -128,6 +128,9 @@ const sentence = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : s.trim() +
 const listJoin = (items: string[]) =>
   items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 
+/** Joins CMS fields, skipping missing ones (never prints "undefined"). */
+const fields = (...parts: unknown[]) => parts.filter(Boolean).join(" ");
+
 // ── Knowledge base ────────────────────────────────────────────────────────────
 interface Doc {
   key: string;
@@ -191,13 +194,13 @@ async function loadKnowledge(): Promise<Knowledge> {
     });
   }
   (about as any)?.experience?.forEach((e: any, i: number) =>
-    add({ key: `experience:${i}`, kind: "experience", title: `${e.role} at ${e.company}`, url: "/about", text: `${e.duration} ${e.description}` })
+    add({ key: `experience:${i}`, kind: "experience", title: `${e.role} at ${e.company}`, url: "/about", text: fields(e.duration, e.description) })
   );
   (about as any)?.education?.forEach((e: any, i: number) =>
-    add({ key: `education:${i}`, kind: "education", title: e.degree, url: "/about", text: `${e.institution} ${e.year} ${(e.relevantCoursework || []).join(" ")}` })
+    add({ key: `education:${i}`, kind: "education", title: e.degree, url: "/about", text: fields(e.institution, e.year, ...(e.relevantCoursework || [])) })
   );
   for (const t of testimonials as any[]) {
-    add({ key: `testimonial:${t._id}`, kind: "testimonial", title: `Recommendation from ${t.name}`, url: "/about", text: `${t.role} ${t.company} ${t.quote}` });
+    add({ key: `testimonial:${t._id}`, kind: "testimonial", title: `Recommendation from ${t.name}`, url: "/about", text: fields(t.role, t.company, t.quote) });
   }
   if (about) add({ key: "about", kind: "about", title: "About Nilay", url: "/about", text: stripHtml((about as any).bio) });
   if (hero) add({ key: "profile", kind: "profile", title: "Profile", url: "/", text: `${stripHtml((hero as any).subtitle)} ${(hero as any).techStack || ""}` });
@@ -577,8 +580,12 @@ function findEntity(kb: Knowledge, raw: string) {
   if (project) return { type: "project" as const, value: project };
   const post = byLength(kb.posts, (p) => p.title);
   if (post) return { type: "post" as const, value: post };
-  const company = byLength<any>(kb.about.experience || [], (e) => e.company) ||
-    byLength<any>(kb.about.experience || [], (e) => String(e.company).split(/\s+/)[0]);
+  // Companies match on whole words: a name starting "The …" must not match "other".
+  const question = normalizePhrase(raw);
+  const named = (name: string) => !STOPWORDS.has(name.toLowerCase()) && compact(name).length >= 3 && question.includes(normalizePhrase(name));
+  const experience: any[] = kb.about.experience || [];
+  const company = experience.find((e) => named(String(e.company || ""))) ||
+    experience.find((e) => named(String(e.company || "").split(/\s+/)[0]));
   if (company) return { type: "experience" as const, value: company };
   return null;
 }

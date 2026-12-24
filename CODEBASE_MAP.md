@@ -499,6 +499,7 @@ my-portfolio/
 
 | Date & time (IST) | Change |
 | :--- | :--- |
+| 2026-12-24 | Automated tests (Vitest): `tests/unit/` (auth tokens, rate limit, input safety, Drive links, content sanitiser, middleware, chatbot questions) and `tests/integration/` (API route handlers against a throwaway in-memory MongoDB; GitHub uploads and Next cache mocked). `npm test`, `test:unit`, `test:integration`, `test:coverage`, `test:chatbot`. Replaces `scripts/test-chatbot.js`. |
 | 2026-12-24 (chatbot) | Portfolio-only scope with polite refusals, typo / two-question / follow-up handling, off-topic list in Insights, `test:chatbot`, SVG logo instead of the face image. |
 | 2026-12-24 (later) | Audit fixes, one `fix/*` branch each: admin editors show a load error instead of an empty form; theme colours have RGB channel variables so opacity classes work; About copies the Contact email; project covers fall back to Drive; blog SEO fields saved and used; page titles no longer repeat the name; phone overlaps (project back link, swipe hint); job match ignores ordinary words; chatbot skill matching, denials, intent routing and text cleanup. |
 | 2026-12-24 | Bug fixes (each on its own `fix/*` branch): home swipes/arrows no longer also change route; home slide + scroll restore after reload; only Drive links rewritten to Drive thumbnails; old GitHub assets deleted after the DB save; failed uploads return 502; page navigation ignores modified arrows and sideways-scrolling swipes; MCP tools error on missing projects/posts. |

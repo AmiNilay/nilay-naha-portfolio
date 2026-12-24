@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import Cropper from "react-easy-crop";
 import Toast from "@/components/ui/Toast";
+import LoadError from "@/components/admin/LoadError";
 import { extractDriveId } from "@/lib/driveMedia";
 import CaseStudyEditor, { EMPTY_CASE_STUDY, appendCaseStudy, caseStudyFrom, type CaseStudy } from "../CaseStudyEditor";
 import RichPreview, { ContentSyntaxHint } from "@/components/admin/RichPreview";
@@ -46,6 +47,7 @@ export default function ProjectEditorPage() {
   const isNew = id === "new";
 
   const [loading, setLoading] = useState(!isNew);
+  const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [extracting, setExtracting] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -88,8 +90,12 @@ export default function ProjectEditorPage() {
       return;
     }
     fetch(`/api/projects?id=${id}&all=1`)
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`Load failed (${res.status})`);
+        return res.json();
+      })
       .then((data) => {
+        if (!data.project) throw new Error("Project missing from response");
         if (data.project) {
           const p = data.project;
           const formattedDate = p.publishDate ? new Date(p.publishDate).toISOString().slice(0, 16) : new Date().toISOString().slice(0, 16);
@@ -107,7 +113,7 @@ export default function ProjectEditorPage() {
         }
         setLoading(false);
       })
-      .catch((err) => { console.error(err); setLoading(false); });
+      .catch((err) => { console.error(err); setLoadError(true); setLoading(false); });
   }, [id, isNew]);
 
   const generateSlug = () => {
@@ -276,6 +282,8 @@ export default function ProjectEditorPage() {
       setSaving(false);
     }
   };
+
+  if (loadError) return <LoadError what="this project" />;
 
   if (loading) {
     return (

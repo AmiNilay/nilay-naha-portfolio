@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Upload } from "lucide-react";
 import Toast from "@/components/ui/Toast";
+import LoadError from "@/components/admin/LoadError";
 import CompanyLogo, { resolveLogoUrl } from "@/components/ui/CompanyLogo";
 import MediaFrame from "@/components/ui/MediaFrame";
 import SkillPicker from "@/components/admin/SkillPicker";
@@ -69,12 +70,16 @@ export default function AdminAbout() {
   const [aiWorkflow, setAiWorkflow] = useState("");
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
   useEffect(() => {
     fetch("/api/about", { cache: "no-store" })
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`Load failed (${res.status})`);
+        return res.json();
+      })
       .then((data) => {
         if (data) {
           setBio(data.bio || "");
@@ -97,7 +102,11 @@ export default function AdminAbout() {
         }
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch((err) => {
+        console.error(err);
+        setLoadError(true);
+        setLoading(false);
+      });
   }, []);
 
   const handleExtractImage = () => {
@@ -269,6 +278,8 @@ export default function AdminAbout() {
       setSaving(false);
     }
   };
+
+  if (loadError) return <LoadError what="your profile" />;
 
   if (loading) {
     return (

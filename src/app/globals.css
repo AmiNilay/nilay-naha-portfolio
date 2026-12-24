@@ -96,28 +96,6 @@
   }
 }
 
-/* --- SCROLL SNAP UTILITIES --- */
-.snap-container {
-  scroll-snap-type: y mandatory;
-  overflow-y: scroll;
-  height: 100vh;
-  scroll-behavior: smooth;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-.snap-section {
-  scroll-snap-align: start;
-  height: 100vh;
-  width: 100%;
-  position: relative;
-  overflow-y: auto;
-}
-
-.snap-container::-webkit-scrollbar {
-  display: none;
-}
-
 /* --- SCROLLBAR --- */
 ::-webkit-scrollbar {
   width: 8px;

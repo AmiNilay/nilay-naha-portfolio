@@ -7,7 +7,6 @@ import {
   Save,
   Upload,
   FileText,
-  ExternalLink,
   Github,
   Linkedin,
   Twitter,
@@ -18,18 +17,14 @@ import {
   ZoomIn,
   Eye,
   Trash2,
-  Clock,
   Sparkles,
   Camera,
   Layers,
   Globe,
-  Radio,
   ChevronLeft,
   ChevronRight,
-  Plus,
   CalendarClock,
 } from "lucide-react";
-import Image from "next/image";
 import MediaFrame from "@/components/ui/MediaFrame";
 import { formatDeployTime, relativeDeployTime } from "@/lib/lastDeployed";
 import Toast from "@/components/ui/Toast";

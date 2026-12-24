@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   LayoutDashboard,
@@ -15,7 +15,6 @@ import {
   ShieldCheck,
   X,
   ExternalLink,
-  Sparkles,
   TrendingUp,
   MessageSquareQuote,
   MessageCircleQuestion,
@@ -59,7 +58,6 @@ const navSections: { title: string; items: NavItem[] }[] = [
 
 export default function AdminSidebar({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname();
-  const router = useRouter();
 
   const handleSignOut = async () => {
     try {

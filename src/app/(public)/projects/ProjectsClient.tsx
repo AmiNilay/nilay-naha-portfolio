@@ -9,7 +9,7 @@ import { topicCounts } from "@/lib/topics";
 import ScrollRow from "@/components/ui/ScrollRow";
 import { 
   Loader2, ArrowRight, ArrowUpRight, Github, ExternalLink, 
-  Search, X, Layers, Sparkles, Monitor, Calendar, Laptop
+  Search, X, Sparkles, Monitor, Calendar, Laptop
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SafeEmbed } from "@/components/ui/MediaFrame";

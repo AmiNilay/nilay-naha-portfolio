@@ -6,7 +6,7 @@ import { useTheme } from "next-themes";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Search, Home, FolderGit2, FileText, User, Mail, 
-  Moon, Sun, Command, ArrowRight, Sparkles, Loader2, Briefcase
+  Moon, Command, ArrowRight, Sparkles, Loader2, Briefcase
 } from "lucide-react";
 import { loadModel, semanticRank, type SearchItem } from "@/lib/semanticSearch";
 

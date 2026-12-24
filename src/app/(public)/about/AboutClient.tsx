@@ -10,13 +10,11 @@ import MediaFrame from "@/components/ui/MediaFrame";
 import { Linkedin } from "lucide-react";
 import {
   motion,
-  AnimatePresence,
   useReducedMotion,
 } from "framer-motion";
 import {
   BookOpen,
   Cpu,
-  Loader2,
   AlertCircle,
   GraduationCap,
   Award,
@@ -32,7 +30,6 @@ import {
   Layers,
   Terminal,
   Zap,
-  CheckCircle2,
   Copy,
   Check,
   Code2,

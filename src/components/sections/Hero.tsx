@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Github, Linkedin, Download, Loader2, FileX, Target } from "lucide-react";
+import { ArrowRight, Github, Linkedin, Download, FileX, Target } from "lucide-react";
 import {
   motion,
   useMotionValue,

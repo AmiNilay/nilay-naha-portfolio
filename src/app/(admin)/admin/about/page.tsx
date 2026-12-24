@@ -17,8 +17,6 @@ import {
   Cpu,
   User,
   Sparkles,
-  MapPin,
-  Clock,
 } from "lucide-react";
 import { Upload } from "lucide-react";
 import Toast from "@/components/ui/Toast";
@@ -26,7 +24,6 @@ import LoadError from "@/components/admin/LoadError";
 import CompanyLogo, { resolveLogoUrl } from "@/components/ui/CompanyLogo";
 import MediaFrame from "@/components/ui/MediaFrame";
 import SkillPicker from "@/components/admin/SkillPicker";
-import { motion } from "framer-motion";
 
 interface Education {
   degree: string;

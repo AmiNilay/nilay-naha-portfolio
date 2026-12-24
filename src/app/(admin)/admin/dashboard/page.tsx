@@ -4,20 +4,15 @@ import LoadError from "@/components/admin/LoadError";
 import { useState, useEffect } from "react";
 import {
   Mail,
-  MailOpen,
   Trash2,
   FileText,
   FolderGit2,
   Users,
   Loader2,
   CheckCircle,
-  ExternalLink,
-  MessageSquare,
   Sparkles,
   Inbox,
-  Filter,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 
 interface Message {

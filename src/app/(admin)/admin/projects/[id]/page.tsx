@@ -7,8 +7,7 @@ import { useRouter, useParams } from "next/navigation";
 import { 
   ArrowLeft, Save, Loader2, Upload, X, Calendar, Crop, Eye, Wand2,
   Table as TableIcon, Code, Link as LinkIcon, RefreshCw, Trash2,
-  Sparkles, Globe, Github, Monitor, Layers, CheckCircle2, AlertCircle,
-  Maximize2
+  Sparkles, Globe, Github, Monitor, Layers, CheckCircle2, AlertCircle
 } from "lucide-react";
 import Link from "next/link";
 import Cropper from "react-easy-crop";

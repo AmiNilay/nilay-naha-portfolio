@@ -7,15 +7,11 @@ import {
   Trash2,
   Loader2,
   Edit2,
-  X,
   Link as LinkIcon,
   Save,
   Sparkles,
-  MessageSquare,
-  HelpCircle,
-  ExternalLink,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import ChatbotGuide from "@/components/admin/ChatbotGuide";
 import { safeUrl } from "@/lib/utils";
 

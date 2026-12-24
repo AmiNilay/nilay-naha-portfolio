@@ -6,6 +6,9 @@ import About from "@/models/About";
 import { audit, pickFields } from "@/lib/server/audit";
 import { processContent } from "@/lib/server/markdownProcessor";
 
+// Without this, Next builds the no-argument GET as a static page and answers every write with 405.
+export const dynamic = "force-dynamic";
+
 // Cached (incl. the rendered bio) so visitors skip the DB query and Markdown pipeline.
 const getPublicAbout = cachedPublic("about", async () => {
   await connectToDB();

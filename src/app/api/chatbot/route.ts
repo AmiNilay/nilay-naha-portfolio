@@ -4,6 +4,9 @@ import { invalidateKnowledge } from "@/lib/server/chatEngine";
 import Chatbot from "@/models/Chatbot";
 import { audit, isObjectId } from "@/lib/server/audit";
 
+// Without this, Next builds the no-argument GET as a static page and answers every write with 405.
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   await connectToDB();
   const rules = await Chatbot.find();

@@ -25,7 +25,10 @@ function loadSwagger(): Promise<void> {
     const existing = document.querySelector<HTMLScriptElement>(`script[src="${CDN}/swagger-ui-bundle.js"]`);
     const script = existing || document.createElement("script");
     script.addEventListener("load", () => resolve());
-    script.addEventListener("error", () => reject(new Error("Swagger UI failed to load")));
+    script.addEventListener("error", () => {
+      script.remove(); // a failed tag never retries; the next visit adds a fresh one
+      reject(new Error("Swagger UI failed to load"));
+    });
     if (!existing) {
       script.src = `${CDN}/swagger-ui-bundle.js`;
       script.async = true;

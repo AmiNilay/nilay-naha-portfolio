@@ -142,7 +142,7 @@ const toDriveView = (url: string) => {
   return url.includes("drive.google.com") && id ? `https://drive.google.com/file/d/${id}/view` : url;
 };
 
-function LinkChip({ link }: { link: LinkItem }) {
+function LinkChip({ link, onNavigate }: { link: LinkItem; onNavigate: () => void }) {
   // safeUrl keeps http(s), mailto:, tel: and site-relative links and drops anything
   // else (e.g. javascript:). The old check also dropped mailto:, hiding the "Email" chip.
   const href = safeUrl(link.url);
@@ -151,7 +151,7 @@ function LinkChip({ link }: { link: LinkItem }) {
   const className =
     "inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[13px] border border-[#D97757]/35 text-[#B4532F] dark:text-[#E8957A] hover:bg-[#D97757]/10 transition-colors";
   return internal ? (
-    <Link href={href} className={className}>
+    <Link href={href} className={className} onClick={onNavigate}>
       {link.label}
       <ArrowUpRight className="w-3 h-3" />
     </Link>
@@ -196,6 +196,7 @@ export default function Chatbot() {
 
   const contextRef = useRef<string | undefined>(undefined);
   const askedRef = useRef<Set<string>>(new Set());
+  const chatIdRef = useRef(0);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -290,9 +291,21 @@ export default function Chatbot() {
     setIsOpen(false);
     setMenuOpen(false);
     stopSpeaking();
-    recognitionRef.current?.abort?.();
-    setListening(false);
+    dropRecording();
     playSound("close");
+  };
+
+  // Forgetting the recogniser first means its late `onend` sends nothing.
+  const dropRecording = () => {
+    const rec = recognitionRef.current;
+    recognitionRef.current = null;
+    rec?.abort?.();
+    setListening(false);
+  };
+
+  // The chat fills small screens, so close it to show the page it links to.
+  const closeIfCovering = () => {
+    if (!window.matchMedia("(min-width: 640px) and (min-height: 600px)").matches) close();
   };
 
   const onLauncherClick = () => {
@@ -314,6 +327,9 @@ export default function Chatbot() {
   const send = async (raw: string) => {
     const text = raw.trim();
     if (!text || waiting) return;
+    // "New chat" while this answer is on its way must not receive it.
+    const chat = chatIdRef.current;
+    const stale = () => chatIdRef.current !== chat;
     setMessages((prev) => [...prev, { id: `${Date.now()}-u`, role: "user", content: text }]);
     askedRef.current.add(text.toLowerCase());
     setInput("");
@@ -342,6 +358,7 @@ export default function Chatbot() {
 
     if (RESUME_PATTERN.test(text) || RESUME_PATTERN.test(ask)) {
       await minDelay;
+      if (stale()) return;
       setWaiting(false);
       // The hero fetch may still be in flight on slow connections: wait for it instead of guessing.
       const uploaded =
@@ -355,6 +372,7 @@ export default function Chatbot() {
           ? "Here's Nilay's latest resume — tap below to view or download it."
           : "Here's Nilay's one-page resume, generated from his live portfolio — tap below to view or save it as PDF."
       );
+      if (stale()) return;
       say(content);
       addBot({
         content,
@@ -376,6 +394,7 @@ export default function Chatbot() {
       const localized = await localize(data.reply);
       const reply = note ? `${localized}\n\n_${note}_` : localized;
       await minDelay;
+      if (stale()) return;
       contextRef.current = data.context || contextRef.current;
       setWaiting(false);
       // Suggest follow-ups the visitor hasn't asked yet, topping up from the general pool.
@@ -389,7 +408,12 @@ export default function Chatbot() {
         quickReplies: suggestions.slice(0, 3),
       });
       say(localized);
-      if (goTo) setTimeout(() => router.push(goTo), 1200);
+      if (goTo)
+        setTimeout(() => {
+          if (stale()) return;
+          router.push(goTo);
+          closeIfCovering();
+        }, 1200);
       // "Not on the portfolio" answers read as apologetic, not puzzled.
       const mood: AvatarEmotion = data.emotion === "confused" ? "sad" : data.emotion || "happy";
       feel(mood, 4000, mood === "thinking" ? "receive" : (mood as SoundName));
@@ -403,6 +427,7 @@ export default function Chatbot() {
         } catch {}
       }
       await minDelay;
+      if (stale()) return;
       setWaiting(false);
       const rule = localRuleAnswer(text, pool);
       if (rule) {
@@ -420,6 +445,11 @@ export default function Chatbot() {
 
   const reset = () => {
     setMenuOpen(false);
+    chatIdRef.current++;
+    askedRef.current.clear();
+    setWaiting(false);
+    stopSpeaking();
+    dropRecording();
     setMessages([WELCOME]);
     contextRef.current = undefined;
     feel("happy", 1500, "receive");
@@ -460,6 +490,7 @@ export default function Chatbot() {
       setInput((finalText + interim).trim());
     };
     rec.onend = () => {
+      if (recognitionRef.current !== rec) return;
       setListening(false);
       setEmotion((e) => (e === "surprised" ? "neutral" : e));
       if (finalText.trim()) send(finalText);
@@ -666,7 +697,7 @@ export default function Chatbot() {
                       {!m.animate && m.links && m.links.length > 0 && (
                         <div className="flex flex-wrap gap-1.5">
                           {m.links.map((l) => (
-                            <LinkChip key={l.url + l.label} link={l} />
+                            <LinkChip key={l.url + l.label} link={l} onNavigate={closeIfCovering} />
                           ))}
                         </div>
                       )}

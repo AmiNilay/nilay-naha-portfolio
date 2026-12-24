@@ -28,17 +28,26 @@ export default function HomeClient({ initialHero = null }: { initialHero?: Recor
   const touchStart = useRef<{ x: number; y: number; t: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const restored = useRef(false);
+  const pendingSlide = useRef<number | null>(null); // slide being restored from the hash
   const totalSlides = 5;
 
   // ── Restore the slide from the URL hash after a reload ───────────────────
   useEffect(() => {
     const idx = SLIDE_HASHES.indexOf(window.location.hash.replace("#", ""));
-    if (idx > 0) setCurrentSlide(idx);
-    else restored.current = true;
+    if (idx > 0) {
+      pendingSlide.current = idx;
+      setCurrentSlide(idx);
+    } else restored.current = true;
   }, []);
 
   // ── Keep the hash in sync, and restore the saved scroll once per load ────
   useEffect(() => {
+    // Wait for the restored slide: on the first pass the slide is still 0, which
+    // would erase the hash and skip the scroll restore.
+    if (pendingSlide.current !== null) {
+      if (currentSlide !== pendingSlide.current) return;
+      pendingSlide.current = null;
+    }
     const hash = SLIDE_HASHES[currentSlide];
     window.history.replaceState(window.history.state, "", hash ? `#${hash}` : window.location.pathname + window.location.search);
     if (restored.current) return;
@@ -50,7 +59,11 @@ export default function HomeClient({ initialHero = null }: { initialHero?: Recor
       let tries = 0;
       const apply = () => {
         const el = scrollRef.current;
-        if (!el) return;
+        // The outgoing slide stays mounted during the transition; wait for the new one.
+        if (!el || el.dataset.slide !== String(currentSlide)) {
+          if (++tries < 20) setTimeout(apply, 100);
+          return;
+        }
         el.scrollTop = saved.top;
         if (el.scrollTop < saved.top - 2 && ++tries < 20) setTimeout(apply, 100);
       };
@@ -155,7 +168,7 @@ export default function HomeClient({ initialHero = null }: { initialHero?: Recor
           style={{ willChange: "transform, opacity" }}
         >
           {/* Each slide fills the full screen; individual pages handle their own scroll */}
-          <div ref={scrollRef} onScroll={saveScroll} className="w-full h-full overflow-y-auto">
+          <div ref={scrollRef} data-slide={currentSlide} onScroll={saveScroll} className="w-full h-full overflow-y-auto">
             {currentSlide === 0 && <Hero initialData={initialHero} />}
             {currentSlide === 1 && <ProjectsPage />}
             {currentSlide === 2 && <BlogPage />}

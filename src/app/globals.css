@@ -12,37 +12,65 @@
   :root {
     /* Light Mode Colors */
     --background: #FAFAFA;
+    --background-rgb: 250 250 250;
     --foreground: #111827;
+    --foreground-rgb: 17 24 39;
     --card: #FFFFFF;
+    --card-rgb: 255 255 255;
     --card-foreground: #111827;
+    --card-foreground-rgb: 17 24 39;
     --primary: #0F766E;
+    --primary-rgb: 15 118 110;
     --primary-foreground: #FFFFFF;
+    --primary-foreground-rgb: 255 255 255;
     --primary-hover: #0D5F58;
+    --primary-hover-rgb: 13 95 88;
     --muted: #F3F4F6;
+    --muted-rgb: 243 244 246;
     --muted-foreground: #6B7280;
+    --muted-foreground-rgb: 107 114 128;
     --border: #E5E7EB;
+    --border-rgb: 229 231 235;
     --input: #E5E7EB;
+    --input-rgb: 229 231 235;
     --ring: #0F766E;
+    --ring-rgb: 15 118 110;
     --accent: #F3F4F6;
+    --accent-rgb: 243 244 246;
     --accent-foreground: #111827;
+    --accent-foreground-rgb: 17 24 39;
   }
 
   .dark {
     /* Dark Mode Colors */
     --background: #0B0F14;
+    --background-rgb: 11 15 20;
     --foreground: #F9FAFB;
+    --foreground-rgb: 249 250 251;
     --card: #111827;
+    --card-rgb: 17 24 39;
     --card-foreground: #F9FAFB;
+    --card-foreground-rgb: 249 250 251;
     --primary: #F59E0B;
+    --primary-rgb: 245 158 11;
     --primary-foreground: #0B0F14;
+    --primary-foreground-rgb: 11 15 20;
     --primary-hover: #D97706;
+    --primary-hover-rgb: 217 119 6;
     --muted: #1F2937;
+    --muted-rgb: 31 41 55;
     --muted-foreground: #9CA3AF;
+    --muted-foreground-rgb: 156 163 175;
     --border: #1F2937;
+    --border-rgb: 31 41 55;
     --input: #1F2937;
+    --input-rgb: 31 41 55;
     --ring: #F59E0B;
+    --ring-rgb: 245 158 11;
     --accent: #1F2937;
+    --accent-rgb: 31 41 55;
     --accent-foreground: #F9FAFB;
+    --accent-foreground-rgb: 249 250 251;
   }
 
   body {
@@ -333,17 +361,21 @@ html.dark .admin-root .ql-editor.ql-blank::before {
    ========================================================================== */
 .rich-content {
   --rc-accent: #0891b2;
+  --rc-accent-rgb: 8 145 178;
   --rc-accent-2: #6366f1;
   --rc-border: rgba(0, 0, 0, 0.08);
   --rc-surface: rgba(0, 0, 0, 0.025);
   --rc-muted: #52525b;
+  --rc-muted-rgb: 82 82 91;
 }
 .dark .rich-content {
   --rc-accent: #22d3ee;
+  --rc-accent-rgb: 34 211 238;
   --rc-accent-2: #818cf8;
   --rc-border: rgba(255, 255, 255, 0.1);
   --rc-surface: rgba(255, 255, 255, 0.04);
   --rc-muted: #a1a1aa;
+  --rc-muted-rgb: 161 161 170;
 }
 
 /* Media */

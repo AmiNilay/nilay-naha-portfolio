@@ -132,7 +132,8 @@ export default function PageNavigation() {
     };
   }, [mounted, safePathname, currentIndex, router]);
 
-  if (!mounted || safePathname.startsWith("/admin")) return null;
+  // Pages outside the five main screens have no previous or next.
+  if (!mounted || safePathname.startsWith("/admin") || currentIndex === -1) return null;
 
   return (
     <>

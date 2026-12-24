@@ -32,3 +32,6 @@ export function toLocalInput(value: string | number | Date): string {
   const d = new Date(value);
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
+
+/** "https://www.github.com/me/" -> "github.com/me", for showing a link as text. */
+export const displayUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/+$/, "");

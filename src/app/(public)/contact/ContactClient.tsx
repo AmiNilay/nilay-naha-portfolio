@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { displayUrl } from "@/lib/content";
 import Link from "next/link";
 import { fetchWithSessionCache } from "@/lib/clientCache";
 import { safeUrl } from "@/lib/utils";
@@ -121,7 +122,7 @@ export default function ContactClient() {
   };
 
   return (
-    <div className="relative h-full min-h-[100dvh] w-full bg-[#FAFAFA] dark:bg-[#0B0F14] text-[#111827] dark:text-[#F9FAFB] flex flex-col justify-center items-center overflow-y-auto lg:overflow-hidden px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-4 select-none">
+    <div className="relative h-full min-h-[100dvh] w-full bg-[#FAFAFA] dark:bg-[#0B0F14] text-[#111827] dark:text-[#F9FAFB] flex flex-col [justify-content:safe_center] items-center overflow-y-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-4 select-none">
       
       {/* ── Ambient Radial Atmosphere (Apple Studio Mesh Glow) ── */}
       <div
@@ -148,7 +149,7 @@ export default function ContactClient() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.95 }}
             transition={SPRING_SNAPPY}
-            className="fixed top-18 sm:top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-white/95 dark:bg-[#111827]/95 text-[#111827] dark:text-white backdrop-blur-xl border border-black/10 dark:border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5)] flex items-center gap-2"
+            className="fixed top-[72px] sm:top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-white/95 dark:bg-[#111827]/95 text-[#111827] dark:text-white backdrop-blur-xl border border-black/10 dark:border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5)] flex items-center gap-2"
           >
             <div className="w-4 h-4 rounded-full bg-[#0F766E] dark:bg-[#F59E0B] text-white dark:text-[#0B0F14] flex items-center justify-center">
               <Check className="w-2.5 h-2.5 stroke-[3]" />
@@ -246,7 +247,7 @@ export default function ContactClient() {
                     <div className="min-w-0">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">LinkedIn</span>
                       <p className="text-xs sm:text-sm font-semibold truncate text-[#111827] dark:text-white mt-0.5">
-                        linkedin.com/in/nilay-naha
+                        {displayUrl(contactInfo.linkedin)}
                       </p>
                     </div>
                   </div>
@@ -271,7 +272,7 @@ export default function ContactClient() {
                     <div className="min-w-0">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">GitHub</span>
                       <p className="text-xs sm:text-sm font-semibold truncate text-[#111827] dark:text-white mt-0.5">
-                        github.com/AmiNilay
+                        {displayUrl(contactInfo.github)}
                       </p>
                     </div>
                   </div>

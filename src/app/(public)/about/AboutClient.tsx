@@ -94,6 +94,7 @@ export default function AboutClient() {
     socialEmail?: string;
   } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("story");
   const [copiedEmail, setCopiedEmail] = useState(false);
 
@@ -122,6 +123,7 @@ export default function AboutClient() {
       })
       .catch((err) => {
         console.error("Fetch error:", err);
+        setLoadFailed(true);
         setLoading(false);
       });
   }, []);
@@ -178,6 +180,21 @@ export default function AboutClient() {
             <div className="absolute inset-y-0 w-1/3 bg-zinc-800 dark:bg-zinc-200 rounded-full animate-apple-shimmer shadow-[0_0_8px_rgba(0,0,0,0.2)] dark:shadow-[0_0_8px_rgba(255,255,255,0.4)]" />
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (loadFailed) {
+    return (
+      <div role="alert" className="min-h-screen flex flex-col items-center justify-center gap-4 px-4 text-center">
+        <p className="text-sm font-semibold text-zinc-600 dark:text-zinc-300">The profile could not be loaded. Please try again.</p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900"
+        >
+          Retry
+        </button>
       </div>
     );
   }

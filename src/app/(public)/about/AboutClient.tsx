@@ -91,6 +91,7 @@ export default function AboutClient() {
     resumeUrl?: string;
     gDriveProfilePic?: string;
     gDriveResume?: string;
+    socialEmail?: string;
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<string>("story");
@@ -157,7 +158,8 @@ export default function AboutClient() {
   }, [loading, data]);
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText("nilaynaha14@gmail.com");
+    // Same address and fallback as the Contact screen.
+    navigator.clipboard.writeText(heroData?.socialEmail || "niloynaha2003@gmail.com");
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2000);
   };

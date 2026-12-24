@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import Toast from "@/components/ui/Toast";
+import { extractDriveId } from "@/lib/driveMedia";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface Project {
@@ -36,8 +37,8 @@ interface Project {
 // Hidden Google Drive thumbnail converter
 const getGDriveThumb = (url?: string) => {
   if (!url) return null;
-  const match = url.match(/[-\w]{25,}/);
-  return match ? `https://drive.google.com/thumbnail?id=${match[0]}&sz=w400` : null;
+  const id = extractDriveId(url);
+  return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w400` : url;
 };
 
 export default function AdminProjects() {

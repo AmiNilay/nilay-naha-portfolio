@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import Cropper from "react-easy-crop";
 import Toast from "@/components/ui/Toast";
+import { extractDriveId } from "@/lib/driveMedia";
 import CaseStudyEditor, { EMPTY_CASE_STUDY, appendCaseStudy, caseStudyFrom, type CaseStudy } from "../CaseStudyEditor";
 import RichPreview, { ContentSyntaxHint } from "@/components/admin/RichPreview";
 import { motion, AnimatePresence } from "framer-motion";
@@ -198,9 +199,9 @@ export default function ProjectEditorPage() {
     setTimeout(() => {
       let url = formData.gDriveImage;
       if (!url.includes("<iframe")) {
-        const fileIdMatch = url.match(/[-\w]{25,}/);
-        if (fileIdMatch) {
-          url = `https://drive.google.com/thumbnail?id=${fileIdMatch[0]}&sz=w1000`;
+        const fileId = extractDriveId(url);
+        if (fileId) {
+          url = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
           setFormData(prev => ({ ...prev, gDriveImage: url }));
         }
       }

@@ -184,6 +184,7 @@ export default function AdminHome() {
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = ""; // so picking the same file again still fires a change
     if (file) {
       const reader = new FileReader();
       reader.onload = () => {

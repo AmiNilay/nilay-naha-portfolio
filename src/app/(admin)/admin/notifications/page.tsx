@@ -132,6 +132,7 @@ export default function NotificationsAdminPage() {
             <input
               type="text"
               required
+              maxLength={120}
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               placeholder="e.g. New Case Study Published!"
@@ -145,6 +146,7 @@ export default function NotificationsAdminPage() {
             </label>
             <textarea
               required
+              maxLength={400}
               rows={3}
               value={formData.body}
               onChange={(e) => setFormData({ ...formData, body: e.target.value })}

@@ -114,9 +114,7 @@ export default function ManageChatbot() {
 
   const addLink = () => setLinks([...links, { label: "", url: "" }]);
   const updateLink = (index: number, field: "label" | "url", value: string) => {
-    const newLinks = [...links];
-    newLinks[index][field] = value;
-    setLinks(newLinks);
+    setLinks(links.map((l, i) => (i === index ? { ...l, [field]: value } : l)));
   };
   const removeLink = (index: number) => setLinks(links.filter((_, i) => i !== index));
 

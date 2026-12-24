@@ -1,5 +1,6 @@
 "use client";
 
+import LoadError from "@/components/admin/LoadError";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -47,6 +48,7 @@ const getGDriveThumb = (url?: string) => {
 export default function AdminBlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -70,6 +72,7 @@ export default function AdminBlogPage() {
       setPosts(data.posts || []);
     } catch (err) {
       console.error("Fetch error:", err);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -112,7 +115,7 @@ export default function AdminBlogPage() {
 
   const handleCopyLink = async (slug: string, id: string) => {
     try {
-      const url = `${window.location.origin}/blog/${slug.toLowerCase()}`;
+      const url = `${window.location.origin}/blog/${slug}`;
       await navigator.clipboard.writeText(url);
       setCopiedId(id);
       setToast({ message: "Link copied to clipboard!", type: "success" });
@@ -147,6 +150,8 @@ export default function AdminBlogPage() {
     if (sortBy === "Alphabetical") return a.title.localeCompare(b.title);
     return 0;
   });
+
+  if (loadError) return <LoadError what="articles" />;
 
   if (loading) {
     return (
@@ -290,7 +295,7 @@ export default function AdminBlogPage() {
                     </div>
                     <div className="flex items-center gap-2.5 text-xs text-zinc-400 flex-wrap">
                       <span className="font-mono text-[11px] bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded-md text-zinc-600 dark:text-zinc-300">
-                        /{p.slug.toLowerCase()}
+                        /{p.slug}
                       </span>
                       <span>•</span>
                       <span className="flex items-center gap-1 font-medium">
@@ -348,7 +353,7 @@ export default function AdminBlogPage() {
                       )}
                     </button>
                     <Link
-                      href={`/blog/${p.slug.toLowerCase()}`}
+                      href={`/blog/${p.slug}`}
                       target="_blank"
                       title="View Live"
                       className="p-2 text-zinc-400 hover:text-cyan-500 hover:bg-cyan-50 dark:hover:bg-zinc-800 rounded-xl transition-colors"

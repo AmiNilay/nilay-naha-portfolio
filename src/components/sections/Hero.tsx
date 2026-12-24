@@ -213,6 +213,7 @@ function TiltCard({
             <MediaFrame src={profileSrc} alt="Profile" className="pointer-events-none" onError={onImgError} />
           ) : profileSrc ? (
             <Image
+              key={profileSrc}
               src={driveImageUrl(profileSrc, 1000)}
               alt="Profile"
               fill
@@ -265,7 +266,7 @@ export default function Hero({ initialData = null }: { initialData?: Record<stri
     initialData ? normalizeHero(HERO_DEFAULTS, initialData) : HERO_DEFAULTS
   );
   const [loading,  setLoading]  = useState(!initialData);
-  const [imgError, setImgError] = useState(false);
+  const [failedImages, setFailedImages] = useState<string[]>([]);
   const [marqueePaused, setMarqueePaused] = useState(false);
 
   const shouldReduce  = useReducedMotion();
@@ -325,9 +326,8 @@ export default function Hero({ initialData = null }: { initialData?: Record<stri
 
   const techArray     = data.techStack ? data.techStack.split(",").map(t => t.trim()).filter(Boolean) : [];
   const finalResumeUrl = data.resumeUrl || data.gDriveResume;
-  const profileSrc    = !imgError && (data.profilePic || data.gDriveProfilePic)
-    ? (data.profilePic || data.gDriveProfilePic)
-    : null;
+  // The uploaded photo first; if it is gone, the Drive link.
+  const profileSrc    = [data.profilePic, data.gDriveProfilePic].find((s) => s && !failedImages.includes(s)) || null;
 
   return (
     <section
@@ -554,7 +554,7 @@ export default function Hero({ initialData = null }: { initialData?: Record<stri
         >
           <TiltCard
             profileSrc={profileSrc}
-            onImgError={() => setImgError(true)}
+            onImgError={() => profileSrc && setFailedImages((f) => [...f, profileSrc])}
             shouldReduce={shouldReduce}
             glowX={glowX}
             glowY={glowY}

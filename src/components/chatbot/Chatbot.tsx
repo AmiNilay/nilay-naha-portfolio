@@ -14,6 +14,7 @@ import {
   LANGUAGES,
   type ChatLang,
   detectLanguage,
+  replyLanguage,
   translate,
   speak,
   stopSpeaking,
@@ -322,7 +323,7 @@ export default function Chatbot() {
     const minDelay = new Promise((r) => setTimeout(r, 450));
 
     // Non-English questions are translated on-device to English, and answers back.
-    const replyLang: ChatLang = (await detectLanguage(text)) || lang;
+    const replyLang = replyLanguage(await detectLanguage(text), lang);
     let ask = text;
     let note = "";
     if (replyLang !== "en") {

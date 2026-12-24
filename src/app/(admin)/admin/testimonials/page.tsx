@@ -1,5 +1,6 @@
 "use client";
 
+import LoadError from "@/components/admin/LoadError";
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Plus, Pencil, Trash2, Eye, EyeOff, X, Save } from "lucide-react";
 import Toast from "@/components/ui/Toast";
@@ -33,6 +34,7 @@ const cardClass =
 export default function TestimonialsAdminPage() {
   const [items, setItems] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<FormState | null>(null);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
@@ -41,10 +43,11 @@ export default function TestimonialsAdminPage() {
     setLoading(true);
     try {
       const res = await fetch("/api/testimonials?all=1");
+      if (!res.ok) throw new Error("Failed to fetch");
       const data = await res.json();
       setItems(data.testimonials || []);
     } catch {
-      setToast({ message: "Couldn't load testimonials.", type: "error" });
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -103,6 +106,8 @@ export default function TestimonialsAdminPage() {
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setForm((f) => f && { ...f, [key]: key === "order" ? Number(e.target.value) : e.target.value }),
   });
+
+  if (loadError) return <LoadError what="testimonials" />;
 
   return (
     <div className="space-y-8">

@@ -8,7 +8,7 @@ import { canonicalIframe, extractDriveId } from "@/lib/driveMedia";
 import Project from "@/models/Project";
 import { processContent } from "@/lib/server/markdownProcessor";
 import { rateLimit, MINUTE } from "@/lib/rateLimit";
-import { uploadToGithub, deleteFromGithub } from "@/lib/server/githubUpload";
+import { uploadToGithub, deleteFromGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -137,9 +137,10 @@ export async function POST(req: Request) {
     const imageFile = formData.get("image") as File;
 
     let imageUrl = "";
-    if (imageFile && typeof imageFile !== "string") {
+    if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const uploaded = await uploadToGithub(imageFile);
-      if (uploaded) imageUrl = uploaded;
+      if (!uploaded) return uploadFailedResponse();
+      imageUrl = uploaded;
     }
 
     const newProject = await Project.create({
@@ -206,7 +207,8 @@ export async function PUT(req: Request) {
     const oldImage = project.image;
     if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const newImageUrl = await uploadToGithub(imageFile);
-      if (newImageUrl) project.image = newImageUrl;
+      if (!newImageUrl) return uploadFailedResponse();
+      project.image = newImageUrl;
     } else if (imageFile === "") {
       // Editor sends image="" when the uploaded image was removed.
       project.image = "";

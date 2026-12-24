@@ -3,7 +3,7 @@ import { connectToDB } from "@/lib/server/connectToDB";
 import { revalidatePublicPages } from "@/lib/server/revalidate";
 import { audit, isObjectId } from "@/lib/server/audit";
 import Post from "@/models/Post";
-import { uploadToGithub, deleteFromGithub } from "@/lib/server/githubUpload";
+import { uploadToGithub, deleteFromGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
 import { includeDrafts, isPublicPost } from "@/lib/server/visibility";
 
 // 1. GET Single Blog Post
@@ -72,7 +72,8 @@ export async function PUT(
     const imageFile = formData.get("image");
     if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const uploadedUrl = await uploadToGithub(imageFile);
-      if (uploadedUrl) post.coverImage = uploadedUrl;
+      if (!uploadedUrl) return uploadFailedResponse();
+      post.coverImage = uploadedUrl;
     } else if (text("coverImage") !== undefined) {
       post.coverImage = text("coverImage");
     }

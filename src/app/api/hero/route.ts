@@ -4,7 +4,7 @@ import { revalidatePublicPages } from "@/lib/server/revalidate";
 import { cachedPublic } from "@/lib/server/publicCache";
 import Hero from "@/models/Hero";
 import { audit } from "@/lib/server/audit";
-import { uploadToGithub, deleteFromGithub } from "@/lib/server/githubUpload";
+import { uploadToGithub, deleteFromGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
 import { sanitizeHeroHtml } from "@/lib/server/markdownProcessor";
 
 export const dynamic = "force-dynamic";
@@ -90,17 +90,15 @@ export async function PUT(req: Request) {
     const imageFile = formData.get("image") as File;
     if (imageFile && imageFile.size > 0) {
       const newUrl = await uploadToGithub(imageFile);
-      if (newUrl) {
-        updateData.profilePic = newUrl;
-      }
+      if (!newUrl) return uploadFailedResponse();
+      updateData.profilePic = newUrl;
     }
 
     const resumeFile = formData.get("resume") as File;
     if (resumeFile && resumeFile.size > 0) {
       const newUrl = await uploadToGithub(resumeFile);
-      if (newUrl) {
-        updateData.resumeUrl = newUrl;
-      }
+      if (!newUrl) return uploadFailedResponse();
+      updateData.resumeUrl = newUrl;
     }
 
     const updatedHero = await Hero.findOneAndUpdate(

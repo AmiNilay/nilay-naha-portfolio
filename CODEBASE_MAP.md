@@ -374,7 +374,7 @@ my-portfolio/
 | File | Methods | Purpose & Logic |
 | :--- | :--- | :--- |
 | [`about/route.ts`](file:///e:/my-portfolio/src/app/api/about/route.ts) | `GET`, `PUT` | Fetches and updates developer profile information (bio, skills, education, experience). |
-| [`auth/check/route.ts`](file:///e:/my-portfolio/src/app/api/auth/check/route.ts) | `GET` | Validates admin status against `x-admin-secret` header using `@/lib/auth`. |
+| [`auth/check/route.ts`](file:///e:/my-portfolio/src/app/api/auth/check/route.ts) | `GET` | Says whether the `admin_token` session cookie is valid (`@/lib/adminAuth`). |
 | [`auth/login/route.ts`](file:///e:/my-portfolio/src/app/api/auth/login/route.ts) | `POST` | Validates credentials against `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Sets `admin_token` cookie. |
 | [`auth/logout/route.ts`](file:///e:/my-portfolio/src/app/api/auth/logout/route.ts) | `POST` | Invalidates session by setting an expired `admin_token` cookie with `maxAge: 0`. |
 | [`blog/route.ts`](file:///e:/my-portfolio/src/app/api/blog/route.ts) | `GET`, `POST`, `PUT`, `DELETE` | Full CRUD for blog posts. Handles multipart form data, parses Google Drive URLs, and uploads images to GitHub via `@/lib/server/githubUpload`. |
@@ -400,10 +400,6 @@ my-portfolio/
 #### Admin Components (`src/components/admin/`)
 * [`AdminLayoutClient.tsx`](file:///e:/my-portfolio/src/components/admin/AdminLayoutClient.tsx): macOS Sequoia-styled studio layout featuring frosted glass materials, breadcrumb navigation, production status indicators, theme adaptation, and responsive mobile drawer.
 * [`AdminSidebar.tsx`](file:///e:/my-portfolio/src/components/admin/AdminSidebar.tsx): macOS dock & sidebar with window traffic light dots, categorized navigation groups (Overview, Content Studio, Intelligence), Apple spring active pill (`layoutId="adminSidebarPill"`), live portfolio link, and integrated sign-out trigger.
-* [`BlogForm.tsx`](file:///e:/my-portfolio/src/components/admin/BlogForm.tsx): Apple-styled standalone post authoring component with frosted input cards and macOS QuickLook modal.
-* [`AboutEditor.tsx`](file:///e:/my-portfolio/src/components/admin/AboutEditor.tsx): Legacy controlled form handling bio, skills, education, work experience, and certifications.
-* [`AdminNav.tsx`](file:///e:/my-portfolio/src/components/admin/AdminNav.tsx): Legacy top header bar component.
-* [`HomeEditor.tsx`](file:///e:/my-portfolio/src/components/admin/HomeEditor.tsx): Legacy hero form component.
 
 #### Blog Components (`src/components/blog/`)
 * [`ReadingProgress.tsx`](file:///e:/my-portfolio/src/components/blog/ReadingProgress.tsx): Fixed top horizontal progress bar tracking scroll depth through an article.
@@ -414,13 +410,8 @@ my-portfolio/
 * [`PageNavigation.tsx`](file:///e:/my-portfolio/src/components/layout/PageNavigation.tsx): High-performance swipe and arrow-key listener orchestrating horizontal slide navigation, clickable desktop dot indicators synchronized with active slides, and edge hints on mobile.
 
 #### Section Components (`src/components/sections/`)
-* [`AboutPreview.tsx`](file:///e:/my-portfolio/src/components/sections/AboutPreview.tsx): Compact biography teaser with link to the complete `/about` page.
-* [`ContactCTA.tsx`](file:///e:/my-portfolio/src/components/sections/ContactCTA.tsx): Call-to-action banner driving recruiter inquiries to `/contact`.
-* [`FeaturedProjects.tsx`](file:///e:/my-portfolio/src/components/sections/FeaturedProjects.tsx): Apple-designed curated showcase card grid with continuous corners, macOS browser frame accents, direct case study links, and responsive CTAs.
 * [`Hero.tsx`](file:///e:/my-portfolio/src/components/sections/Hero.tsx): Dynamic hero section with animated headlines, profile avatar, status pill, CTA buttons, and tech stack tags. Accepts server-rendered `initialData`.
 * [`Testimonials.tsx`](file:///e:/my-portfolio/src/components/sections/Testimonials.tsx): "Recommendations" cards on the About page; renders nothing until a testimonial is published.
-* [`ProjectsSection.tsx`](file:///e:/my-portfolio/src/components/sections/ProjectsSection.tsx): Modular project listing section.
-* [`Skills.tsx`](file:///e:/my-portfolio/src/components/sections/Skills.tsx): Category-based skill grid with technology icons and proficiency badges.
 
 #### UI, Feature & Effect Components (`src/components/ui/` primitives, `features/` widgets, `effects/` cursor effects)
 * [`Chatbot.tsx`](file:///e:/my-portfolio/src/components/chatbot/Chatbot.tsx): Portfolio assistant widget with the human avatar (`src/components/chatbot/`), Claude-style chat window, emotions and optional sounds. Answers come from `/api/chat` (see Core Subsystem 4).

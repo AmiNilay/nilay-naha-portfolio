@@ -68,19 +68,18 @@ export async function PUT(
 
     // Cover image: a new upload replaces (and deletes) the old GitHub asset;
     // an explicit `coverImage` string sets it; otherwise it is kept.
+    const oldCover = post.coverImage;
     const imageFile = formData.get("image");
     if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const uploadedUrl = await uploadToGithub(imageFile);
-      if (uploadedUrl) {
-        const oldCover = post.coverImage;
-        post.coverImage = uploadedUrl;
-        if (oldCover && oldCover !== uploadedUrl) await deleteFromGithub(oldCover);
-      }
+      if (uploadedUrl) post.coverImage = uploadedUrl;
     } else if (text("coverImage") !== undefined) {
       post.coverImage = text("coverImage");
     }
 
     const updatedPost = await post.save();
+    // Delete the replaced cover only after the new state is saved.
+    if (oldCover && oldCover !== post.coverImage) await deleteFromGithub(oldCover);
 
     revalidatePublicPages();
     await audit(request, { actor: "admin", action: "post.update" });
@@ -111,13 +110,13 @@ export async function DELETE(
       return NextResponse.json({ error: "Blog post not found" }, { status: 404 });
     }
 
-    // STEP 2: Delete the Cover Image from GitHub
+    // STEP 2: Delete from Database
+    await Post.findByIdAndDelete(params.id);
+
+    // STEP 3: Delete the Cover Image from GitHub, only once the post is gone
     if (postToDelete.coverImage && postToDelete.coverImage.includes("githubusercontent")) {
       await deleteFromGithub(postToDelete.coverImage);
     }
-
-    // STEP 3: Delete from Database
-    await Post.findByIdAndDelete(params.id);
 
     revalidatePublicPages();
     await audit(request, { actor: "admin", action: "post.delete" });

@@ -499,6 +499,7 @@ my-portfolio/
 
 | Date & time (IST) | Change |
 | :--- | :--- |
+| 2026-12-24 | 22 bug fixes (`fix/data-and-server`, `fix/screens`): drafts hidden whatever the capitals; hero text keeps `&`/`<`; blank required fields rejected (400); 404 for missing deletes; read time counts visible words (`lib/content.ts`); GitHub feed text in `lib/server/githubActivity.ts`; insights returns `offTopicCount` and matches its chart; admin lists show load errors; dialog swipes, theme, search, links, photo fallback, sitemap and Ctrl+K fixes. Browser tests: `tests/e2e/` (Playwright, `npm run test:e2e`, throwaway database), also in CI. |
 | 2026-12-24 | CI: `.github/workflows/tests.yml` runs `tsc --noEmit` and `npm test` on every push (Node 22, in-memory MongoDB cached, no secrets needed). |
 | 2026-12-24 | Automated tests (Vitest): `tests/unit/` (auth tokens, rate limit, input safety, Drive links, content sanitiser, middleware, chatbot questions) and `tests/integration/` (API route handlers against a throwaway in-memory MongoDB; GitHub uploads and Next cache mocked). `npm test`, `test:unit`, `test:integration`, `test:coverage`, `test:chatbot`. Replaces `scripts/test-chatbot.js`. |
 | 2026-12-24 (chatbot) | Portfolio-only scope with polite refusals, typo / two-question / follow-up handling, off-topic list in Insights, `test:chatbot`, SVG logo instead of the face image. |

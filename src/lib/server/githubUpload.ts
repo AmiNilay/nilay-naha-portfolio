@@ -55,6 +55,10 @@ export async function uploadToGithub(file: File): Promise<string | null> {
   }
 }
 
+/** Response for a rejected upload, so a save never reports success without its file. */
+export const uploadFailedResponse = () =>
+  Response.json({ error: "File upload failed, nothing was saved. Please try again." }, { status: 502 });
+
 export async function deleteFromGithub(imageUrl: string) {
   const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 

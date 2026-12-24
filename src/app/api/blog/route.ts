@@ -4,7 +4,7 @@ import { revalidatePublicPages } from "@/lib/server/revalidate";
 import { cachedPublic } from "@/lib/server/publicCache";
 import { audit, writeErrorResponse } from "@/lib/server/audit";
 import Post from "@/models/Post";
-import { uploadToGithub, deleteFromGithub } from "@/lib/server/githubUpload";
+import { uploadToGithub, deleteFromGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
 import { driveImageUrl } from "@/lib/driveMedia";
 import { includeDrafts, PUBLISHED_POST } from "@/lib/server/visibility";
 import { processContent } from "@/lib/server/markdownProcessor";
@@ -84,9 +84,10 @@ export async function POST(req: Request) {
     }
 
     let coverImage = "";
-    if (imageFile && typeof imageFile !== "string" && imageFile.name !== "undefined") {
+    if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const uploadedUrl = await uploadToGithub(imageFile);
-      if (uploadedUrl) coverImage = uploadedUrl;
+      if (!uploadedUrl) return uploadFailedResponse();
+      coverImage = uploadedUrl;
     }
 
     const newPost = await Post.create({
@@ -144,7 +145,8 @@ export async function PUT(req: Request) {
     const oldCover = post.coverImage;
     if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const newImageUrl = await uploadToGithub(imageFile);
-      if (newImageUrl) post.coverImage = newImageUrl;
+      if (!newImageUrl) return uploadFailedResponse();
+      post.coverImage = newImageUrl;
     }
 
     await post.save();

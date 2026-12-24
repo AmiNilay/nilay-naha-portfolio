@@ -1,6 +1,6 @@
 # 🗺️ Codebase Map & Logic Reference Guide
 
-> **Last updated:** 2026-12-17 IST — see [Change Log](#change-log).
+> **Last updated:** 2026-12-24 IST — see [Change Log](#change-log).
 >
 > **Purpose:** This document is the definitive technical directory and logic manual for the **Nilay Naha Portfolio & CMS** application. It serves as an exhaustive reference for both human engineers and AI coding agents to immediately understand every directory, file, data model, API endpoint, and architectural sub-system without having to scan the entire codebase.
 
@@ -497,6 +497,7 @@ my-portfolio/
 
 | Date & time (IST) | Change |
 | :--- | :--- |
+| 2026-12-24 | Bug fixes (each on its own `fix/*` branch): home swipes/arrows no longer also change route; home slide + scroll restore after reload; only Drive links rewritten to Drive thumbnails; old GitHub assets deleted after the DB save; failed uploads return 502; page navigation ignores modified arrows and sideways-scrolling swipes; MCP tools error on missing projects/posts. |
 | 2026-12-17 | Dead-code cleanup: removed 10 unused npm packages (`@ducanh2912/next-pwa`, `bcryptjs`, `jose`, `date-fns`, `react-markdown`, `remark-breaks`, `react-quill`, `react-syntax-highlighter` + types); removed unused `formatDate`, `hasTopic`, `resumeLink`/`resumeUrl` and the no-op `dynamic` export in `HomeClient`. `chatEngine` now uses the shared `isPublicProject`/`isPublicPost` from `visibility` (exact `"Draft"` status, same as the site), not its own looser copy. Dropped `export` from 22 declarations only used in their own file, and merged the duplicate `getCleanImageUrl` (ProjectsClient + ProjectDetailsClient) into `projectImageUrl` in `driveMedia`. |
 | 2026-12-16 | Folder-structure pass: `components/ui/` split into `ui/` (primitives), `features/` (CommandPalette, ContentProtection, PushNotificationButton, SkillKeyboard) and `effects/` (CursorTrail, GhostCursor); the 14 `server-only` modules moved to `src/lib/server/`; `useIdleReady` moved to `src/hooks/`; non-agent docs (RULES, PROJECT_DOCUMENTATION, STANDOUT_FEATURES, AI_CONTENT_PROMPT) moved to `docs/`. Agent-loaded files (README, CLAUDE, AGENTS, GEMINI, CODEBASE_MAP) stay in the root. Removed unused `ui/Button.tsx` (no importers). |
 | 2026-12-16 | Bug-fix pass (each on its own `fix/*` branch, merged): chatbot quickReplies/links persisted; blog `featured`; partial PUT `/api/blog/[id]`; clearable CMS fields; GitHub asset cleanup; login lockout; shared chat limiter; no internal error leaks; résumé trigger matches "résumé"; sanitized client fallbacks (`?render=1`); MCP relatedBlog ids + sanitized/validated writes; analytics admin check + cap; views on published posts only; PageVisit 180-day TTL; sanitizer fixes (style breakout, SVG SMIL), `SafeEmbed` + `sanitizeHeroHtml` for raw HTML fields; CSP frame-src https: for demos; per-call public MCP quota; `/resume` serves the live résumé. Removed unused files: 9 components, `lib/sanitize.ts`, `src/types/`, duplicate `postcss.config.mjs`, empty `public/resume.pdf`, unreferenced `public/images`, `public/sounds`, `public/uploads`. |

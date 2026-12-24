@@ -22,6 +22,7 @@ const qp = (name: string, description: string, schema: Json = { type: "string" }
 
 const ADMIN = [{ adminSession: [] }];
 const adminErrors = { 401: ref("Unauthorized"), 403: ref("Forbidden"), 429: ref("TooManyRequests") };
+const uploadErrors = { 502: { description: "File upload failed; nothing was saved" } };
 const publicErrors = { 400: ref("BadRequest"), 429: ref("TooManyRequests"), 500: ref("ServerError") };
 
 const rpcExamples = {
@@ -85,7 +86,7 @@ export function buildOpenApiSpec(): Json {
     paths: {
       "/api/hero": {
         get: { tags: ["Public"], summary: "Home hero content", description: "Headline, intro, social links, resume, tech marquee, booking URL.", responses: { 200: ok("Hero document", schemaRef("Hero")) } },
-        put: { tags: ["Content (CMS)"], summary: "Update hero", security: ADMIN, requestBody: body(schemaRef("Hero")), responses: { 200: ok("Updated hero", schemaRef("Hero")), ...adminErrors } },
+        put: { tags: ["Content (CMS)"], summary: "Update hero", security: ADMIN, requestBody: body(schemaRef("Hero")), responses: { 200: ok("Updated hero", schemaRef("Hero")), ...uploadErrors, ...adminErrors } },
       },
       "/api/about": {
         get: { tags: ["Public"], summary: "About page content", description: "Bio (plus rendered `bioHtml`), skills, experience, education, certifications, aiWorkflow.", responses: { 200: ok("About document", schemaRef("About")) } },
@@ -97,8 +98,8 @@ export function buildOpenApiSpec(): Json {
           parameters: [qp("slug", "Return one project by slug"), qp("id", "Return one project by MongoDB id"), qp("all", "`1` includes drafts (admin session only)", { type: "string", enum: ["1"] }), qp("render", "With `slug`: `1` also returns `html`, the description as sanitized HTML (60/min per IP)", { type: "string", enum: ["1"] })],
           responses: { 200: ok("Projects", { type: "object", properties: { projects: { type: "array", items: schemaRef("Project") }, project: schemaRef("Project"), html: { type: "string" } } }), 404: ref("NotFound"), 429: ref("TooManyRequests") },
         },
-        post: { tags: ["Content (CMS)"], summary: "Create project", security: ADMIN, requestBody: formDataBody(PROJECT_FORM, "Image uploads go to the GitHub assets repo"), responses: { 201: ok("Created", { type: "object", properties: { project: schemaRef("Project") } }), ...adminErrors } },
-        put: { tags: ["Content (CMS)"], summary: "Update project", description: "Only sent fields change.", security: ADMIN, requestBody: formDataBody(PROJECT_FORM, "Include `id`"), responses: { 200: ok("Updated"), 404: ref("NotFound"), ...adminErrors } },
+        post: { tags: ["Content (CMS)"], summary: "Create project", security: ADMIN, requestBody: formDataBody(PROJECT_FORM, "Image uploads go to the GitHub assets repo"), responses: { 201: ok("Created", { type: "object", properties: { project: schemaRef("Project") } }), ...uploadErrors, ...adminErrors } },
+        put: { tags: ["Content (CMS)"], summary: "Update project", description: "Only sent fields change.", security: ADMIN, requestBody: formDataBody(PROJECT_FORM, "Include `id`"), responses: { 200: ok("Updated"), 404: ref("NotFound"), ...uploadErrors, ...adminErrors } },
         delete: { tags: ["Content (CMS)"], summary: "Delete project", security: ADMIN, parameters: [qp("id", "MongoDB id or slug", { type: "string" }, true)], responses: { 200: ok("Deleted"), ...adminErrors } },
       },
       "/api/blog": {
@@ -108,14 +109,14 @@ export function buildOpenApiSpec(): Json {
           parameters: [qp("slug", "One post by slug"), qp("id", "One post by id"), qp("all", "`1` includes drafts (admin session only)", { type: "string", enum: ["1"] }), qp("render", "With `slug`: `1` also returns `html`, the body as sanitized HTML (60/min per IP)", { type: "string", enum: ["1"] })],
           responses: { 200: ok("Posts", { oneOf: [{ type: "array", items: schemaRef("Post") }, schemaRef("Post")] }), 404: ref("NotFound"), 429: ref("TooManyRequests") },
         },
-        post: { tags: ["Content (CMS)"], summary: "Create post", security: ADMIN, requestBody: formDataBody(POST_FORM, "Drafts unless published=true"), responses: { 201: ok("Created"), ...adminErrors } },
-        put: { tags: ["Content (CMS)"], summary: "Update post", security: ADMIN, requestBody: formDataBody(POST_FORM, "Include `id`"), responses: { 200: ok("Updated"), ...adminErrors } },
+        post: { tags: ["Content (CMS)"], summary: "Create post", security: ADMIN, requestBody: formDataBody(POST_FORM, "Drafts unless published=true"), responses: { 201: ok("Created"), ...uploadErrors, ...adminErrors } },
+        put: { tags: ["Content (CMS)"], summary: "Update post", security: ADMIN, requestBody: formDataBody(POST_FORM, "Include `id`"), responses: { 200: ok("Updated"), ...uploadErrors, ...adminErrors } },
         delete: { tags: ["Content (CMS)"], summary: "Delete post", security: ADMIN, parameters: [qp("id", "Post id", { type: "string" }, true)], responses: { 200: ok("Deleted"), ...adminErrors } },
       },
       "/api/blog/{id}": {
         parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" }, description: "MongoDB id" }],
         get: { tags: ["Public"], summary: "Get post by id", description: "Drafts only for admin with `?all=1`.", responses: { 200: ok("Post", schemaRef("Post")), 404: ref("NotFound") } },
-        put: { tags: ["Content (CMS)"], summary: "Update post by id", security: ADMIN, requestBody: formDataBody(POST_FORM, "Fields to change"), responses: { 200: ok("Updated"), ...adminErrors } },
+        put: { tags: ["Content (CMS)"], summary: "Update post by id", security: ADMIN, requestBody: formDataBody(POST_FORM, "Fields to change"), responses: { 200: ok("Updated"), ...uploadErrors, ...adminErrors } },
         delete: { tags: ["Content (CMS)"], summary: "Delete post by id", security: ADMIN, responses: { 200: ok("Deleted"), ...adminErrors } },
       },
       "/api/testimonials": {

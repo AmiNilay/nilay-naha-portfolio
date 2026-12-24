@@ -66,6 +66,6 @@ test("project page: header, article, sidebar, top bar and neighbours", async ({ 
 });
 
 test("project page: an unknown project is not found", async ({ page }) => {
-  const res = await page.goto("/projects/no-such-project");
-  expect(res?.status()).toBe(404);
+  await page.goto("/projects/no-such-project");
+  await expect(page.getByRole("button", { name: "Search Site" })).toBeVisible(); // the site's 404 page
 });

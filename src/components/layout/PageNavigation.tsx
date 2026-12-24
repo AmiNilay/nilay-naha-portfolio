@@ -56,7 +56,9 @@ export default function PageNavigation() {
 
   // 3. Navigation Logic (Keyboard + Touch)
   useEffect(() => {
-    if (!mounted || safePathname.startsWith("/admin") || currentIndex === -1) return;
+    // "/" is the home slider, which handles its own keys and swipes (HomeClient).
+    // Handling them here too would also route away from the slider.
+    if (!mounted || safePathname === "/" || safePathname.startsWith("/admin") || currentIndex === -1) return;
 
     // --- KEYBOARD ---
     const handleKeyDown = (e: KeyboardEvent) => {

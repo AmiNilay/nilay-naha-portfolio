@@ -33,6 +33,7 @@ import Image from "next/image";
 import MediaFrame from "@/components/ui/MediaFrame";
 import { formatDeployTime, relativeDeployTime } from "@/lib/lastDeployed";
 import Toast from "@/components/ui/Toast";
+import LoadError from "@/components/admin/LoadError";
 import Cropper, { Point, Area } from "react-easy-crop";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -108,6 +109,7 @@ export default function AdminHome() {
   });
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
@@ -127,7 +129,10 @@ export default function AdminHome() {
 
   useEffect(() => {
     fetch("/api/hero", { cache: "no-store" })
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`Load failed (${res.status})`);
+        return res.json();
+      })
       .then((data) => {
         if (data) {
           setFormData((prev) => ({
@@ -172,6 +177,7 @@ export default function AdminHome() {
       })
       .catch((err) => {
         console.error(err);
+        setLoadError(true);
         setLoading(false);
       });
   }, []);
@@ -318,6 +324,8 @@ export default function AdminHome() {
       setUploadProgress(0);
     }
   };
+
+  if (loadError) return <LoadError what="the home page settings" />;
 
   if (loading) {
     return (

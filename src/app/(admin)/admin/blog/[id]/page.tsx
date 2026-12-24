@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Toast from "@/components/ui/Toast";
+import LoadError from "@/components/admin/LoadError";
 import RichPreview, { ContentSyntaxHint } from "@/components/admin/RichPreview";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -21,6 +22,7 @@ export default function EditBlogPostPage() {
   const isNew = id === "new";
 
   const [loading, setLoading] = useState(!isNew);
+  const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -64,6 +66,7 @@ export default function EditBlogPostPage() {
         const res = await fetch(`/api/blog?id=${id}&all=1`);
         if (!res.ok) throw new Error("Failed to fetch");
         const data = await res.json();
+        if (!data.post) throw new Error("Post missing from response");
         if (data.post) {
           const p = data.post;
           const formattedDate = p.publishDate ? new Date(p.publishDate).toISOString().slice(0, 16) : new Date().toISOString().slice(0, 16);
@@ -82,6 +85,7 @@ export default function EditBlogPostPage() {
         }
       } catch (err) {
         console.error("Fetch error:", err);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -178,6 +182,8 @@ export default function EditBlogPostPage() {
       setSaving(false);
     }
   };
+
+  if (loadError) return <LoadError what="this article" />;
 
   if (loading) {
     return (

@@ -62,6 +62,8 @@ export default function PageNavigation() {
 
     // --- KEYBOARD ---
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Modified arrows belong to the browser (Alt+Left = Back).
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const target = e.target as HTMLElement;
       if (["INPUT", "TEXTAREA"].includes(target.tagName)) return;
       

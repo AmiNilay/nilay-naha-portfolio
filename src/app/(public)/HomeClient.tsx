@@ -87,6 +87,8 @@ export default function HomeClient({ initialHero = null }: { initialHero?: Recor
   // ── Keyboard navigation ──────────────────────────────────────────────────
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Modified arrows belong to the browser (Alt+Left = Back).
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const tag = (e.target as HTMLElement).tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       if (e.key === "ArrowRight") paginate(1);

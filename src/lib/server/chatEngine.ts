@@ -55,7 +55,8 @@ const SYNONYMS: Record<string, string> = {
   employment: "work", employer: "company", companies: "company", firm: "company", internship: "intern",
   internships: "intern", projects: "project", portfolio: "project", built: "build", made: "build",
   created: "build", apps: "app", articles: "blog", article: "blog", posts: "blog", post: "blog", writing: "blog",
-  written: "blog", wrote: "blog", stack: "skill", skills: "skill", tech: "skill", technologies: "skill", technology: "skill", tools: "tool",
+  written: "blog", wrote: "blog", qualification: "education", qualifications: "education", studied: "study",
+  expertise: "skill", knowledge: "skill", employed: "work", resides: "location", whereabouts: "location", stack: "skill", skills: "skill", tech: "skill", technologies: "skill", technology: "skill", tools: "tool",
   languages: "language", reach: "contact", email: "contact", mail: "contact", phone: "contact", hire: "hire",
   hiring: "hire", recommendation: "testimonial", recommendations: "testimonial", reviews: "testimonial",
   testimonials: "testimonial", certificates: "certification", certificate: "certification",
@@ -98,6 +99,11 @@ const stripHtml = (s: unknown) =>
 
 function editDistanceAtMost1(a: string, b: string) {
   if (Math.abs(a.length - b.length) > 1) return false;
+  // Two swapped letters ("porject") count as one typo.
+  if (a.length === b.length) {
+    const i = Array.from(a).findIndex((c, k) => c !== b[k]);
+    if (i >= 0 && a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)) return true;
+  }
   let i = 0, j = 0, edits = 0;
   while (i < a.length && j < b.length) {
     if (a[i] === b[j]) { i++; j++; continue; }
@@ -636,12 +642,23 @@ function skillQuestion(kb: Knowledge, raw: string): ChatReply | null {
 // "more" / "that" / "it" also appear in new questions; these show the topic changed.
 const NEW_TOPIC = /\b(other|another|projects|articles|posts|experience|contact|reach|education|study|certifications?|available|availability|location|based|resume|cv|github|linkedin)\b/i;
 
+// A follow-up adds nothing but words like these; anything else is a new question.
+const FOLLOW_UP_WORDS = new Set(
+  ("more detail details elaborate explain expand go one that it built build made use used using tech stack technology " +
+    "project blog post article code source demo link live work long interesting sounds cool ok yes like architecture " +
+    "feature features challenge challenges result results purpose").split(" ").flatMap((w) => tokenize(w))
+);
+
 function followUp(kb: Knowledge, context: string | undefined, raw: string): ChatReply | null {
-  if (!context || NEW_TOPIC.test(raw) || !/\b(more|detail|details|elaborate|explain|expand|that|it|this one|tell me more|go on)\b/i.test(raw)) return null;
+  if (!context || NEW_TOPIC.test(raw) || !tokenize(raw).every((t) => FOLLOW_UP_WORDS.has(t)) || !/\b(more|detail|details|elaborate|explain|expand|that|it|this one|tell me more|go on)\b/i.test(raw)) return null;
   const [type, slug] = context.split(":");
   if (type === "project") {
     const p = kb.projects.find((x) => x.slug === slug);
     if (!p) return null;
+    const tech = projectTech(p);
+    if (tech.length && /\b(built|build|tech|stack|made|using)\b/i.test(raw)) {
+      return { ...answerProject(p), reply: `**${p.title}** is built with ${listJoin(tech.slice(0, 10))}.`, navigate: undefined };
+    }
     const full = summarize(p.description || p.content, 900);
     return { ...answerProject(p), reply: `More about **${p.title}**:\n\n${full}` };
   }
@@ -673,6 +690,24 @@ function declineOffTopic(kb: Knowledge, raw: string, subject: string | null): Ch
 
 // ── Public entry point ────────────────────────────────────────────────────────
 export async function answerQuestion(question: string, context?: string): Promise<ChatReply> {
+  // "Where does he work and what did he study?": answer both halves (two at most).
+  const parts = question
+    .slice(0, 500)
+    .split(/\?\s+|\s+and\s+(?=(?:what|where|how|who|when|does|is|can|has|did)\b)/i)
+    .filter((p) => p.trim().split(/\s+/).length >= 3);
+  if (parts.length >= 2) {
+    const [a, b] = await Promise.all(parts.slice(0, 2).map((p) => answerOne(p, context)));
+    const answered = (r: ChatReply) => r.emotion !== "confused";
+    // Only combine two different, real answers; otherwise read it as one question.
+    if (answered(a) && answered(b) && a.reply !== b.reply) {
+      const links = [...a.links, ...b.links].filter((l, i, all) => all.findIndex((x) => x.url === l.url) === i);
+      return { ...b, reply: `${a.reply}\n\n${b.reply}`, links: links.slice(0, 5), navigate: undefined };
+    }
+  }
+  return answerOne(question, context);
+}
+
+async function answerOne(question: string, context?: string): Promise<ChatReply> {
   const kb = await loadKnowledge();
   // "Great projects! What is his CGPA?": answer the question, not the praise before it.
   const raw = question

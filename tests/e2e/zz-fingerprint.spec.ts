@@ -13,6 +13,7 @@ test("fingerprint of the project editor", async ({ page, admin }) => {
       const copy = root.cloneNode(true) as HTMLElement;
       for (const toast of Array.from(copy.querySelectorAll("[role=alert]"))) toast.remove();
       return copy.outerHTML
+        .replace(/\s+/g, " ") // re-indented multi-line classNames differ only in spacing
         .replace(/blob:[^"')\s]+/g, "blob:x")
         .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/g, "date")
         .replace(/\b[0-9a-f]{24}\b/g, "id");

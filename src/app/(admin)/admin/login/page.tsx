@@ -26,7 +26,8 @@ export default function AdminLogin() {
         // Hard redirect attaches the cookie seamlessly
         window.location.href = "/admin/dashboard";
       } else {
-        setError("Invalid email or password credentials.");
+        const data = await res.json().catch(() => ({}));
+        setError(res.status === 429 && data.error ? data.error : "Invalid email or password credentials.");
         setLoading(false);
       }
     } catch (err) {

@@ -161,6 +161,7 @@ export async function PUT(req: Request) {
 
     const imageFile = formData.get("image") as File;
     const oldCover = post.coverImage;
+    if (formData.get("removeCover") === "true") post.coverImage = "";
     if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const newImageUrl = await uploadToGithub(imageFile);
       if (!newImageUrl) return uploadFailedResponse();

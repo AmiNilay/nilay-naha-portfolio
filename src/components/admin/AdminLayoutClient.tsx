@@ -47,6 +47,8 @@ export default function AdminLayoutClient({
     if (pathname.includes("/admin/dashboard")) return "Command Center";
     if (pathname.includes("/admin/analytics")) return "User Flow Analytics";
     if (pathname.includes("/admin/testimonials")) return "Testimonials";
+    if (pathname.includes("/admin/insights")) return "Chat Insights";
+    if (pathname.includes("/admin/security")) return "Security Log";
     return "Admin Studio";
   })();
 

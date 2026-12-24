@@ -60,9 +60,17 @@ export default function ManageChatbot() {
     }
   };
 
+  const [error, setError] = useState("");
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!keywords || !answer) return;
+    const bad = links.find((l) => l.label && !/^(\/(?!\/)|https?:\/\/)/i.test(l.url.trim()));
+    if (bad) {
+      setError(`The link "${bad.label}" needs a web address (https://…) or a page on this site (/about).`);
+      return;
+    }
+    setError("");
     setIsSubmitting(true);
 
     try {
@@ -81,9 +89,12 @@ export default function ManageChatbot() {
       if (res.ok) {
         cancelEdit();
         fetchRules();
+      } else {
+        setError((await res.json().catch(() => ({}))).error || "The rule was not saved.");
       }
     } catch (error) {
       console.error(error);
+      setError("The rule was not saved. Check your connection.");
     } finally {
       setIsSubmitting(false);
     }
@@ -108,7 +119,8 @@ export default function ManageChatbot() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this chatbot rule?")) return;
-    await fetch(`/api/chatbot?id=${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/chatbot?id=${id}`, { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) setError("The rule was not deleted.");
     fetchRules();
   };
 
@@ -189,7 +201,7 @@ export default function ManageChatbot() {
             required
           />
           <p className="text-[11px] text-zinc-400">
-            Fuzzy matching (Levenshtein distance $\le 2$) is automatically applied to these tokens.
+            A one-letter typo in longer words is still matched.
           </p>
         </div>
 
@@ -266,6 +278,7 @@ export default function ManageChatbot() {
 
         {/* Action Buttons */}
         <div className="flex gap-3 pt-3">
+          {error && <p role="alert" className="text-xs font-semibold text-rose-600">{error}</p>}
           <button
             type="submit"
             disabled={isSubmitting}

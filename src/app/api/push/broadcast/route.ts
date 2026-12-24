@@ -42,7 +42,10 @@ export async function POST(req: Request) {
     const title = typeof input?.title === "string" ? input.title.slice(0, 120) : "";
     const body = typeof input?.body === "string" ? input.body.slice(0, 400) : "";
     // Notifications may only link within this site.
-    const url = typeof input?.url === "string" && input.url.startsWith("/") && !input.url.startsWith("//") ? input.url : "/";
+    const url = typeof input?.url === "string" && input.url ? input.url : "/";
+    if (!url.startsWith("/") || url.startsWith("//")) {
+      return NextResponse.json({ error: "The link must be a page on this site, for example /blog." }, { status: 400 });
+    }
 
     if (!title || !body) {
       return NextResponse.json({ error: "Title and body are required" }, { status: 400 });

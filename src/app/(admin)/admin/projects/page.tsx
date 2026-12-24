@@ -101,7 +101,8 @@ export default function AdminProjects() {
       const formData = new FormData();
       formData.append("id", project._id);
       formData.append("featured", String(!project.featured));
-      await fetch("/api/projects", { method: "PUT", body: formData });
+      const res = await fetch("/api/projects", { method: "PUT", body: formData });
+      if (!res.ok) throw new Error(`Featured update failed (${res.status})`);
     } catch (error) {
       setProjects(projects.map((p) => (p._id === project._id ? { ...p, featured: project.featured } : p)));
       setToast({ message: "Failed to update featured status", type: "error" });
@@ -272,7 +273,7 @@ export default function AdminProjects() {
                         </span>
                       ) : (
                         <span className="px-2.5 py-0.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-bold rounded-full">
-                          Draft
+                          {status}
                         </span>
                       )}
                     </div>

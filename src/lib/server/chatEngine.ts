@@ -6,6 +6,7 @@ import Project from "@/models/Project";
 import Post from "@/models/Post";
 import Chatbot from "@/models/Chatbot";
 import Testimonial from "@/models/Testimonial";
+import { ALL_SKILLS } from "@/lib/skillData";
 import { PUBLISHED_POST, PUBLISHED_PROJECT, isPublicPost, isPublicProject } from "@/lib/server/visibility";
 
 /**
@@ -595,6 +596,10 @@ const words = (s: string) => {
   return ` ${list.map((w) => SKILL_ALIASES[w] || w).join(" ")} `;
 };
 
+// Technologies we can honestly call "not listed". Any other leftover word ("this
+// site", "form", "cook") is not a skill question.
+const KNOWN_TECH = new Set(ALL_SKILLS.flatMap((s) => [s.name, ...s.name.split(/[/()]/)]).map(words).filter((k) => k.trim()));
+
 function skillQuestion(kb: Knowledge, raw: string): ChatReply | null {
   const haystack = words(raw);
   const skills: string[] = kb.about.skills || [];
@@ -661,12 +666,12 @@ export async function answerQuestion(question: string, context?: string): Promis
   if (/\b(know|knows|use|uses|used|familiar|proficient|skilled|good at|work(?:ed)? with|experience (?:with|in))\b/i.test(raw)) {
     const skill = skillQuestion(kb, raw);
     const intentWords = new Set(Object.values(INTENT_KEYWORDS).flat().map(stem));
-    const knownKeys = (kb.about.skills || []).flatMap((x: string) => [x, ...x.split(/[/()]/)]).map(compact);
+    const knownKeys = (kb.about.skills || []).flatMap((x: string) => [x, ...x.split(/[/()]/)]).map(words);
     const missing = raw
       .split(/[^A-Za-z0-9+#.]+/)
       .filter((w) => w.length >= 2 && tokenize(w).length === 1 && !intentWords.has(tokenize(w)[0]))
       .filter((w) => !/^(use|uses|used|know|knows|familiar|proficient|skilled|good|work|worked|experience|with|in)$/i.test(w))
-      .filter((w) => !knownKeys.includes(compact(w)));
+      .filter((w) => !knownKeys.includes(words(w)) && KNOWN_TECH.has(words(w)));
     if (skill) {
       if (!missing.length) return skill;
       const names = listJoin(missing.map((m) => `**${m}**`));

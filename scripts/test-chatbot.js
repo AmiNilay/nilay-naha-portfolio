@@ -29,8 +29,9 @@ const data = {
     certifications: [{ name: "AWS Cloud", issuer: "AWS" }],
   },
   Project: [
-    { slug: "speed", title: "SpeedTest", description: "Measures internet speed with React.", techStack: ["React"] },
+    { slug: "speed", title: "SpeedTest", description: "Measures internet speed with React. Mobile friendly.", techStack: ["React"] },
     { slug: "weather", title: "Weather Station", description: "Shows readings from sensors.", techStack: ["Python"] },
+    { slug: "site", title: "My Portfolio", description: "This website, with its own CMS.", techStack: ["Next.js"] },
   ],
   Post: [{ slug: "p1", title: "Scaling APIs", excerpt: "Notes on scaling.", published: true }],
   Testimonial: [],
@@ -80,6 +81,9 @@ const CASES = [
   ["what did he build with it?", /SpeedTest\*\* is built with React/, "project:speed"],
   ["tell me more", /More about \*\*SpeedTest/, "project:speed"],
   ["What is his favourite colour?", /Did you mean/],
+  ["What is this website built with?", /My Portfolio/],
+  ["Did he make any mobile app?", /don't see a mobile app/],
+  ["Is he a fresher?", /Acme Labs/],
 ];
 
 (async () => {

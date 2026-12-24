@@ -37,6 +37,23 @@ export function projectImageUrl(image?: string, gDriveImage?: string): string {
   return driveImageUrl(gDriveImage, 1600);
 }
 
+/**
+ * Props for a project cover `<img>`: if the uploaded file is gone, show the Drive
+ * link instead. The ref covers images that failed before React attached.
+ */
+export function coverFallback(gDriveImage?: string) {
+  const swap = (img: HTMLImageElement) => {
+    const url = gDriveImage && !gDriveImage.includes("<iframe") ? driveImageUrl(gDriveImage, 1600) : "";
+    if (url && img.src !== url) img.src = url;
+  };
+  return {
+    ref: (img: HTMLImageElement | null) => {
+      if (img && img.complete && !img.naturalWidth) swap(img);
+    },
+    onError: (e: { currentTarget: HTMLImageElement }) => swap(e.currentTarget),
+  };
+}
+
 /** No size suffix, so animated GIFs keep animating. */
 export function driveGifUrl(url?: string | null): string {
   const value = url?.trim() || "";

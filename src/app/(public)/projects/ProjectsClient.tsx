@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { projectImageUrl } from "@/lib/driveMedia";
+import { coverFallback, projectImageUrl } from "@/lib/driveMedia";
 import Link from "next/link";
 import { fetchWithSessionCache } from "@/lib/clientCache";
 import { topicCounts } from "@/lib/topics";
@@ -328,6 +328,7 @@ export default function ProjectsClient() {
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={featuredImg}
+                              {...coverFallback(featuredProject.gDriveImage)}
                               alt=""
                               aria-hidden="true"
                               className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-25 dark:opacity-15 scale-110 pointer-events-none select-none"
@@ -337,6 +338,7 @@ export default function ProjectsClient() {
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
                                 src={featuredImg}
+                                {...coverFallback(featuredProject.gDriveImage)}
                                 alt={featuredProject.title}
                                 className="w-full h-full object-contain rounded-xl drop-shadow-md group-hover:scale-[1.02] transition-transform duration-500 ease-out select-none"
                               />
@@ -441,6 +443,7 @@ export default function ProjectsClient() {
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={displayImage}
+                              {...coverFallback(project.gDriveImage)}
                               alt=""
                               aria-hidden="true"
                               className="absolute inset-0 w-full h-full object-cover blur-xl opacity-20 dark:opacity-10 scale-110 pointer-events-none select-none"
@@ -450,6 +453,7 @@ export default function ProjectsClient() {
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
                                 src={displayImage}
+                                {...coverFallback(project.gDriveImage)}
                                 alt={project.title}
                                 className="w-full h-full object-contain drop-shadow-sm group-hover:scale-[1.02] transition-transform duration-500 ease-out select-none"
                               />

@@ -80,7 +80,7 @@ test("home editor: a photo is cropped before saving, and a failed upload is repo
 test("home editor: a GIF skips the cropper", async ({ page, admin }) => {
   await open(page, admin);
   await page.locator("input[type=file][accept*='image']").setInputFiles({ name: "a.gif", mimeType: "image/gif", buffer: PNG });
-  await expect(page.getByRole("img", { name: "Preview" })).toHaveAttribute("src", /#gif$/);
+  await expect(page.getByRole("img", { name: "Preview" })).toHaveAttribute("src", /^blob:/); // shown as it is
   await expect(page.getByRole("heading", { name: "Crop Profile Photo" })).toHaveCount(0);
 });
 

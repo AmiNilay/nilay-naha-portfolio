@@ -34,11 +34,11 @@ const STEPS = [
 ] as const;
 
 /** Headline metrics as compact stat tiles (also reused on project cards). */
-function MetricTiles({ metrics, limit }: { metrics?: ProjectMetric[]; limit?: number }) {
-  const list = (metrics || []).filter((m) => m.label && m.value).slice(0, limit);
+function MetricTiles({ metrics }: { metrics?: ProjectMetric[] }) {
+  const list = (metrics || []).filter((m) => m.label && m.value);
   if (!list.length) return null;
   return (
-    <div className={`grid gap-3 ${limit && limit <= 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"}`}>
+    <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
       {list.map((m, i) => (
         <div
           key={i}

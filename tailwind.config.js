@@ -41,8 +41,6 @@ module.exports = {
         },
       },
       boxShadow: {
-        'cta': '0 4px 14px 0 rgba(15, 118, 110, 0.35)',
-        'cta-dark': '0 4px 14px 0 rgba(245, 158, 11, 0.35)',
       },
       typography: ({ theme }) => ({
         DEFAULT: {

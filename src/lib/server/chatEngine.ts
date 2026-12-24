@@ -294,7 +294,6 @@ function detectIntents(raw: string, tokens: string[]) {
 }
 
 // ── Answer builders ───────────────────────────────────────────────────────────
-const firstName = (kb: Knowledge) => NAME;
 
 function currentExperience(kb: Knowledge) {
   const exp: any[] = kb.about.experience || [];

@@ -27,7 +27,7 @@
    - [Backend REST API Route Handlers (`src/app/api/`)](#backend-rest-api-route-handlers-srcappapi)
    - [UI & Layout Component Library (`src/components/`)](#ui--layout-component-library-srccomponents)
    - [Core Utilities & Libraries (`src/lib/`)](#core-utilities--libraries-srclib)
-   - [Data Models (`src/models/` & `src/lib/models/`)](#data-models-srcmodels--srclibmodels)
+   - [Data Models (`src/models/`)](#data-models-srcmodels)
 5. [Technical Pitfalls & Agent Gotchas](#technical-pitfalls--agent-gotchas)
 6. [Change Log](#change-log)
 
@@ -437,7 +437,6 @@ my-portfolio/
 
 | File | Purpose & Logic |
 | :--- | :--- |
-| [`auth.ts`](file:///e:/my-portfolio/src/lib/auth.ts) | Helper function `isAuthenticated(req)` checking the `x-admin-secret` header against `process.env.ADMIN_SECRET`. |
 | [`clientCache.ts`](file:///e:/my-portfolio/src/lib/clientCache.ts) | In-memory and session storage cache providing instant 0ms data access across in-tab page transitions without redundant network roundtrips. Resets automatically on new tabs or tab close. |
 | [`publicData.ts`](file:///e:/my-portfolio/src/lib/server/publicData.ts) | Server-only `getHeroData()` (React `cache`) returning the same JSON shape as `/api/hero`. |
 | [`revalidate.ts`](file:///e:/my-portfolio/src/lib/server/revalidate.ts) | `revalidatePublicPages()` — purges ISR-cached public pages and the `public-data` cache tag after CMS edits. |
@@ -445,21 +444,17 @@ my-portfolio/
 | [`topics.ts`](file:///e:/my-portfolio/src/lib/topics.ts) | Shared blog/project topic taxonomy (`TOPICS`) + helpers; public filter tabs only offer these. Admin picks them via `TopicChips`. |
 | [`useIdleReady.ts`](file:///e:/my-portfolio/src/hooks/useIdleReady.ts) | `useIdleReady()` — true once the page has loaded and the browser is idle; gates heavy WebGL effects. |
 | [`connectToDB.ts`](file:///e:/my-portfolio/src/lib/server/connectToDB.ts) | **Active Mongoose connector.** Configures Google/Cloudflare DNS servers, manages cached connection pool, and connects to the `portfolio` database. |
-| [`db.ts`](file:///e:/my-portfolio/src/lib/db.ts) | Legacy database connection utility (kept for backward compatibility; prefer `connectToDB.ts`). |
 | [`githubUpload.ts`](file:///e:/my-portfolio/src/lib/server/githubUpload.ts) | GitHub REST API integration for uploading binary files (`uploadToGithub`) and deleting files (`deleteFromGithub`). |
 | [`markdownProcessor.ts`](file:///e:/my-portfolio/src/lib/server/markdownProcessor.ts) | Unified / Remark / Rehype pipeline converting raw markdown to sanitized HTML with KaTeX math and automatic heading IDs. |
 | [`skillData.ts`](file:///e:/my-portfolio/src/lib/skillData.ts) | Master taxonomy of technical skills categorized into AI/ML, Backend, Databases, and DevOps with React Icons and brand colors. |
 | [`utils.ts`](file:///e:/my-portfolio/src/lib/utils.ts) | `cn(...)` (`clsx` + `tailwind-merge`), `safeUrl()` (only http(s)/mailto/tel/relative links — use for every CMS link). |
 | [`sessionKeys.ts`](file:///e:/my-portfolio/src/lib/sessionKeys.ts) | sessionStorage keys shared between routes (e.g. `TAILORED_JD_KEY`: /match → /resume/tailored). |
-| [`models/Admin.ts`](file:///e:/my-portfolio/src/lib/models/Admin.ts) | Legacy/duplicate schema for Admin credentials. |
-| [`models/Blog.ts`](file:///e:/my-portfolio/src/lib/models/Blog.ts) | Legacy/duplicate schema for Blog. |
-| [`models/Project.ts`](file:///e:/my-portfolio/src/lib/models/Project.ts) | Legacy/duplicate schema for Project. |
 
 ---
 
-### Data Models (`src/models/` & `src/lib/models/`)
+### Data Models (`src/models/`)
 
-> **IMPORTANT:** Always import active models from `@/models/*`. The models inside `src/lib/models/*` are legacy definitions.
+> **IMPORTANT:** Always import active models from `@/models/*`.
 
 | Model File | Collection | Fields & Schema Summary |
 | :--- | :--- | :--- |
@@ -529,6 +524,7 @@ my-portfolio/
 | 2026-10-22 10:34 | Security hardening (signed sessions, login throttle, rate limits everywhere, CSRF same-origin, CSP + headers, Mongo sanitising, audit log), drafts hidden site-wide, content protection on, chat insights, GitHub activity, book-a-call, interactive demos, Claude-style chat UI with procedural 3D avatar, 15 duplicate/unused files removed. |
 | 2026-10-22 10:21 | Rich HTML/CSS content + Drive image/GIF/video embeds everywhere (AI_CONTENT_PROMPT.md), admin always light, separate Home/About media with GIF/video, Drive URL fixes (incl. blog API), automatic deploy-time "Last updated", setup checklist in STANDOUT_FEATURES.md. |
 | 2026-10-22 10:11 | Public read-only MCP, job match, tailored résumé, on-device smart search, /ai page, chatbot voice + 9 languages, realistic 3D avatar, project case studies & evals, education photo/location/LinkedIn, 172-skill catalog, auto-scrolling hero tech marquee with admin speed, hero responsive fix. |
+| 2026-12-24 17:00 | Screen-by-screen audit fixes: admin editors, public screens, search, chat; dead code removed. |
 | 2026-10-22 09:50 | Admin MCP server (`/api/mcp`); AI-crawler rules in robots.txt; Instagram social link; 3D-style chatbot avatar; chatbot auto-navigation and non-repeating follow-ups; home slider keeps section/scroll on reload; ghost cursor moved behind content (z-index -1); urgent-contact copy (email/LinkedIn) replaces the 24 h reply promise; admin pages network-only in the service worker; client cache 60 s expiry. |
 | 2026-10-22 03:27 | Social preview image fix, Person JSON-LD, `/llms.txt`. |
 | 2026-10-22 03:21 | Human avatar assistant with emotions, sounds and Claude-style chat UI. |

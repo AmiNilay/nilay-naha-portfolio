@@ -541,5 +541,3 @@ export const GhostCursor: React.FC<GhostCursorProps> = ({
     />
   );
 };
-
-export default GhostCursor;

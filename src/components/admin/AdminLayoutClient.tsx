@@ -4,7 +4,7 @@ import { useLayoutEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import AdminSidebar from "./AdminSidebar";
-import { Menu, ExternalLink, Sparkles } from "lucide-react";
+import { Menu, ExternalLink } from "lucide-react";
 
 export default function AdminLayoutClient({
   children,

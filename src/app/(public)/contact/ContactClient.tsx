@@ -42,7 +42,6 @@ export default function ContactClient() {
     github: "https://github.com/AmiNilay",
     linkedin: "https://www.linkedin.com/in/nilay-naha/",
     location: "Siliguri, India",
-    timezone: "IST (UTC+5:30)",
   });
   // Cal.com / Calendly link from Admin → Home; the "Book a call" card only renders when set.
   const [bookingUrl, setBookingUrl] = useState("");

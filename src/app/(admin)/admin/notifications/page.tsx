@@ -5,7 +5,6 @@ import {
   Send,
   Users,
   Loader2,
-  BellRing,
   Link as LinkIcon,
   Sparkles,
   Smartphone,

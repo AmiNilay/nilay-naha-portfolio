@@ -26,10 +26,6 @@ import {
   saveLangPref,
 } from "@/components/chatbot/language";
 
-/** Emotions the chat engine / widget can request (drive sounds and copy). */
-type AvatarEmotion =
-  | "neutral" | "happy" | "excited" | "thinking" | "confused" | "sad" | "surprised" | "sleepy" | "annoyed";
-
 const NO_TRANSLATION_NOTE =
   "Replying in English — translation runs on-device and needs a recent Chrome or Edge browser.";
 
@@ -117,7 +113,6 @@ const WELCOME: Message = {
 // iOS Safari throws on it at parse time, which would break the whole chatbot).
 // Built with RegExp() because tsconfig targets ES5, which rejects the `u` flag in literals.
 const RESUME_PATTERN = new RegExp(String.raw`(?:^|[^\p{L}\p{N}_])(r[eé]sum[eé]|cv|curriculum vitae)(?=$|[^\p{L}\p{N}_])`, "iu");
-const IDLE_SLEEP_MS = 45_000;
 
 // Offline fallback only: simple keyword overlap against the curated rules.
 function localRuleAnswer(question: string, rules: Rule[]) {
@@ -182,7 +177,6 @@ export default function Chatbot() {
   const [messages, setMessages] = useState<Message[]>([WELCOME]);
   const [input, setInput] = useState("");
   const [waiting, setWaiting] = useState(false);
-  const [emotion, setEmotion] = useState<AvatarEmotion>("neutral");
   const [soundOn, setSoundOn] = useState(false);
   const [teaser, setTeaser] = useState(0);
   const [teaserDismissed, setTeaserDismissed] = useState(false);
@@ -201,25 +195,8 @@ export default function Chatbot() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const emotionTimer = useRef<ReturnType<typeof setTimeout>>();
-  const idleTimer = useRef<ReturnType<typeof setTimeout>>();
-  const clicks = useRef<number[]>([]);
   const dragged = useRef(false);
   const dragBounds = useRef<HTMLDivElement>(null);
-
-  const feel = useCallback((next: AvatarEmotion, holdMs = 3500, sound?: SoundName) => {
-    clearTimeout(emotionTimer.current);
-    setEmotion(next);
-    if (sound) playSound(sound);
-    if (holdMs > 0) emotionTimer.current = setTimeout(() => setEmotion("neutral"), holdMs);
-  }, []);
-
-  // Sleepy when ignored for a while (only while closed).
-  const resetIdle = useCallback(() => {
-    clearTimeout(idleTimer.current);
-    setEmotion((e) => (e === "sleepy" ? "neutral" : e));
-    idleTimer.current = setTimeout(() => setEmotion((e) => (e === "neutral" ? "sleepy" : e)), IDLE_SLEEP_MS);
-  }, []);
 
   useEffect(() => {
     setSoundOn(isSoundEnabled());
@@ -229,16 +206,7 @@ export default function Chatbot() {
     fetchWithSessionCache<any>("hero_data", "/api/hero")
       .then((h) => setResumeUrl(h?.resumeUrl || (h?.gDriveResume ? toDriveView(h.gDriveResume) : "")))
       .catch(() => {});
-    resetIdle();
-    window.addEventListener("pointerdown", resetIdle, { passive: true });
-    window.addEventListener("keydown", resetIdle);
-    return () => {
-      window.removeEventListener("pointerdown", resetIdle);
-      window.removeEventListener("keydown", resetIdle);
-      clearTimeout(idleTimer.current);
-      clearTimeout(emotionTimer.current);
-    };
-  }, [resetIdle]);
+  }, []);
 
   useEffect(() => {
     if (isOpen || teaserDismissed) return;
@@ -282,9 +250,7 @@ export default function Chatbot() {
   const open = () => {
     setIsOpen(true);
     setTeaserDismissed(true);
-    feel("surprised", 900, "open");
-    setTimeout(() => setEmotion((e) => (e === "surprised" ? "happy" : e)), 900);
-    setTimeout(() => setEmotion((e) => (e === "happy" ? "neutral" : e)), 3200);
+    playSound("open");
   };
 
   const close = () => {
@@ -310,13 +276,6 @@ export default function Chatbot() {
 
   const onLauncherClick = () => {
     if (dragged.current) return;
-    const now = Date.now();
-    clicks.current = [...clicks.current.filter((t) => now - t < 1200), now];
-    if (clicks.current.length >= 5) {
-      clicks.current = [];
-      feel("annoyed", 2500, "confused");
-      return;
-    }
     if (isOpen) close();
     else open();
   };
@@ -335,7 +294,6 @@ export default function Chatbot() {
     setInput("");
     setWaiting(true);
     playSound("send");
-    feel("thinking", 0);
     const minDelay = new Promise((r) => setTimeout(r, 450));
 
     // Non-English questions are translated on-device to English, and answers back.
@@ -379,7 +337,7 @@ export default function Chatbot() {
         resumeUrl: uploaded || "/resume/tailored",
         quickReplies: ["How can I contact him?", "What projects has he built?"],
       });
-      feel("happy", 3500, "happy");
+      playSound("happy");
       return;
     }
 
@@ -415,8 +373,8 @@ export default function Chatbot() {
           closeIfCovering();
         }, 1200);
       // "Not on the portfolio" answers read as apologetic, not puzzled.
-      const mood: AvatarEmotion = data.emotion === "confused" ? "sad" : data.emotion || "happy";
-      feel(mood, 4000, mood === "thinking" ? "receive" : (mood as SoundName));
+      const mood = data.emotion === "confused" ? "sad" : data.emotion || "happy";
+      playSound((mood === "thinking" ? "receive" : mood) as SoundName);
     } catch {
       // Offline / server error: answer from curated rules if possible.
       let pool = rules;
@@ -432,13 +390,13 @@ export default function Chatbot() {
       const rule = localRuleAnswer(text, pool);
       if (rule) {
         addBot({ content: rule.answer, links: rule.links, quickReplies: rule.quickReplies });
-        feel("happy", 3500, "receive");
+        playSound("receive");
       } else {
         addBot({
           content: "Sorry — I'm having trouble connecting right now. Please try again in a moment, or reach Nilay through the contact page.",
           links: [{ label: "Contact page", url: "/contact" }],
         });
-        feel("sad", 4000, "sad");
+        playSound("sad");
       }
     }
   };
@@ -452,7 +410,7 @@ export default function Chatbot() {
     dropRecording();
     setMessages([WELCOME]);
     contextRef.current = undefined;
-    feel("happy", 1500, "receive");
+    playSound("receive");
   };
 
   const toggleSpeak = () => {
@@ -492,13 +450,11 @@ export default function Chatbot() {
     rec.onend = () => {
       if (recognitionRef.current !== rec) return;
       setListening(false);
-      setEmotion((e) => (e === "surprised" ? "neutral" : e));
       if (finalText.trim()) send(finalText);
     };
     rec.onerror = () => setListening(false);
     recognitionRef.current = rec;
     setListening(true);
-    feel("surprised", 0);
     try {
       rec.start();
     } catch {
@@ -560,7 +516,6 @@ export default function Chatbot() {
         <motion.button
           onClick={onLauncherClick}
          
-          onHoverStart={() => !isOpen && emotion !== "thinking" && feel("happy", 1800)}
           whileHover={reduceMotion ? undefined : { scale: 1.06, y: -2 }}
           whileTap={reduceMotion ? undefined : { scale: 0.94 }}
           aria-label={isOpen ? "Close chat assistant" : "Open chat assistant"}

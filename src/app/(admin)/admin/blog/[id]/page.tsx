@@ -7,8 +7,8 @@ import { useRouter, useParams } from "next/navigation";
 import { 
   ArrowLeft, Save, Loader2, Upload, Calendar, Eye, Wand2, 
   X, Maximize2, Minimize2, ChevronDown, ChevronUp, Clock, FileText,
-  Table as TableIcon, Code, Link as LinkIcon, Sparkles, Globe, 
-  CheckCircle2, AlertCircle, Share2
+  Table as TableIcon, Code, Link as LinkIcon, Sparkles, 
+  CheckCircle2, Share2
 } from "lucide-react";
 import Link from "next/link";
 import Toast from "@/components/ui/Toast";

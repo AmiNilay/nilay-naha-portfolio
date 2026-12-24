@@ -2,14 +2,14 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { coverFallback, projectImageUrl } from "@/lib/driveMedia";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, Github, ExternalLink, 
-  Loader2, Download, Calendar, Share2, Twitter, Linkedin, 
+  Download, Calendar, Twitter, Linkedin, 
   Copy, Check, Layers, AlertTriangle, RefreshCw, Maximize2, 
-  Minimize2, Monitor, Sparkles, BookOpen, Clock, FileCode,
-  ShieldCheck, CheckCircle2, ChevronRight
+  Minimize2, Sparkles, BookOpen, 
+  CheckCircle2, ChevronRight
 } from "lucide-react";
 import Toast from "@/components/ui/Toast";
 import ReadingProgress from "@/components/blog/ReadingProgress";
@@ -80,7 +80,6 @@ interface ProjectDetailsClientProps {
 
 export default function ProjectDetailsClient({ initialData = null }: ProjectDetailsClientProps) {
   const params = useParams();
-  const router = useRouter();
   const slug = params?.slug as string;
 
   const [project, setProject] = useState<Project | null>(initialData?.project || null);

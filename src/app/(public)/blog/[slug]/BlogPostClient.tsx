@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { plainText } from "@/lib/content";
 import { driveImageUrl } from "@/lib/driveMedia";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -20,7 +20,6 @@ import {
   ArrowUp,
   ArrowUpRight,
   BookOpen,
-  User,
 } from "lucide-react";
 import ReadingProgress from "@/components/blog/ReadingProgress";
 import TableOfContents from "@/components/blog/TableOfContents";
@@ -65,7 +64,6 @@ interface BlogPostClientProps {
 
 export default function BlogPostClient({ initialPost = null, initialHeroAuthor = null }: BlogPostClientProps) {
   const params = useParams();
-  const router = useRouter();
 
   const [post, setPost] = useState<BlogPost | null>(initialPost);
   const [linkedProject, setLinkedProject] = useState<LinkedProject | null>(null);

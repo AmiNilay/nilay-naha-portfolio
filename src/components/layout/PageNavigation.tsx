@@ -137,7 +137,7 @@ export default function PageNavigation() {
     <>
       {/* GLOBAL ONBOARDING HINT */}
       <div 
-        className={`fixed bottom-10 left-1/2 -translate-x-1/2 z-[100] transition-all duration-700 ease-out pointer-events-none ${
+        className={`fixed top-24 md:top-auto md:bottom-10 left-1/2 -translate-x-1/2 z-[100] transition-all duration-700 ease-out pointer-events-none ${
           showGlobalHint ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
         }`}
       >

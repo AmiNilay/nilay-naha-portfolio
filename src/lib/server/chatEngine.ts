@@ -582,10 +582,20 @@ function findEntity(kb: Knowledge, raw: string) {
   return null;
 }
 
+// Other spellings people type, mapped onto the form words() produces for the listed skill.
+const SKILL_ALIASES: Record<string, string> = {
+  node: "nodejs", reactjs: "react", vuejs: "vue", expressjs: "express", golang: "go",
+  postgres: "postgresql", mongo: "mongodb", js: "javascript", ts: "typescript",
+};
+
+// Compare as space-separated words so multi-word names ("Claude Code") match
+// whole words only ("C" must not match inside "React").
+const words = (s: string) => {
+  const list = s.toLowerCase().replace(/\.(?=[a-z])/g, "").replace(/[^a-z0-9+#]+/g, " ").trim().split(" ");
+  return ` ${list.map((w) => SKILL_ALIASES[w] || w).join(" ")} `;
+};
+
 function skillQuestion(kb: Knowledge, raw: string): ChatReply | null {
-  // Compare as space-separated words so multi-word names ("Claude Code") match
-  // whole words only ("C" must not match inside "React").
-  const words = (s: string) => ` ${s.toLowerCase().replace(/\.(?=[a-z])/g, "").replace(/[^a-z0-9+#]+/g, " ").trim()} `;
   const haystack = words(raw);
   const skills: string[] = kb.about.skills || [];
   const skill = skills
@@ -593,9 +603,12 @@ function skillQuestion(kb: Knowledge, raw: string): ChatReply | null {
     .filter(({ key }) => key.trim().length >= 1 && haystack.includes(key))
     .sort((a, b) => b.key.length - a.key.length)[0];
   if (!skill) return null;
-  const used = kb.projects.filter((p) =>
-    [...projectTech(p), stripHtml(p.description)].join(" ").toLowerCase().includes(skill.name.toLowerCase().split(/[ /(]/)[0])
-  );
+  // Whole words only ("Java" is not "JavaScript"). Very short names (C, R, Go) are
+  // also everyday text, so they count only when listed in the project's tech.
+  const used = kb.projects.filter((p) => {
+    const tech = projectTech(p).join(" , ");
+    return words(skill.key.trim().length <= 2 ? tech : `${tech} ${stripHtml(p.description)}`).includes(skill.key);
+  });
   return {
     reply: `Yes — **${skill.name}** is part of ${NAME}'s stack.${used.length ? ` He has used it in ${listJoin(used.slice(0, 3).map((p) => `**${p.title}**`))}.` : ""}`,
     links: used.slice(0, 2).map((p) => ({ label: p.title, url: `/projects/${p.slug}` })),

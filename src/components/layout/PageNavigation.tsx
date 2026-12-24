@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { ChevronLeft, ChevronRight, MoveHorizontal } from "lucide-react";
+import { startsInHorizontalScroller } from "@/lib/utils";
 
 const pages = ["/", "/projects", "/blog", "/about", "/contact"];
 
@@ -79,6 +80,11 @@ export default function PageNavigation() {
 
     // --- TOUCH ---
     const handleTouchStart = (e: TouchEvent) => {
+      // A swipe on a sideways-scrolling row or code block scrolls it, not the page.
+      if (startsInHorizontalScroller(e.target)) {
+        touchStart.current = null;
+        return;
+      }
       touchStart.current = {
         x: e.changedTouches[0].screenX,
         y: e.changedTouches[0].screenY,

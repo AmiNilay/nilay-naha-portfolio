@@ -25,3 +25,16 @@ export function safeUrl(value: unknown): string {
   if (!/^[^/]*:/.test(compact) && /^[\w-]+(\.[\w-]+)+(\/|$)/.test(compact)) return `https://${url}`;
   return "";
 }
+
+/**
+ * True if a touch began inside something that scrolls sideways (filter row, code
+ * block), so it must not count as a page swipe. Stops at the home slide itself.
+ */
+export function startsInHorizontalScroller(target: EventTarget | null): boolean {
+  let el = target instanceof Element ? target : null;
+  while (el && el !== document.body && !el.hasAttribute("data-slide")) {
+    if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+    el = el.parentElement;
+  }
+  return false;
+}

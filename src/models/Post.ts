@@ -15,6 +15,10 @@ const PostSchema = new Schema(
     readTime: String,
     publishDate: { type: Date, default: Date.now }, // Sort key for lists; set from the admin editor
     views: { type: Number, default: 0 },
+    // SEO overrides from the editor; empty means "use the post's own title/excerpt".
+    metaTitle: { type: String, default: "" },
+    metaDescription: { type: String, default: "" },
+    canonicalUrl: { type: String, default: "" },
     relatedProject: { type: String, default: "" }, // ✅ NEW: Link to a Project
   },
   { timestamps: true }

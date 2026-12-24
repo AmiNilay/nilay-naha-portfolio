@@ -62,7 +62,9 @@ export async function generateMetadata({
     };
   }
 
+  const title = post.metaTitle || post.title;
   const description =
+    post.metaDescription ||
     post.excerpt ||
     (post.content
       ? post.content.replace(/<[^>]+>/g, "").slice(0, 155)
@@ -71,10 +73,11 @@ export async function generateMetadata({
   const coverUrl = driveImageUrl(post.coverImage || post.gDriveImage, 1200) || "/og-image.png";
 
   return {
-    title: `${post.title} | Nilay Naha`,
+    title: `${title} | Nilay Naha`,
     description,
+    alternates: { canonical: post.canonicalUrl || `/blog/${params.slug}` },
     openGraph: {
-      title: post.title,
+      title,
       description,
       type: "article",
       url: `/blog/${params.slug}`,
@@ -90,7 +93,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
+      title,
       description,
       images: [coverUrl],
     },

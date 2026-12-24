@@ -20,6 +20,17 @@ const formatGDriveUrl = (url: string | null) => (url ? driveImageUrl(url) : "");
 const parseTags = (raw: FormDataEntryValue | null) =>
   typeof raw === "string" ? raw.split(",").map((t) => t.trim()).filter(Boolean) : [];
 
+// Editor's SEO fields; only the ones present in the form, so they can be cleared.
+const seoFields = (formData: FormData) => {
+  const out: Record<string, string> = {};
+  for (const key of ["metaTitle", "metaDescription", "canonicalUrl"] as const) {
+    const v = formData.get(key);
+    if (typeof v === "string") out[key] = v.trim();
+  }
+  if (out.canonicalUrl && !/^https?:\/\//i.test(out.canonicalUrl)) out.canonicalUrl = "";
+  return out;
+};
+
 // Public post list, served from the data cache. Omits the full article body —
 // list views only need the card fields (fetch ?slug= / ?id= for content).
 const getPublicPosts = cachedPublic("posts", async () => {
@@ -100,6 +111,7 @@ export async function POST(req: Request) {
       tags: parseTags(formData.get("tags")),
       publishDate: publishDate ? new Date(publishDate) : new Date(),
       readTime: Math.ceil(content.split(/\s+/).length / 200) || 5,
+      ...seoFields(formData),
     });
 
     revalidatePublicPages();
@@ -134,6 +146,7 @@ export async function PUT(req: Request) {
     if (formData.has("published")) post.published = formData.get("published") === "true";
     if (formData.has("featured")) post.featured = formData.get("featured") === "true";
     if (formData.has("tags")) post.tags = parseTags(formData.get("tags"));
+    post.set(seoFields(formData));
 
     const gDriveImage = formData.get("gDriveImage") as string;
     if (gDriveImage !== null) post.gDriveImage = formatGDriveUrl(gDriveImage);

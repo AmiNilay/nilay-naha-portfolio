@@ -55,6 +55,7 @@ const POST_FORM = {
   excerpt: { type: "string" }, content: { type: "string", description: "Markdown/HTML + media lines" },
   category: { type: "string" }, tags: { type: "string" }, published: { type: "string", enum: ["true", "false"] },
   readTime: { type: "string" }, gDriveImage: { type: "string" }, relatedProject: { type: "string" },
+  metaTitle: { type: "string" }, metaDescription: { type: "string" }, canonicalUrl: { type: "string", description: "http(s) URL" },
   image: { type: "string", format: "binary" },
 };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { projectImageUrl } from "@/lib/driveMedia";
+import { coverFallback, projectImageUrl } from "@/lib/driveMedia";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -573,6 +573,7 @@ export default function ProjectDetailsClient({ initialData = null }: ProjectDeta
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={displayImage}
+                      {...coverFallback(project.gDriveImage)}
                       alt=""
                       aria-hidden="true"
                       className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-20 dark:opacity-10 scale-110 pointer-events-none select-none"
@@ -582,6 +583,7 @@ export default function ProjectDetailsClient({ initialData = null }: ProjectDeta
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={displayImage}
+                        {...coverFallback(project.gDriveImage)}
                         alt={project.title}
                         className="w-full h-full object-contain rounded-xl drop-shadow-2xl select-none"
                         onContextMenu={(e) => e.preventDefault()}

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:chatbot": "node scripts/test-chatbot.js"
   },
   "dependencies": {
     "@types/three": "^0.160.0",

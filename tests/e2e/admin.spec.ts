@@ -30,6 +30,9 @@ test("bug 10: the same photo can be picked again after cancelling the crop", asy
   await expect(page.getByRole("button", { name: /Upload Photo|Change Photo/ })).toBeVisible();
   await input.setInputFiles(photo);
   await expect(cropper).toBeVisible();
+  // A browser only reports a repeat pick if the field was emptied. (setInputFiles
+  // fires "change" regardless, so the second pick alone would prove nothing.)
+  await expect(input).toHaveValue("");
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(cropper).toHaveCount(0);
   await input.setInputFiles(photo);

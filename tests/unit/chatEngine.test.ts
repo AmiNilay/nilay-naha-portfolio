@@ -1,23 +1,12 @@
-/**
- * Question-and-answer checks for the portfolio assistant, run on made-up CMS
- * data (no database): `npm run test:chatbot`.
- */
-const fs = require("fs");
-const path = require("path");
-const ts = require("typescript");
+import { describe, expect, it, vi } from "vitest";
+import { answerQuestion } from "@/lib/server/chatEngine";
 
-const SRC = path.join(__dirname, "..", "src");
-
-function load(file, stubs) {
-  const js = ts.transpileModule(fs.readFileSync(path.join(SRC, file), "utf8"), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
-  }).outputText;
-  const mod = { exports: {} };
-  new Function("require", "module", "exports", js)((name) => stubs[name] || {}, mod, mod.exports);
-  return mod.exports;
-}
-
-const data = {
+/** Question-and-answer checks for the portfolio assistant on made-up CMS data. */
+const { model } = vi.hoisted(() => {
+  const query = (value: unknown): any => ({ lean: async () => value, sort: () => query(value) });
+  return { model: (value: unknown) => ({ default: { find: () => query(value), findOne: () => query(value) } }) };
+});
+const data = vi.hoisted(() => ({
   Hero: { socialEmail: "a@example.com", socialGithub: "https://github.com/x", socialLinkedin: "https://linkedin.com/x" },
   About: {
     location: "Siliguri",
@@ -36,24 +25,19 @@ const data = {
   Post: [{ slug: "p1", title: "Scaling APIs", excerpt: "Notes on scaling.", published: true }],
   Testimonial: [],
   Chatbot: [],
-};
+}));
 
-const query = (value) => ({ lean: async () => value, sort: () => query(value) });
-const model = (value) => ({ __esModule: true, default: { find: () => query(value), findOne: () => query(value) } });
-
-const skillNames = [...fs.readFileSync(path.join(SRC, "lib/skillData.ts"), "utf8").matchAll(/\{ name: "([^"]+)"/g)];
-const stubs = {
-  "@/lib/skillData": { ALL_SKILLS: skillNames.map((m) => ({ name: m[1] })) },
-  "@/lib/server/chatScope": load("lib/server/chatScope.ts", {}),
-  "@/lib/server/connectToDB": { connectToDB: async () => {} },
-  "@/lib/server/visibility": { isPublicPost: () => true, isPublicProject: () => true },
-};
-for (const [name, value] of Object.entries(data)) stubs[`@/models/${name}`] = model(value);
-const { answerQuestion } = load("lib/server/chatEngine.ts", stubs);
+vi.mock("@/lib/server/connectToDB", () => ({ connectToDB: async () => {} }));
+vi.mock("@/models/Hero", () => model(data.Hero));
+vi.mock("@/models/About", () => model(data.About));
+vi.mock("@/models/Project", () => model(data.Project));
+vi.mock("@/models/Post", () => model(data.Post));
+vi.mock("@/models/Testimonial", () => model(data.Testimonial));
+vi.mock("@/models/Chatbot", () => model(data.Chatbot));
 
 // [question, expected in the reply, previous context]
 const OFF = /can't help with|outside what I can help|don't write code/;
-const CASES = [
+const CASES: [string, RegExp, string?][] = [
   // Unrelated: declined
   ["What's the weather today?", OFF],
   ["What's the weather like? I like it", OFF, "project:speed"],
@@ -86,14 +70,8 @@ const CASES = [
   ["Is he a fresher?", /Acme Labs/],
 ];
 
-(async () => {
-  let failed = 0;
-  for (const [question, expected, context] of CASES) {
-    const { reply } = await answerQuestion(question, context);
-    if (expected.test(reply)) continue;
-    failed += 1;
-    console.log(`FAIL ${question}\n     expected ${expected}\n     got: ${reply.replace(/\n+/g, " | ").slice(0, 200)}`);
-  }
-  console.log(`${CASES.length - failed}/${CASES.length} passed`);
-  process.exit(failed ? 1 : 0);
-})();
+describe("portfolio assistant", () => {
+  it.each(CASES)("%s", async (question, expected, context) => {
+    expect((await answerQuestion(question, context)).reply).toMatch(expected);
+  });
+});

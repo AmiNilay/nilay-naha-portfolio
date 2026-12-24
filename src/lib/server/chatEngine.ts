@@ -52,7 +52,7 @@ const SYNONYMS: Record<string, string> = {
   employment: "work", employer: "company", companies: "company", firm: "company", internship: "intern",
   internships: "intern", projects: "project", portfolio: "project", built: "build", made: "build",
   created: "build", apps: "app", articles: "blog", article: "blog", posts: "blog", post: "blog", writing: "blog",
-  stack: "skill", skills: "skill", tech: "skill", technologies: "skill", technology: "skill", tools: "tool",
+  written: "blog", wrote: "blog", stack: "skill", skills: "skill", tech: "skill", technologies: "skill", technology: "skill", tools: "tool",
   languages: "language", reach: "contact", email: "contact", mail: "contact", phone: "contact", hire: "hire",
   hiring: "hire", recommendation: "testimonial", recommendations: "testimonial", reviews: "testimonial",
   testimonials: "testimonial", certificates: "certification", certificate: "certification",
@@ -473,7 +473,7 @@ const INTENT_ANSWERS: Partial<Record<IntentName, (kb: Knowledge) => ChatReply | 
     return {
       reply: `${status}${cur ? `He's currently a ${cur.role} at ${cur.company.trim().replace(/\.$/, "")}, and is open to discussing new opportunities. ` : ""}The quickest way to start a conversation is the contact page.`,
       links: [...contactLinks(kb).slice(0, 2), { label: "Match him to your job", url: "/match" }],
-      quickReplies: ["What roles is he looking for?", "Can I see his resume?"],
+      quickReplies: ["What's his tech stack?", "Can I see his resume?"],
       context: "availability",
       emotion: "happy",
     };
@@ -623,8 +623,11 @@ function skillQuestion(kb: Knowledge, raw: string): ChatReply | null {
   };
 }
 
+// "more" / "that" / "it" also appear in new questions; these show the topic changed.
+const NEW_TOPIC = /\b(other|another|projects|articles|posts|experience|contact|reach|education|study|certifications?|available|availability|location|based|resume|cv|github|linkedin)\b/i;
+
 function followUp(kb: Knowledge, context: string | undefined, raw: string): ChatReply | null {
-  if (!context || !/\b(more|detail|details|elaborate|explain|expand|that|it|this one|tell me more|go on)\b/i.test(raw)) return null;
+  if (!context || NEW_TOPIC.test(raw) || !/\b(more|detail|details|elaborate|explain|expand|that|it|this one|tell me more|go on)\b/i.test(raw)) return null;
   const [type, slug] = context.split(":");
   if (type === "project") {
     const p = kb.projects.find((x) => x.slug === slug);
@@ -647,8 +650,10 @@ export async function answerQuestion(question: string, context?: string): Promis
   const intents = detectIntents(raw, tokens);
   const top = intents[0]?.[0];
 
-  // 1. Pure small talk.
-  if (top && ["greeting", "thanks", "farewell"].includes(top) && tokens.length <= 3) {
+  // 1. Pure small talk: every meaningful word is a greeting/thanks/bye, so
+  // "cool, how do I contact him?" is still answered.
+  const smallTalk = [...INTENT_KEYWORDS.greeting, ...INTENT_KEYWORDS.thanks, ...INTENT_KEYWORDS.farewell, "much", "good", "nice", "there", "ok", "okay"].map(stem);
+  if (top && ["greeting", "thanks", "farewell"].includes(top) && tokens.every((t) => smallTalk.includes(t))) {
     return INTENT_ANSWERS[top]!(kb)!;
   }
 
@@ -698,6 +703,11 @@ export async function answerQuestion(question: string, context?: string): Promis
   const ruleIsMoreSpecific = Boolean(bestRule && bestRule.score >= 1.25 && bestRule.specific);
 
   const liveIntent = intents.find(([name, s]) => LIVE_PRIORITY.includes(name) && s >= 1)?.[0];
+
+  // "Is he currently open to roles?" is about availability, not the job history.
+  if (!ruleIsMoreSpecific && /\b(availab\w*|open to|opportunit\w*|notice period|he looking for|(can|could) (he|you) (start|join))\b/i.test(raw)) {
+    return INTENT_ANSWERS.availability!(kb)!;
+  }
 
   // "speed test app", "the password one": descriptive words → the matching project.
   if (liveIntent === "projects") {

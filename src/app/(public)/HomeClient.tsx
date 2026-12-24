@@ -124,7 +124,7 @@ export default function HomeClient({ initialHero = null }: { initialHero?: Recor
     return () => window.removeEventListener("portfolio-navigate-slide", handleCustomNav);
   }, [currentSlide, totalSlides]);
 
-  // ── Touch navigation — with ghost-swipe thresholds from CLAUDE.md ───────
+  // ── Touch navigation — with ghost-swipe thresholds from AGENTS.md ───────
   const handleTouchStart = (e: React.TouchEvent) => {
     // A swipe on a sideways-scrolling row or code block scrolls it, not the slide.
     if (startsInHorizontalScroller(e.target)) {
@@ -145,7 +145,7 @@ export default function HomeClient({ initialHero = null }: { initialHero?: Recor
     const dt = Date.now() - touchStart.current.t;
     touchStart.current = null;
 
-    // Respect CLAUDE.md invariants: |Δx| > 100px, duration < 600ms, |Δx| > 2|Δy|
+    // Respect AGENTS.md invariants: |Δx| > 100px, duration < 600ms, |Δx| > 2|Δy|
     if (Math.abs(dx) < 100) return;
     if (dt > 600) return;
     if (Math.abs(dx) <= 2 * Math.abs(dy)) return;

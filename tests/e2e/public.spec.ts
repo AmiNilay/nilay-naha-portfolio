@@ -100,3 +100,33 @@ test("a failed projects request offers a retry", async ({ page }) => {
   await page.getByRole("button", { name: "Retry" }).click();
   await expect(page.getByRole("heading", { name: "Selected Projects" })).toBeVisible();
 });
+
+test("the command palette finds projects and works from the keyboard", async ({ page, admin }) => {
+  await admin.form("/api/projects", "POST", { title: "Zephyr", slug: "zephyr", description: "a project" });
+  await page.goto("/about");
+  await expect(page.locator("[aria-label*='Theme' i]:visible").first()).toBeVisible();
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog", { name: "Command palette" });
+  await palette.getByRole("textbox").fill("zephyr");
+  await expect(palette.getByRole("button", { name: "Zephyr" })).toBeVisible();
+  await palette.getByRole("textbox").press("Enter");
+  await expect(page).toHaveURL(/\/projects\/zephyr$/);
+});
+
+test.describe("chat on a phone", () => {
+  test.use({ viewport: { width: 375, height: 740 } });
+
+  test("closes when a link leads to another page", async ({ page }) => {
+    await page.route("**/api/chat", (route) =>
+      route.fulfill({ json: { reply: "Here you go.", links: [{ label: "See contact", url: "/contact" }] } })
+    );
+    await page.goto("/about");
+    await page.getByRole("button", { name: "Open chat assistant" }).click();
+    const chat = page.getByRole("dialog");
+    await chat.getByRole("textbox").fill("how do I reach him");
+    await chat.getByRole("textbox").press("Enter");
+    await chat.getByRole("link", { name: "See contact" }).click();
+    await expect(page).toHaveURL(/\/contact$/);
+    await expect(chat).toHaveCount(0);
+  });
+});

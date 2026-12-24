@@ -1,4 +1,5 @@
 import "server-only";
+import { plainText } from "@/lib/content";
 import { connectToDB } from "@/lib/server/connectToDB";
 import Hero from "@/models/Hero";
 import About from "@/models/About";
@@ -120,7 +121,7 @@ const tokenMatches = (q: string, k: string) =>
 
 /** First few sentences of plain text, capped at roughly `max` characters. */
 function summarize(text: string, max = 320) {
-  const clean = stripHtml(text);
+  const clean = plainText(text);
   if (clean.length <= max) return clean;
   const sentences = clean.match(/[^.!?]+[.!?]+/g) || [clean];
   let out = "";

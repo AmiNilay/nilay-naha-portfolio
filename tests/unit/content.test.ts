@@ -21,3 +21,9 @@ describe("displayUrl", () => {
     expect(displayUrl("https://www.linkedin.com/in/someone/")).toBe("linkedin.com/in/someone");
   });
 });
+
+describe("plainText with media lines", () => {
+  it("drops the whole line, caption included", () => {
+    expect(plainText("Intro\n\n::image[A caption](https://x.dev/a.png)")).toBe("Intro");
+  });
+});

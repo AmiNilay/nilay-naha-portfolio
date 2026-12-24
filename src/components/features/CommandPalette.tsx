@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Search, Home, FolderGit2, FileText, User, Mail, 
@@ -50,6 +51,12 @@ export default function CommandPalette() {
   const [smartResults, setSmartResults] = useState<SearchItem[] | null>(null);
   const [ranking, setRanking] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
+  const { resolvedTheme, setTheme } = useTheme();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  // Changes on every toggle, so a model that finishes loading late can tell it was switched off.
+  const smartRequest = useRef(0);
 
   // Listen for Cmd+K or Ctrl+K
   useEffect(() => {
@@ -77,12 +84,21 @@ export default function CommandPalette() {
     }
   }, [isOpen, blogs.length]);
 
+  useEffect(() => {
+    if (isOpen && projects.length === 0) {
+      fetch("/api/projects")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.projects) setProjects(data.projects.filter((p: ProjectLite) => !/draft/i.test(p.status || "")));
+        })
+        .catch((err) => console.error("Failed to fetch projects for palette", err));
+    }
+  }, [isOpen, projects.length]);
+
   const items = useMemo<SearchItem[]>(
     () => [
       ...PAGE_ITEMS,
-      ...projects
-        .filter((p) => !/draft/i.test(p.status || ""))
-        .map((p) => ({
+      ...projects.map((p) => ({
           id: `project:${p.slug}`, kind: "project" as const, url: `/projects/${p.slug}`, title: p.title,
           text: `${(p.tags || []).join(", ")}. ${strip(p.description).slice(0, 600)}`,
         })),
@@ -96,6 +112,7 @@ export default function CommandPalette() {
 
   // Opt-in smart search: the on-device model is downloaded only when asked.
   const toggleSmart = async () => {
+    const request = ++smartRequest.current;
     if (smart === "ready" || smart === "loading") {
       setSmart("off");
       setSmartResults(null);
@@ -104,15 +121,11 @@ export default function CommandPalette() {
     setSmart("loading");
     setProgress(0);
     try {
-      if (!projects.length) {
-        const data = await fetch("/api/projects").then((r) => r.json()).catch(() => ({}));
-        if (data.projects) setProjects(data.projects);
-      }
       await loadModel(setProgress);
-      setSmart("ready");
+      if (smartRequest.current === request) setSmart("ready");
     } catch (err) {
       console.error("Smart search unavailable", err);
-      setSmart("error");
+      if (smartRequest.current === request) setSmart("error");
     }
   };
 
@@ -147,7 +160,7 @@ export default function CommandPalette() {
   }, [isOpen]);
 
   const toggleTheme = () => {
-    document.documentElement.classList.toggle("dark");
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
     setIsOpen(false);
   };
 
@@ -155,6 +168,24 @@ export default function CommandPalette() {
     router.push(path);
     setIsOpen(false);
     setQuery("");
+  };
+
+  // Arrows move through the results (Enter then presses the focused one); Enter in the box takes the first.
+  const handleListKeys = (e: React.KeyboardEvent) => {
+    const results = Array.from(listRef.current?.querySelectorAll("button") ?? []);
+    if (!results.length) return;
+    const at = results.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      results[Math.min(at + 1, results.length - 1)].focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (at <= 0) inputRef.current?.focus();
+      else results[at - 1].focus();
+    } else if (e.key === "Enter" && e.target === inputRef.current) {
+      e.preventDefault();
+      results[0].click();
+    }
   };
 
   // Define static actions
@@ -165,7 +196,8 @@ export default function CommandPalette() {
     { id: "about", name: "About", icon: User, action: () => navigateTo("/about") },
     { id: "contact", name: "Contact", icon: Mail, action: () => navigateTo("/contact") },
     { id: "match", name: "Job Match (for recruiters)", icon: Briefcase, action: () => navigateTo("/match") },
-    { id: "theme", name: "Toggle Dark/Light Mode", icon: Moon, action: toggleTheme },
+    // The admin panel is always light and must not change the visitor's preference.
+    ...(pathname?.startsWith("/admin") ? [] : [{ id: "theme", name: "Toggle Dark/Light Mode", icon: Moon, action: toggleTheme }]),
   ];
 
   // Filter actions and blogs based on search query
@@ -175,6 +207,10 @@ export default function CommandPalette() {
 
   const filteredBlogs = blogs.filter((blog) =>
     blog.title.toLowerCase().includes(query.toLowerCase())
+  );
+
+  const filteredProjects = projects.filter((project) =>
+    project.title.toLowerCase().includes(query.toLowerCase())
   );
 
   return (
@@ -198,12 +234,14 @@ export default function CommandPalette() {
             transition={{ duration: 0.15, ease: "easeOut" }}
             role="dialog"
             aria-label="Command palette"
+            onKeyDown={handleListKeys}
             className="fixed top-[15%] left-1/2 -translate-x-1/2 z-[1000] w-full max-w-xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 overflow-hidden"
           >
             {/* Search Input */}
             <div className="flex items-center px-4 py-4 border-b border-gray-200 dark:border-gray-800">
               <Search className="w-5 h-5 text-gray-400 mr-3" />
               <input
+                ref={inputRef}
                 type="text"
                 autoFocus
                 placeholder="Type a command or search..."
@@ -238,7 +276,7 @@ export default function CommandPalette() {
             </div>
 
             {/* Results List */}
-            <div className="max-h-[60vh] overflow-y-auto p-2">
+            <div ref={listRef} className="max-h-[60vh] overflow-y-auto p-2 [&_button:focus]:bg-gray-100 dark:[&_button:focus]:bg-gray-800">
               {/* Smart (semantic) results */}
               {smartResults && smartResults.length > 0 && (
                 <div className="mb-4">
@@ -285,6 +323,26 @@ export default function CommandPalette() {
                 </div>
               )}
 
+              {/* Projects */}
+              {filteredProjects.length > 0 && (
+                <div className="mb-4">
+                  <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                    Projects
+                  </div>
+                  {filteredProjects.map((project) => (
+                    <button
+                      key={project.slug}
+                      onClick={() => navigateTo(`/projects/${project.slug}`)}
+                      className="w-full flex items-center px-3 py-3 text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition-colors group"
+                    >
+                      <FolderGit2 className="w-5 h-5 mr-3 text-gray-400 group-hover:text-primary transition-colors" />
+                      <span className="flex-1 font-medium truncate">{project.title}</span>
+                      <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 text-primary transition-opacity" />
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {/* Blog Posts */}
               {filteredBlogs.length > 0 && (
                 <div>
@@ -306,7 +364,7 @@ export default function CommandPalette() {
               )}
 
               {/* No Results */}
-              {filteredActions.length === 0 && filteredBlogs.length === 0 && !smartResults?.length && (
+              {filteredActions.length === 0 && filteredProjects.length === 0 && filteredBlogs.length === 0 && !smartResults?.length && (
                 <div className="px-4 py-8 text-center text-gray-500">
                   No results found for "{query}"
                 </div>

@@ -8,7 +8,7 @@
 [![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Framer Motion](https://img.shields.io/badge/Framer_Motion-black?style=for-the-badge&logo=framer)](https://www.framer.com/motion/)
 
-**A high-performance, full-stack Progressive Web App (PWA) portfolio featuring a custom headless CMS, AI-powered chatbot, and Web Push Notifications.**
+**A high-performance, full-stack Progressive Web App (PWA) portfolio featuring a custom headless CMS, a self-hosted portfolio assistant, and Web Push Notifications.**
 
 🌐 **[View Live Portfolio](https://nilay-naha-portfolio.vercel.app)**
 
@@ -21,9 +21,9 @@
 ## ✨ Standout Features
 
 - 📱 **Progressive Web App (PWA):** Fully installable on desktop and mobile with offline capabilities and native Web Push Notifications.
-- 🔐 **Custom Headless CMS:** A secure, bespoke admin panel protected by Next.js Middleware and JWT cookies. Features a live-preview Markdown/HTML editor.
+- 🔐 **Custom Headless CMS:** A secure, bespoke admin panel protected by Next.js Middleware and an HMAC-signed, expiring session cookie. Features a live-preview Markdown/HTML editor.
 - 🤖 **Portfolio Assistant:** A free, self-hosted chatbot (no LLM or API key) that answers recruiter questions from the live site content — projects, experience, skills, education, blog — with an expressive human avatar, emotions, optional soft sounds, and instant résumé download.
-- 🛡️ **Anti-Theft Asset Protection:** Strict anti-download, no-right-click, and no-drag protections on all media, backed by a dual GitHub/Google Drive fallback system.
+- 🛡️ **Anti-Theft Asset Protection:** Strict anti-download, no-right-click, and no-drag protections on all media. Uploads are stored in GitHub; media can also be linked from Google Drive.
 - 🧭 **App-Like Navigation:** Swipe and arrow-key based page transitions powered by Framer Motion (no traditional scrolling on the Hero page).
 - 🔍 **Command Palette:** Global `Cmd + K` spotlight search for instant navigation and blog querying.
 - ✨ **Ghost Cursor:** A Three.js shader-based smoke trail that follows the pointer across the site, tuned separately for light and dark mode.
@@ -45,7 +45,7 @@
 | **Frontend** | Next.js 14 (App Router), React, TypeScript, Tailwind CSS |
 | **Backend** | Next.js Route Handlers (REST API), Node.js |
 | **Database** | MongoDB Atlas, Mongoose |
-| **Storage** | GitHub API (Primary), Google Drive (Fallback) |
+| **Storage** | GitHub API (uploads), Google Drive (linked media) |
 | **Animations** | Framer Motion, CSS Keyframes, Three.js (shader-based cursor effect) |
 | **Infrastructure** | Vercel, next-pwa, Web Push API |
 
@@ -60,7 +60,7 @@ This project goes beyond a standard static portfolio. It is engineered as a comp
 - **Project Rules & Agent Protocol:** Engineering invariants for people and AI agents are in [**`AGENTS.md`**](AGENTS.md).
 - **Framework:** Built on the **Next.js 14 App Router**, utilizing a full-stack architecture where the frontend and backend (API Route Handlers) coexist.
 - **Database:** MongoDB Atlas is used for its flexible document schema, allowing rapid iteration of Blog, Project, and Chatbot Rule models.
-- **Asset Pipeline:** To avoid heavy cloud storage costs, assets (images/resumes) are uploaded directly to a private GitHub repository via the GitHub API. A Google Drive fallback system ensures 100% uptime if GitHub API rate limits are hit.
+- **Asset Pipeline:** To avoid heavy cloud storage costs, assets (images/resumes) are uploaded to a public GitHub repository via the GitHub API and served from `raw.githubusercontent.com`. Media can instead be linked from Google Drive. There is no automatic failover between the two, except that a project cover that fails to load is replaced by its Drive link, if one is set.
 - **Authentication:** The `/admin` routes are protected at the edge using Next.js Middleware. A secure, HTTP-only cookie is verified before any admin page or protected API route is rendered.
 - **Analytics:** A first-party `PageFlowTracker` records the sequence of pages a visitor moves through in a browser session (via `sessionStorage`, no cookies, no third-party telemetry). Events feed a `PageVisit` collection, aggregated into page-to-page transition counts and per-page drop-off rates at `/admin/analytics`.
 
@@ -69,27 +69,27 @@ This project goes beyond a standard static portfolio. It is engineered as a comp
 #### Challenge A: PWA Service Worker Caching Conflicts
 
 - **The Problem:** Next.js 14's aggressive hot-reloading and internal build manifests (`app-build-manifest.json`) were causing the `next-pwa` Service Worker to throw 404 errors and crash the Push Notification subscription flow.
-- **The Solution:** Implemented a custom `worker/index.js` to gracefully handle missing manifests and added a robust fallback in the UI that waits for the `navigator.serviceWorker.ready` state before attempting to subscribe to the PushManager.
+- **The Solution:** Excluded `app-build-manifest.json` from the `next-pwa` precache (`buildExcludes` in `next.config.js`) and gave push notifications their own service worker (`public/push-sw.js`, scope `/push/`). The subscribe button waits for that worker to activate before subscribing to the PushManager.
 
 #### Challenge B: Chatbot Keyword Hijacking
 
 - **The Problem:** The initial chatbot used a "First Match" algorithm. Common stop words (e.g., "what", "you") in user queries were triggering incorrect rules.
-- **The Solution:** Engineered a custom **Levenshtein Distance** fuzzy matching algorithm. The bot now tokenizes the input, strips common stop words, and calculates the edit distance between keywords, ensuring highly accurate intent recognition even with typos.
+- **The Solution:** The assistant tokenizes the input, strips common stop words and matches whole words, allowing one typo (one changed, missing or extra letter, or two swapped letters) in words of five or more letters. Entity matching, intent detection, curated rules and BM25 search then pick the answer.
 
 #### Challenge C: "Ghost Swiping" on Mobile
 
 - **The Problem:** The custom swipe-navigation system was too sensitive. Users attempting to tap links on mobile were accidentally triggering horizontal page transitions.
-- **The Solution:** Implemented an X/Y delta threshold logic in the `touchstart` and `touchend` event listeners. The router now only triggers if the horizontal swipe distance exceeds 50 pixels *and* is significantly greater than the vertical swipe distance.
+- **The Solution:** Implemented an X/Y delta threshold logic in the `touchstart` and `touchend` event listeners. The router now only triggers if the horizontal swipe distance exceeds 100 pixels, is more than twice the vertical distance, *and* the touch lasts under 600 ms.
 
 #### Challenge D: Google Drive Image Embedding Blocks
 
-- **The Problem:** Google deprecated the `uc?export=view` endpoint, causing fallback images to break.
+- **The Problem:** Google deprecated the `uc?export=view` endpoint, causing Drive-hosted images to break.
 - **The Solution:** Built a dynamic URL parser in the API that intercepts Google Drive links and converts them to use the hidden `lh3.googleusercontent.com` endpoint for thumbnails, and `<iframe>` embeds for larger project previews.
 
 #### Challenge E: Full-Viewport Cursor Shader Breaking Theme Rendering
 
 - **The Problem:** The Ghost Cursor effect used Three.js's `UnrealBloomPass` for glow. That pass hardcodes its output alpha to `1.0` and additively blends it in, saturating the canvas's alpha across the *entire* viewport rather than just near the cursor — harmless under `screen` blend mode against a near-black source, but it washed the whole page in a gray veil under `multiply` (light theme), and over-brightened dark mode on at least one real GPU badly enough to make text unreadable.
-- **The Solution:** Removed the bloom pass entirely instead of continuing to retune it. The shader's own localized alpha, with no post-processing, renders correctly across both themes and environments.
+- **The Solution:** Disabled the bloom pass (the site sets its strength to 0, so it is never added) instead of continuing to retune it. The shader's own localized alpha, with no post-processing, renders correctly across both themes and environments.
 
 ### 3. Performance & Security
 
@@ -124,7 +124,7 @@ GITHUB_USERNAME=your_github_username
 GITHUB_REPO=your_repo_name
 ADMIN_EMAIL=your_admin_email
 ADMIN_PASSWORD=your_admin_password
-ADMIN_SECRET=your_jwt_secret_key
+ADMIN_SECRET=your_long_random_secret_16plus_chars
 MCP_TOKEN=your_separate_mcp_token_16plus_chars
 NEXT_PUBLIC_VAPID_PUBLIC_KEY=your_vapid_public_key
 VAPID_PRIVATE_KEY=your_vapid_private_key
@@ -143,7 +143,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the application.
 
 ## 🔮 Roadmap
 
-- **WebSockets (Planned):** Implement real-time live chat fallback when the AI bot cannot answer a query.
+- **WebSockets (Planned):** Implement real-time live chat fallback when the assistant cannot answer a query.
 - **User Flow Analytics (✅ Shipped):** CMS dashboard at `/admin/analytics` tracking page-to-page transitions and drop-off rates.
 
 ---

@@ -82,6 +82,8 @@ export default function Navbar() {
     }
   };
 
+  if (isAdminPage) return null;
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-center pt-3 sm:pt-4 px-3 sm:px-6 select-none pointer-events-none">
       <nav

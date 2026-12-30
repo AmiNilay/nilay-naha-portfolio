@@ -57,8 +57,7 @@ This project goes beyond a standard static portfolio. It is engineered as a comp
 
 ### 1. System Architecture
 
-- **Codebase & File Logic Map:** Detailed file-by-file logic and architectural reference is documented in [**`CODEBASE_MAP.md`**](file:///e:/my-portfolio/CODEBASE_MAP.md).
-- **Project Rules & Agent Protocol:** Engineering invariants for people and AI agents are in [**`AGENTS.md`**](file:///e:/my-portfolio/AGENTS.md).
+- **Project Rules & Agent Protocol:** Engineering invariants for people and AI agents are in [**`AGENTS.md`**](AGENTS.md).
 - **Framework:** Built on the **Next.js 14 App Router**, utilizing a full-stack architecture where the frontend and backend (API Route Handlers) coexist.
 - **Database:** MongoDB Atlas is used for its flexible document schema, allowing rapid iteration of Blog, Project, and Chatbot Rule models.
 - **Asset Pipeline:** To avoid heavy cloud storage costs, assets (images/resumes) are uploaded directly to a private GitHub repository via the GitHub API. A Google Drive fallback system ensures 100% uptime if GitHub API rate limits are hit.
@@ -139,33 +138,6 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) to view the application.
-
----
-
-## 📝 Changelog
-
-- **2026-10-29 00:14 IST** — Project pages: the floating title bar and sidebar no longer overlap the navbar. The portfolio itself is now listed as a project.
-- **2026-10-29 00:05 IST** — Topic filters on Blog and Projects scroll left/right (arrow buttons, mouse wheel, swipe) so no topic is hidden.
-- **2026-10-28 23:59 IST** — Blog and project filters now use 7 shared topics with counts, and every post and project has topics. The admin editor adds topics with one click.
-- **2026-10-28 23:54 IST** — Easier reading on blog and project pages: wider text column on laptops/desktops, comfortable line length, larger text on phones, cleaner list indentation.
-- **2026-10-28 23:51 IST** — All blog posts and project pages rewritten in the site's own style: they now work in dark mode, show a table of contents, and every project has a case-study section.
-- **2026-10-28 23:44 IST** — New blog post: "How I Built My Portfolio". Fixed new posts having no publish date (they sorted last), and pages left open during a deploy now reload themselves instead of erroring.
-- **2026-10-28 23:37 IST** — Fixed: publishing a blog post from the admin panel now actually makes it public (tags save too).
-- **2026-10-28 23:31 IST** — Chatbot mascot is now one simple image (3D model and animations removed) so the site loads faster in every browser.
-- **2026-10-28 23:20 IST** — Chatbot shows Claude-style playful loading words ("Pondering…", "Connecting the dots…") while preparing an answer.
-- **2026-10-28 23:05 IST** — Chatbot: answers "tell me about him" and "quick overview" correctly, always offers a résumé (generated one-page résumé when no PDF is uploaded), mascot no longer shows a broken image on phones, and the chat window is full-screen on mobile and sized for tablets, desktops and TVs.
-- **2026-10-28 22:54 IST** — Faster loading: public APIs served from a server cache instead of hitting the database on every visit, lighter blog list, and 3D effects load after the page is ready.
-- **2026-10-22 11:44 IST** — Security upgrade to Next.js 14.2.35 (fixes the CVE-2025-29927 middleware bypass and other known issues).
-- **2026-10-22 11:38 IST** — Fixed the 3D mascot showing grey: its colours now load in light and dark mode.
-- **2026-10-22 11:33 IST** — Real 3D chatbot mascot model (generated from the reference with TRELLIS, 266 KB) and a "Check job fit" button on the home page.
-- **2026-10-22 11:23 IST** — Added portfolio rating and round-2 feature ideas to STANDOUT_FEATURES.md.
-- **2026-10-22 11:17 IST** — Chatbot mascot is now a transparent cut-out figure (no background disc), same in light and dark mode.
-- **2026-10-22 10:54 IST** — New chatbot mascot based on the reference design (theme-aware icon + expressions); automatically upgrades to a real 3D model when `public/models/chatbot-mascot.glb` is added (see `MASCOT_PIPELINE.md`).
-- **2026-10-22 10:42 IST** — Swagger/OpenAPI API docs at `/api-docs`, click-to-select logo picker for the Home tech marquee, tech catalog expanded to 286 (2026 AI agents, frameworks, LLMOps, inference, modern web).
-- **2026-10-22 10:34 IST** — Security hardening (signed admin sessions, login throttling, rate limits, CSP/HSTS headers, audit log), drafts hidden from the public, chat insights dashboard, live GitHub activity, book-a-call, interactive project demos, Claude-style chatbot with a real 3D avatar, duplicate files removed.
-- **2026-10-22 10:21 IST** — Rich HTML/CSS content with Google Drive image/GIF/video embeds (see `AI_CONTENT_PROMPT.md`), admin panel always light, separate Home/About media (GIF/video), Drive link fixes, automatic deploy-time "Last updated". Setup checklist (env vars, VAPID keys) in `STANDOUT_FEATURES.md`.
-- **2026-10-22 10:11 IST** — Recruiter tools: public read-only MCP server (`/api/mcp/public`), job-description matcher (`/match`), tailored résumé PDF (`/resume/tailored`), on-device AI smart search (Ctrl+K), `/ai` workflow page; chatbot voice input, read-aloud and 9 languages; realistic 3D avatar; project case studies & evaluation benchmarks; college photo/location/LinkedIn; 172-skill catalog; auto-scrolling hero tech marquee (speed editable).
-- **2026-10-22 09:50 IST** — Admin MCP server, AI-crawler robots rules, Instagram link, 3D avatar, chatbot auto-navigation & smarter follow-ups, reload keeps section, cursor effect behind content, urgent-contact copy. Full history in [CODEBASE_MAP.md](CODEBASE_MAP.md#change-log).
 
 ---
 

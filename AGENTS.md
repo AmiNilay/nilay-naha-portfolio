@@ -2,7 +2,10 @@
 
 > **The single source of rules.** Every AI coding agent (Claude Code, Antigravity, Gemini, Cursor, Windsurf, Copilot) and every human contributor follows this file. Do not create `CLAUDE.md`, `GEMINI.md` or other copies; add new rules here.
 >
-> **Mandatory:** before adding, editing or refactoring anything, read this file and [`CODEBASE_MAP.md`](file:///e:/my-portfolio/CODEBASE_MAP.md).
+> **Mandatory:** before adding, editing or refactoring anything, read this file, and `CODEBASE_MAP.md` when it is present.
+>
+> `CODEBASE_MAP.md` is a local, untracked file (listed in `.gitignore`). It may be absent in a fresh clone; then work from this file and the source. Never commit it.
+>
 > **Scope:** Defines behavioral standards, coding conventions, architectural invariants, security rules, and verification checklists for the `nilay-naha-portfolio` codebase.
 
 ---
@@ -34,14 +37,14 @@ Every AI assistant working on this codebase must adhere to the three-phase agent
 
 ### Core Working Rules:
 1. **Context-First, Not Assumptions:**
-   - Before editing any feature, consult [`CODEBASE_MAP.md`](file:///e:/my-portfolio/CODEBASE_MAP.md) to understand dependencies, data models, and API interactions.
+   - Before editing any feature, consult `CODEBASE_MAP.md` (if present) to understand dependencies, data models, and API interactions.
    - Do not guess file structures or reinvent existing utilities.
 2. **Delegate, Don't Dictate:**
    - Focus on user goals, outcomes, and edge cases. Work iteratively and communicate decisions clearly.
 3. **Surgical Diffs:**
    - Make minimal, targeted changes. Do not reformat entire files or delete unrelated comments, imports, or docstrings.
 4. **Preserve Documentation Integrity:**
-   - Update `CODEBASE_MAP.md` whenever a file is added, removed or changes purpose.
+   - Update `CODEBASE_MAP.md` (if present) whenever a file is added, removed or changes purpose. Record notable changes in its Change Log, not in `README.md`.
    - Maintain existing docstrings and comments. If a modification alters behavior, update the corresponding documentation immediately.
 
 ---
@@ -58,7 +61,7 @@ When any agent compacts or summarizes conversation context, the following elemen
 
 ### Token Economy:
 - MCP and subagent tools should be queried on-demand.
-- For broad architectural questions, refer to `CODEBASE_MAP.md` rather than doing deep recursive dumps of source directories.
+- For broad architectural questions, refer to `CODEBASE_MAP.md` (if present) rather than doing deep recursive dumps of source directories.
 
 ---
 
@@ -95,11 +98,11 @@ When any agent compacts or summarizes conversation context, the following elemen
 
 ### A. Database & Models Rule
 1. **Single Connection Point:**
-   - **ALWAYS** import `connectToDB` from [`@/lib/server/connectToDB`](file:///e:/my-portfolio/src/lib/server/connectToDB.ts).
+   - **ALWAYS** import `connectToDB` from [`@/lib/server/connectToDB`](src/lib/server/connectToDB.ts).
    - **NEVER** call `mongoose.connect()` independently in route handlers.
    - The legacy `@/lib/db.ts` was deleted (2026-10-22); `connectToDB` is the only connection helper.
 2. **Active Schema Directory:**
-   - **ALWAYS** import Mongoose models from [`@/models/*`](file:///e:/my-portfolio/src/models/).
+   - **ALWAYS** import Mongoose models from [`@/models/*`](src/models/).
      - `Post` from `@/models/Post` (for blog posts)
      - `Project` from `@/models/Project`
      - `Hero` from `@/models/Hero`
@@ -110,46 +113,46 @@ When any agent compacts or summarizes conversation context, the following elemen
 
 ### B. Security & Middleware Rules
 1. **Edge Middleware Integrity:**
-   - [`src/middleware.ts`](file:///e:/my-portfolio/src/middleware.ts) protects all `/admin/*` routes and blocks unauthorized mutating API requests.
+   - [`src/middleware.ts`](src/middleware.ts) protects all `/admin/*` routes and blocks unauthorized mutating API requests.
 2. **Public API Whitelisting:**
    - Any new public API endpoint that accepts `POST`, `PUT`, or `DELETE` requests from unauthenticated visitors **MUST** be explicitly appended to `publicApiRoutes` in `src/middleware.ts`.
      The list lives in that file; read it there rather than relying on a copy.
 3. **Admin auth & security (2026-10-22):**
-   - Admin session = HMAC-signed, expiring `admin_token` cookie from [`@/lib/adminAuth`](file:///e:/my-portfolio/src/lib/adminAuth.ts) (`createSessionToken`, `verifySessionToken`, `isAdminRequest`). Never store or compare the raw `ADMIN_SECRET` in cookies; no fallback secrets — fail closed.
+   - Admin session = HMAC-signed, expiring `admin_token` cookie from [`@/lib/adminAuth`](src/lib/adminAuth.ts) (`createSessionToken`, `verifySessionToken`, `isAdminRequest`). Never store or compare the raw `ADMIN_SECRET` in cookies; no fallback secrets — fail closed.
    - Admin-only GETs must call `isAdminRequest` (middleware also guards `/api/admin/**` and `?all=1`). Cookie-authenticated writes must be same-origin (middleware enforces).
-   - Every public endpoint is rate-limited with [`@/lib/rateLimit`](file:///e:/my-portfolio/src/lib/rateLimit.ts); sanitize Mongo input with `sanitizeMongo` / `pickFields` / `isObjectId` from [`@/lib/server/audit`](file:///e:/my-portfolio/src/lib/server/audit.ts); log admin and MCP mutations to `AuditLog`.
+   - Every public endpoint is rate-limited with [`@/lib/rateLimit`](src/lib/rateLimit.ts); sanitize Mongo input with `sanitizeMongo` / `pickFields` / `isObjectId` from [`@/lib/server/audit`](src/lib/server/audit.ts); log admin and MCP mutations to `AuditLog`.
    - Security headers + CSP live in `next.config.js` `headers()`. Adding a new third-party script, iframe or fetch origin requires updating the CSP.
-   - Drafts are never public: use [`@/lib/server/visibility`](file:///e:/my-portfolio/src/lib/server/visibility.ts) filters (posts `published: true`; projects `status !== "Draft"`); drafts only with `?all=1` + admin cookie.
+   - Drafts are never public: use [`@/lib/server/visibility`](src/lib/server/visibility.ts) filters (posts `published: true`; projects `status !== "Draft"`); drafts only with `?all=1` + admin cookie.
 4. **Content Protection Guard:**
-   - [`ContentProtection.tsx`](file:///e:/my-portfolio/src/components/features/ContentProtection.tsx) enforces anti-theft rules (disabling context menu, image dragging, text selection, and devtool shortcuts). Do not disable or circumvent this guard unless explicitly asked by the user.
+   - [`ContentProtection.tsx`](src/components/features/ContentProtection.tsx) enforces anti-theft rules (disabling context menu, image dragging, text selection, and devtool shortcuts). Do not disable or circumvent this guard unless explicitly asked by the user.
 
 ### C. Asset Storage & File Uploads
 1. **GitHub Dedicated CDN Repo:**
-   - Binary assets (images, resumes) are committed to the dedicated assets repository [`AmiNilay/my-portfolio-assets`](https://github.com/AmiNilay/my-portfolio-assets) via `uploadToGithub` in [`@/lib/server/githubUpload.ts`](file:///e:/my-portfolio/src/lib/server/githubUpload.ts).
+   - Binary assets (images, resumes) are committed to the dedicated assets repository [`AmiNilay/my-portfolio-assets`](https://github.com/AmiNilay/my-portfolio-assets) via `uploadToGithub` in [`@/lib/server/githubUpload.ts`](src/lib/server/githubUpload.ts).
    - This keeps the main codebase repository completely decoupled from binary file bloat.
    - When an asset is replaced or deleted in the CMS, invoke `deleteFromGithub(oldUrl)`.
 2. **Always Pull Before Push Invariant:**
    - Before executing `git push`, **ALWAYS** run `git pull --rebase origin main` to ensure local is in sync with remote commits without conflict.
 3. **Google Drive Fallback:**
    - Google Drive URLs must be parsed through regex to generate working thumbnail URLs (`thumbnail?id=...` or `lh3.googleusercontent.com`) or embed URLs (`preview`). Do not use deprecated `uc?export=view` URLs.
-   - **Always use [`@/lib/driveMedia`](file:///e:/my-portfolio/src/lib/driveMedia.ts)** (`driveImageUrl`, `driveGifUrl`, `drivePreviewUrl`, `mediaKindFromUrl`, `projectImageUrl`) and render media with [`MediaFrame`](file:///e:/my-portfolio/src/components/ui/MediaFrame.tsx). Drive links may carry `#gif` / `#video` hints — store links as pasted.
+   - **Always use [`@/lib/driveMedia`](src/lib/driveMedia.ts)** (`driveImageUrl`, `driveGifUrl`, `drivePreviewUrl`, `mediaKindFromUrl`, `projectImageUrl`) and render media with [`MediaFrame`](src/components/ui/MediaFrame.tsx). Drive links may carry `#gif` / `#video` hints — store links as pasted.
 4. **Free media only:** in-content images/GIFs/videos are Google Drive links (no uploads) — the owner has no paid storage.
 
 ### D. Navigation & Gestures
 1. **Swipe Sensitivity Thresholds:**
-   - When modifying [`PageNavigation.tsx`](file:///e:/my-portfolio/src/components/layout/PageNavigation.tsx) or [`HomeClient.tsx`](file:///e:/my-portfolio/src/app/(public)/HomeClient.tsx), preserve the anti-ghost-swiping thresholds:
+   - When modifying [`PageNavigation.tsx`](src/components/layout/PageNavigation.tsx) or [`HomeClient.tsx`](src/app/(public)/HomeClient.tsx), preserve the anti-ghost-swiping thresholds:
      - Distance $> 100\text{ px}$
      - Touch duration $< 600\text{ ms}$
      - $|\Delta X| > 2 \cdot |\Delta Y|$ (horizontal movement strictly dominates vertical movement).
 
 ### E. AI Chatbot Development
 1. **Answer Engine Standards:**
-   - Answers come from [`src/lib/server/chatEngine.ts`](file:///e:/my-portfolio/src/lib/server/chatEngine.ts) via `POST /api/chat` — free, no LLM or API key. Factual answers must be composed from live CMS data, never hardcoded facts; curated `Chatbot` rules cover soft questions.
+   - Answers come from [`src/lib/server/chatEngine.ts`](src/lib/server/chatEngine.ts) via `POST /api/chat` — free, no LLM or API key. Factual answers must be composed from live CMS data, never hardcoded facts; curated `Chatbot` rules cover soft questions.
    - Never make the assistant claim something the portfolio content doesn't support; unknown topics get an honest "not on the portfolio" reply.
-   - Any modification must preserve the instant résumé trigger (`resume`, `cv`, `résumé`) in [`Chatbot.tsx`](file:///e:/my-portfolio/src/components/chatbot/Chatbot.tsx), which uses the live résumé from `/api/hero`.
+   - Any modification must preserve the instant résumé trigger (`resume`, `cv`, `résumé`) in [`Chatbot.tsx`](src/components/chatbot/Chatbot.tsx), which uses the live résumé from `/api/hero`.
 
 ### I. API Documentation
-1. Every API route is documented in [`src/lib/server/openapi.ts`](file:///e:/my-portfolio/src/lib/server/openapi.ts) (served at `/api/openapi.json`, UI at `/api-docs`). When adding or changing a route, update the spec in the same change.
+1. Every API route is documented in [`src/lib/server/openapi.ts`](src/lib/server/openapi.ts) (served at `/api/openapi.json`, UI at `/api-docs`). When adding or changing a route, update the spec in the same change.
 
 ### G. Admin Theme
 1. The admin panel is **always light**: `(admin)/layout.tsx` + `AdminLayoutClient.tsx` strip the `dark` class while on `/admin` and restore the visitor's theme on exit. Never write the next-themes preference from admin.
@@ -159,9 +162,9 @@ When any agent compacts or summarizes conversation context, the following elemen
 
 ### F. Markdown & KaTeX Rendering
 1. **Sanitization & IDs:**
-   - Markdown articles and project details use Unified / Remark / Rehype pipeline in [`src/lib/server/markdownProcessor.ts`](file:///e:/my-portfolio/src/lib/server/markdownProcessor.ts).
+   - Markdown articles and project details use Unified / Remark / Rehype pipeline in [`src/lib/server/markdownProcessor.ts`](src/lib/server/markdownProcessor.ts).
    - Headings must receive auto-generated slug IDs to maintain sticky Table of Contents functionality.
-2. **Rich HTML/CSS + media:** the processor accepts sanitised HTML, inline styles, scoped `<style>` blocks (prefixed with `.rich-content`), design classes from the "Rich content" section of `globals.css`, and media lines `::image|gif|video|embed[Caption](url)` or bare Drive/YouTube links. Scripts, forms, event handlers and non-whitelisted iframes are stripped. Keep [`docs/AI_CONTENT_PROMPT.md`](file:///e:/my-portfolio/docs/AI_CONTENT_PROMPT.md) in sync with any change to what is supported.
+2. **Rich HTML/CSS + media:** the processor accepts sanitised HTML, inline styles, scoped `<style>` blocks (prefixed with `.rich-content`), design classes from the "Rich content" section of `globals.css`, and media lines `::image|gif|video|embed[Caption](url)` or bare Drive/YouTube links. Scripts, forms, event handlers and non-whitelisted iframes are stripped. Keep [`docs/AI_CONTENT_PROMPT.md`](docs/AI_CONTENT_PROMPT.md) in sync with any change to what is supported.
 
 ---
 

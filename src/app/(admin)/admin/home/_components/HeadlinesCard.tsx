@@ -65,7 +65,7 @@ export default function HeadlinesCard({ formData, setFormData }: {
               className="w-4 h-4 accent-emerald-500 rounded"
             />
             <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
-              Show Pulsing "Available" Dot
+              Show Pulsing &quot;Available&quot; Dot
             </span>
           </label>
         </div>

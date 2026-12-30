@@ -166,7 +166,7 @@ export default function AnalyticsPage() {
           <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800/80 shadow-[0_16px_40px_rgba(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
             <h2 className="text-sm font-bold text-zinc-900 dark:text-white mb-1">Top page transitions</h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-6">
-              The most common "page A → page B" moves, by session count.
+              The most common &quot;page A → page B&quot; moves, by session count.
             </p>
 
             {topEdges.length === 0 ? (

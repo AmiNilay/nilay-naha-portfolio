@@ -369,7 +369,7 @@ export default function CommandPalette() {
               {/* No Results */}
               {filteredActions.length === 0 && filteredProjects.length === 0 && filteredBlogs.length === 0 && !smartResults?.length && (
                 <div className="px-4 py-8 text-center text-gray-500">
-                  No results found for "{query}"
+                  No results found for &quot;{query}&quot;
                 </div>
               )}
             </div>

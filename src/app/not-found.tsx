@@ -71,7 +71,7 @@ export default function NotFound() {
         transition={{ delay: 0.2 }}
         className="text-2xl md:text-3xl font-bold text-gray-800 dark:text-gray-200 mb-6"
       >
-        Looks like you're lost in space.
+        Looks like you&apos;re lost in space.
       </motion.h2>
       
       <motion.p 
@@ -80,7 +80,7 @@ export default function NotFound() {
         transition={{ delay: 0.3 }}
         className="text-gray-500 dark:text-gray-400 max-w-md mb-10 text-base md:text-lg"
       >
-        The page you are looking for doesn't exist, has been moved, or is temporarily unavailable.
+        The page you are looking for doesn&apos;t exist, has been moved, or is temporarily unavailable.
       </motion.p>
       
       <motion.div 

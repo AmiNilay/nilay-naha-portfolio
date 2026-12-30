@@ -26,10 +26,10 @@ export default function ContactCta({
         </div>
 
         <h2 className="text-3xl sm:text-4xl font-black text-zinc-900 dark:text-white mb-4 tracking-tight">
-          Let's Build Something Exceptional.
+          Let&apos;s Build Something Exceptional.
         </h2>
         <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 max-w-xl mx-auto mb-8 leading-relaxed font-normal">
-          Interested in collaborating on high-throughput backend systems, secure APIs, or distributed services? I'm actively open to engineering roles.
+          Interested in collaborating on high-throughput backend systems, secure APIs, or distributed services? I&apos;m actively open to engineering roles.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-4">

@@ -323,7 +323,7 @@ export default function BlogClient() {
               No matching publications
             </h3>
             <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-              We couldn't find any articles matching &ldquo;{searchQuery || activeFilter}&rdquo;. Try
+              We couldn&apos;t find any articles matching &ldquo;{searchQuery || activeFilter}&rdquo;. Try
               adjusting your search terms or clearing current filters.
             </p>
             <button

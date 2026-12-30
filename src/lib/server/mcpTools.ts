@@ -6,6 +6,7 @@ import About from "@/models/About";
 import Hero from "@/models/Hero";
 import { pickFields } from "@/lib/server/audit";
 import { deleteUnusedAsset } from "@/lib/server/assets";
+import { deleteReplacedHeroAssets, dropReplacedUploads, resumeLink } from "@/lib/server/heroAssets";
 import { sanitizeHeroHtml } from "@/lib/server/markdownProcessor";
 import { canonicalIframe } from "@/lib/driveMedia";
 import { readMinutes } from "@/lib/content";
@@ -82,6 +83,8 @@ const slugify = (s: string) =>
 
 const driveThumb = (url?: string) => {
   if (!url) return "";
+  // A #gif / #video hint says what the file is; keep the link as pasted.
+  if (/#(gif|video)$/i.test(url)) return url;
   if (url.includes("<iframe")) return canonicalIframe(url); // allow-listed src only
   const id = url.match(/[-\w]{25,}/)?.[0];
   return id && url.includes("drive.google.com") ? `https://drive.google.com/thumbnail?id=${id}&sz=w1000` : url;
@@ -287,6 +290,15 @@ export const MCP_TOOLS: McpTool[] = [
     description: "Update top-level fields of the home page hero. Read with get_hero first.",
     inputSchema: { type: "object", properties: { fields: { type: "object", description: "Fields to set" } }, required: ["fields"] },
     run: (args) =>
-      write(() => Hero.findOneAndUpdate({}, { $set: sanitizeHeroHtml(safeFields(Hero, args.fields)) }, { ...UPDATE_OPTS, upsert: true }).lean()),
+      write(async () => {
+        const data: Json = safeFields(Hero, args.fields);
+        if (typeof data.gDriveProfilePic === "string") data.gDriveProfilePic = data.gDriveProfilePic.trim();
+        if (typeof data.gDriveResume === "string") data.gDriveResume = resumeLink(data.gDriveResume.trim());
+        const current: any = await Hero.findOne({}).lean();
+        dropReplacedUploads(data, current);
+        const updated = await Hero.findOneAndUpdate({}, { $set: sanitizeHeroHtml(data) }, { ...UPDATE_OPTS, upsert: true }).lean();
+        await deleteReplacedHeroAssets(data, current);
+        return updated;
+      }),
   },
 ];

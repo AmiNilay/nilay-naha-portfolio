@@ -37,7 +37,7 @@ export async function PUT(req: Request) {
       .filter((p) => !["_id", "__v", "createdAt", "updatedAt"].includes(p));
     const body = pickFields(await req.json(), allowed);
     const assetUrls = (doc: any): string[] =>
-      [doc?.image, ...(doc?.education || []).map((e: any) => e.image), ...(doc?.experience || []).map((e: any) => e.companyLogo)].filter(Boolean);
+      [doc?.image, doc?.gDriveProfilePic, ...(doc?.education || []).map((e: any) => e.image), ...(doc?.experience || []).map((e: any) => e.companyLogo)].filter(Boolean);
     const before = assetUrls(await About.findOne({}).lean());
     const updated = await About.findOneAndUpdate({}, { $set: body }, { new: true, upsert: true, runValidators: true });
     const kept = new Set(assetUrls(updated));

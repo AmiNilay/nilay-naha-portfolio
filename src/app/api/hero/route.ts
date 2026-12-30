@@ -6,17 +6,11 @@ import Hero from "@/models/Hero";
 import { audit } from "@/lib/server/audit";
 import { uploadToGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
 import { deleteUnusedAsset } from "@/lib/server/assets";
+import { deleteReplacedHeroAssets, dropReplacedUploads, resumeLink } from "@/lib/server/heroAssets";
 import { sanitizeHeroHtml } from "@/lib/server/markdownProcessor";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-
-// Helper to extract clean G-Drive URL
-const formatGDriveUrl = (url: string | null) => {
-  if (!url) return "";
-  const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-  return match ? `https://drive.google.com/file/d/${match[1]}/preview` : url;
-};
 
 // Served from the data cache; purged on every CMS write, so the admin still sees fresh data.
 const getPublicHero = cachedPublic("hero", async () => {
@@ -33,6 +27,11 @@ export async function GET( ) {
 }
 
 export async function PUT(req: Request) {
+  // Uploads of this request, removed again if nothing ends up pointing at them.
+  const uploaded: string[] = [];
+  const discardUploads = async () => {
+    for (const url of uploaded) await deleteUnusedAsset(url);
+  };
   try {
     await connectToDB();
     const formData = await req.formData();
@@ -76,12 +75,9 @@ export async function PUT(req: Request) {
     }
 
     const gDriveResume = formData.get("gDriveResume" ) as string;
-    if (gDriveResume !== null) updateData.gDriveResume = formatGDriveUrl(gDriveResume);
+    if (gDriveResume !== null) updateData.gDriveResume = resumeLink(gDriveResume);
 
-    // The uploaded file takes priority on the site, so a newly pasted Drive link replaces it.
-    const pasted = (key: "gDriveProfilePic" | "gDriveResume") => updateData[key] && updateData[key] !== currentHero[key];
-    if (pasted("gDriveProfilePic")) updateData.profilePic = "";
-    if (pasted("gDriveResume")) updateData.resumeUrl = "";
+    dropReplacedUploads(updateData, currentHero);
 
     // Handle Image Removal
     if (formData.get("removeImage") === "true") {
@@ -97,13 +93,18 @@ export async function PUT(req: Request) {
     if (imageFile && imageFile.size > 0) {
       const newUrl = await uploadToGithub(imageFile);
       if (!newUrl) return uploadFailedResponse();
+      uploaded.push(newUrl);
       updateData.profilePic = newUrl;
     }
 
     const resumeFile = formData.get("resume") as File;
     if (resumeFile && resumeFile.size > 0) {
       const newUrl = await uploadToGithub(resumeFile);
-      if (!newUrl) return uploadFailedResponse();
+      if (!newUrl) {
+        await discardUploads();
+        return uploadFailedResponse();
+      }
+      uploaded.push(newUrl);
       updateData.resumeUrl = newUrl;
     }
 
@@ -114,16 +115,14 @@ export async function PUT(req: Request) {
     );
 
     // Delete replaced/removed assets only after the new state is saved.
-    for (const key of ["profilePic", "resumeUrl"] as const) {
-      const old = currentHero[key];
-      if (old && updateData[key] !== undefined && updateData[key] !== old) await deleteUnusedAsset(old);
-    }
+    await deleteReplacedHeroAssets(updateData, currentHero);
 
     revalidatePublicPages();
     await audit(req, { actor: "admin", action: "hero.update", target: Object.keys(updateData).join(",") });
     return NextResponse.json(updatedHero);
   } catch (error) {
     console.error("API Error:", error);
+    await discardUploads();
     return NextResponse.json({ error: "Update Failed" }, { status: 500 });
   }
 }

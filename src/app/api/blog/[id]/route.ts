@@ -37,6 +37,7 @@ export async function PUT(
   request: Request,
   { params }: { params: { id: string } }
 ) {
+  let uploaded = ""; // removed again if the save fails
   try {
     if (!isObjectId(params.id)) {
       return NextResponse.json({ error: "Blog post not found" }, { status: 404 });
@@ -77,7 +78,7 @@ export async function PUT(
     if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const uploadedUrl = await uploadToGithub(imageFile);
       if (!uploadedUrl) return uploadFailedResponse();
-      post.coverImage = uploadedUrl;
+      post.coverImage = uploaded = uploadedUrl;
     } else if (text("coverImage") !== undefined) {
       post.coverImage = text("coverImage");
     }
@@ -92,6 +93,7 @@ export async function PUT(
 
   } catch (error) {
     console.error("UPDATE Blog Error:", error);
+    await deleteUnusedAsset(uploaded);
     if ((error as any)?.code === 11000) return NextResponse.json({ error: "Slug already exists." }, { status: 400 });
     return NextResponse.json({ error: "Failed to update blog post" }, { status: 500 });
   }

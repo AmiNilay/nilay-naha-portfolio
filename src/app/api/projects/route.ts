@@ -126,6 +126,7 @@ export async function GET(req: Request  ) {
 }
 
 export async function POST(req: Request) {
+  let uploaded = ""; // removed again if the save fails
   try {
     await connectToDB();
     const formData = await req.formData();
@@ -153,9 +154,9 @@ export async function POST(req: Request) {
 
     let imageUrl = "";
     if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
-      const uploaded = await uploadToGithub(imageFile);
-      if (!uploaded) return uploadFailedResponse();
-      imageUrl = uploaded;
+      const uploadedUrl = await uploadToGithub(imageFile);
+      if (!uploadedUrl) return uploadFailedResponse();
+      imageUrl = uploaded = uploadedUrl;
     }
 
     const newProject = await Project.create({
@@ -173,11 +174,13 @@ export async function POST(req: Request) {
     await audit(req, { actor: "admin", action: "project.create" });
     return NextResponse.json({ project: newProject }, { status: 201 });
   } catch (error: any) {
+    await deleteUnusedAsset(uploaded);
     return writeErrorResponse(error, "Failed to create project", "POST Projects");
   }
 }
 
 export async function PUT(req: Request) {
+  let uploaded = "";
   try {
     await connectToDB();
     const formData = await req.formData();
@@ -234,7 +237,7 @@ export async function PUT(req: Request) {
     if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const newImageUrl = await uploadToGithub(imageFile);
       if (!newImageUrl) return uploadFailedResponse();
-      project.image = newImageUrl;
+      project.image = uploaded = newImageUrl;
     } else if (imageFile === "") {
       // Editor sends image="" when the uploaded image was removed.
       project.image = "";
@@ -248,6 +251,7 @@ export async function PUT(req: Request) {
     await audit(req, { actor: "admin", action: "project.update" });
     return NextResponse.json({ project }, { status: 200 });
   } catch (error: any) {
+    await deleteUnusedAsset(uploaded);
     return writeErrorResponse(error, "Failed to update project", "PUT Projects");
   }
 }

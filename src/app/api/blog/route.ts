@@ -86,6 +86,7 @@ export async function GET(req: Request  ) {
 }
 
 export async function POST(req: Request) {
+  let uploaded = ""; // removed again if the save fails
   try {
     await connectToDB();
     const formData = await req.formData();
@@ -112,7 +113,7 @@ export async function POST(req: Request) {
     if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const uploadedUrl = await uploadToGithub(imageFile);
       if (!uploadedUrl) return uploadFailedResponse();
-      coverImage = uploadedUrl;
+      coverImage = uploaded = uploadedUrl;
     }
 
     const newPost = await Post.create({
@@ -132,11 +133,13 @@ export async function POST(req: Request) {
     await audit(req, { actor: "admin", action: "post.create" });
     return NextResponse.json({ post: newPost }, { status: 201 });
   } catch (error: any) {
+    await deleteUnusedAsset(uploaded);
     return writeErrorResponse(error, "Failed to save post", "POST Blog");
   }
 }
 
 export async function PUT(req: Request) {
+  let uploaded = "";
   try {
     await connectToDB();
     const formData = await req.formData();
@@ -185,7 +188,7 @@ export async function PUT(req: Request) {
     if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const newImageUrl = await uploadToGithub(imageFile);
       if (!newImageUrl) return uploadFailedResponse();
-      post.coverImage = newImageUrl;
+      post.coverImage = uploaded = newImageUrl;
     }
 
     await post.save();
@@ -195,6 +198,7 @@ export async function PUT(req: Request) {
     await audit(req, { actor: "admin", action: "post.update" });
     return NextResponse.json({ post }, { status: 200 });
   } catch (error: any) {
+    await deleteUnusedAsset(uploaded);
     return writeErrorResponse(error, "Failed to update post", "PUT Blog");
   }
 }

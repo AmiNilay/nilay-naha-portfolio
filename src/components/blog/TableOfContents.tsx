@@ -18,6 +18,7 @@ export default function TableOfContents({
   const [activeId, setActiveId] = useState<string>("");
 
   useEffect(() => {
+    let observer: IntersectionObserver | undefined;
     const timer = setTimeout(() => {
       const container = document.querySelector(contentSelector);
       if (!container) return;

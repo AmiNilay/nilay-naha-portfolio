@@ -81,3 +81,12 @@ test("push alerts limit their length in the form", async ({ page, admin }) => {
   await expect(page.locator("input[maxlength='120']")).toHaveCount(1);
   await expect(page.locator("textarea[maxlength='400']")).toHaveCount(1);
 });
+
+test("the public menu is not shown in the admin panel", async ({ page, admin }) => {
+  await admin.signIn(page);
+  await page.goto("/admin/dashboard");
+  await expect(page.getByRole("heading", { name: "Command Center" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main Navigation" })).toHaveCount(0);
+  await page.goto("/about");
+  await expect(page.getByRole("navigation", { name: "Main Navigation" })).toBeVisible();
+});

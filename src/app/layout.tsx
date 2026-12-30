@@ -11,6 +11,7 @@ import ContentProtection from "@/components/features/ContentProtection"; // ✅ 
 import PageFlowTracker from "@/components/analytics/PageFlowTracker"; // ✅ Phase 3: user-flow analytics
 import CacheWarmer from "@/components/providers/CacheWarmer"; // ✅ Idle-time prefetch of public page data
 import ChunkErrorReload from "@/components/providers/ChunkErrorReload"; // Recover from stale-deploy chunk 404s
+import ServiceWorkerRegistrar from "@/components/providers/ServiceWorkerRegistrar";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -100,6 +101,7 @@ export default function RootLayout({
           <CursorTrail /> {/* ✅ Added Ghost Cursor Trail Background */}
           <PageFlowTracker /> {/* ✅ Phase 3: user-flow analytics */}
           <CacheWarmer /> {/* ✅ Idle-time prefetch of public page data */}
+          <ServiceWorkerRegistrar />
           <ChunkErrorReload /> {/* Reload once if an old page asks for chunks from a previous deploy */}
           <Navbar />
           <PageNavigation />

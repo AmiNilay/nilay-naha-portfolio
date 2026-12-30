@@ -4,7 +4,8 @@ import { revalidatePublicPages } from "@/lib/server/revalidate";
 import { audit, isObjectId } from "@/lib/server/audit";
 import { readMinutes } from "@/lib/content";
 import Post from "@/models/Post";
-import { uploadToGithub, deleteFromGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
+import { uploadToGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
+import { deleteUnusedAsset } from "@/lib/server/assets";
 import { includeDrafts, isPublicPost } from "@/lib/server/visibility";
 
 // 1. GET Single Blog Post
@@ -83,7 +84,7 @@ export async function PUT(
 
     const updatedPost = await post.save();
     // Delete the replaced cover only after the new state is saved.
-    if (oldCover && oldCover !== post.coverImage) await deleteFromGithub(oldCover);
+    if (oldCover && oldCover !== post.coverImage) await deleteUnusedAsset(oldCover);
 
     revalidatePublicPages();
     await audit(request, { actor: "admin", action: "post.update" });
@@ -119,7 +120,7 @@ export async function DELETE(
 
     // STEP 3: Delete the Cover Image from GitHub, only once the post is gone
     if (postToDelete.coverImage && postToDelete.coverImage.includes("githubusercontent")) {
-      await deleteFromGithub(postToDelete.coverImage);
+      await deleteUnusedAsset(postToDelete.coverImage);
     }
 
     revalidatePublicPages();

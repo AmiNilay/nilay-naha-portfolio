@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { answerQuestion, type ChatReply } from "@/lib/server/chatEngine";
 import ChatLog from "@/models/ChatLog";
-import { clientIp } from "@/lib/adminAuth";
+import { clientIp, isAdminRequest } from "@/lib/adminAuth";
 import { hit, tooManyRequests, HOUR } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
@@ -11,11 +11,11 @@ export const dynamic = "force-dynamic";
 // the old route-local Map kept one entry per IP forever).
 const RATE_LIMIT = 60;
 
-/** Fire-and-forget log for Admin → Insights; never delays or fails the reply. */
-function logQuestion(question: string, answer: ChatReply, ip: string, body: any) {
+/** Log for Admin → Insights; never fails the reply. Awaited: a serverless freeze drops pending writes. */
+async function logQuestion(question: string, answer: ChatReply, ip: string, body: any) {
   const text = question.trim().slice(0, 500);
   const salt = process.env.ADMIN_SECRET || "portfolio";
-  ChatLog.create({
+  await ChatLog.create({
     question: text,
     normalized: text.toLowerCase().replace(/[^\w\sÀ-￿]/g, "").replace(/\s+/g, " ").trim(),
     context: answer.context || "",
@@ -41,7 +41,8 @@ export async function POST(req: NextRequest) {
     // Cap input so oversized text can't make the answer engine do unbounded work.
     const q = question.slice(0, 1000);
     const answer = await answerQuestion(q, typeof context === "string" ? context.slice(0, 200) : undefined);
-    logQuestion(q, answer, ip, body);
+    // The admin's own test questions are not visitor traffic.
+    if (!(await isAdminRequest(req))) await logQuestion(q, answer, ip, body);
     return NextResponse.json(answer);
   } catch (error) {
     console.error("Chat engine error:", error);

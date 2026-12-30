@@ -13,7 +13,7 @@ export function findEntity(kb: Knowledge, raw: string) {
       .filter(({ key }) => key.length >= 3 && text.includes(key))
       .sort((a, b) => b.key.length - a.key.length)[0]?.item;
 
-  const project = byLength(kb.projects, (p) => p.title) || byLength(kb.projects, (p) => String(p.title).split(/[(:–—-]/)[0]);
+  const project = byLength(kb.projects, (p) => p.title) || byLength(kb.projects, (p) => String(p.title).split(/[(:–—]|\s-\s/)[0]);
   if (project) return { type: "project" as const, value: project };
   const post = byLength(kb.posts, (p) => p.title);
   if (post) return { type: "post" as const, value: post };

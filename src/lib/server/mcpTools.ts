@@ -5,7 +5,7 @@ import Post from "@/models/Post";
 import About from "@/models/About";
 import Hero from "@/models/Hero";
 import { pickFields } from "@/lib/server/audit";
-import { deleteFromGithub } from "@/lib/server/githubUpload";
+import { deleteUnusedAsset } from "@/lib/server/assets";
 import { sanitizeHeroHtml } from "@/lib/server/markdownProcessor";
 import { canonicalIframe } from "@/lib/driveMedia";
 import { readMinutes } from "@/lib/content";
@@ -71,7 +71,7 @@ const POST_FIELDS: Json = {
   category: str("Category"),
   tags: { type: "array", items: { type: "string" } },
   published: { type: "boolean", description: "true makes it public" },
-  readTime: str('e.g. "5 min read"'),
+  readTime: str('Minutes to read, digits only, e.g. "5"'),
   relatedProject: str("Related project: its MongoDB _id or slug"),
 };
 
@@ -90,7 +90,15 @@ const driveThumb = (url?: string) => {
 const pick = (args: Json, fields: Json) =>
   Object.fromEntries(Object.keys(fields).filter((k) => args[k] !== undefined).map((k) => [k, args[k]]));
 
-const byIdOrSlug = (id: string) => (/^[0-9a-fA-F]{24}$/.test(id) ? { _id: id } : { slug: id });
+const byIdOrSlug = (id: string) => {
+  // Arguments are not type-checked upstream: an object here would be a query operator.
+  if (typeof id !== "string" || !id) throw new Error("id must be a non-empty string");
+  return /^[0-9a-fA-F]{24}$/.test(id) ? { _id: id } : { slug: id };
+};
+
+/** Read time is stored as a bare number of minutes; the pages add "min read". */
+const minutes = (value: unknown, content?: string) =>
+  String(parseInt(String(value ?? ""), 10) || (content ? readMinutes(content) : 1));
 
 /**
  * The site resolves Project.relatedBlog by _id only (admin editor stores the id),
@@ -197,7 +205,7 @@ export const MCP_TOOLS: McpTool[] = [
       write(async () => {
         const deleted: any = found(await Project.findOneAndDelete(byIdOrSlug(args.id)).lean(), "project", args.id);
         // Keep the assets repo in sync (no-op for non-GitHub URLs).
-        if (deleted?.image) await deleteFromGithub(deleted.image);
+        if (deleted?.image) await deleteUnusedAsset(deleted.image);
         return deleted;
       }),
   },
@@ -224,7 +232,7 @@ export const MCP_TOOLS: McpTool[] = [
         const data = pick(args, POST_FIELDS);
         data.slug = data.slug || slugify(data.title);
         if (data.gDriveImage) data.gDriveImage = driveThumb(data.gDriveImage);
-        if (!data.readTime && data.content) data.readTime = String(readMinutes(data.content));
+        if (data.readTime !== undefined || data.content) data.readTime = minutes(data.readTime, data.content);
         return Post.create(data);
       }),
   },
@@ -236,7 +244,7 @@ export const MCP_TOOLS: McpTool[] = [
       write(async () => {
         const data = pick(args, POST_FIELDS);
         if (data.gDriveImage) data.gDriveImage = driveThumb(data.gDriveImage);
-        if (!data.readTime && data.content) data.readTime = String(readMinutes(data.content));
+        if (data.readTime !== undefined || data.content) data.readTime = minutes(data.readTime, data.content);
         return found(await Post.findOneAndUpdate(byIdOrSlug(args.id), { $set: data }, UPDATE_OPTS).lean(), "post", args.id);
       }),
   },
@@ -248,7 +256,7 @@ export const MCP_TOOLS: McpTool[] = [
     run: (args) =>
       write(async () => {
         const deleted: any = found(await Post.findOneAndDelete(byIdOrSlug(args.id)).lean(), "post", args.id);
-        if (deleted?.coverImage) await deleteFromGithub(deleted.coverImage);
+        if (deleted?.coverImage) await deleteUnusedAsset(deleted.coverImage);
         return deleted;
       }),
   },

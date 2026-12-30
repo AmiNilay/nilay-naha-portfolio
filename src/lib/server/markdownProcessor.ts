@@ -147,7 +147,7 @@ function expandMediaLines(source: string): string {
 
 // ── Sanitize & enhance ───────────────────────────────────────────────────────
 const DROP_TAGS = new Set([
-  "script", "noscript", "object", "embed", "applet", "form", "input", "button", "textarea",
+  "script", "noscript", "template", "object", "embed", "applet", "form", "input", "button", "textarea",
   "select", "option", "base", "meta", "link", "frame", "frameset", "portal",
 ]);
 

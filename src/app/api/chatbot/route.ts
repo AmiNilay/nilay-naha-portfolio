@@ -43,6 +43,7 @@ export async function PUT(req: NextRequest) {
   const data = parseRule(body);
   if (!data.keywords.length || !data.answer.trim()) return NextResponse.json({ error: "Keywords and answer are required" }, { status: 400 });
   const rule = await Chatbot.findByIdAndUpdate(body.id, data, { new: true });
+  if (!rule) return NextResponse.json({ error: "This rule no longer exists" }, { status: 404 });
   invalidateKnowledge();
   await audit(req, { actor: "admin", action: "chatbot.update", target: body.id });
   return NextResponse.json({ success: true, rule });
@@ -52,7 +53,7 @@ export async function DELETE(req: NextRequest) {
   await connectToDB();
   const id = req.nextUrl.searchParams.get("id");
   if (!isObjectId(id)) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
-  await Chatbot.findByIdAndDelete(id);
+  if (!(await Chatbot.findByIdAndDelete(id))) return NextResponse.json({ error: "Not found" }, { status: 404 });
   invalidateKnowledge();
   await audit(req, { actor: "admin", action: "chatbot.delete", target: id });
   return NextResponse.json({ success: true });

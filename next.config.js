@@ -2,15 +2,24 @@
 
 const withPWA = require('next-pwa')({
   dest: 'public',
-  register: true,
+  register: false, // ServiceWorkerRegistrar does it (App Router)
   skipWaiting: true,
   buildExcludes: [/middleware-manifest\.json$/, /app-build-manifest\.json$/],
   disable: process.env.NODE_ENV === 'development',
-  // Admin pages always come from the network so CMS UI changes (e.g. new
-  // fields) appear right after a deploy instead of from a stale SW cache.
   runtimeCaching: [
-    { urlPattern: ({ url }) => url.pathname.startsWith('/admin'), handler: 'NetworkOnly' },
-    ...require('next-pwa/cache'),
+    // Admin pages always come from the network (no stale CMS UI after a deploy), and private
+    // data (messages, drafts, analytics) is never written to Cache Storage.
+    // Self-contained on purpose: the function is copied into sw.js as text.
+    {
+      urlPattern: ({ url }) =>
+        /^\/(admin|api\/(admin|auth|contact))(\/|$)/.test(url.pathname) || url.searchParams.get('all') === '1',
+      handler: 'NetworkOnly',
+    },
+    // Leave other origins to the browser: a worker fetch() is bound by the CSP's connect-src,
+    // which blocked images from GitHub, Drive and other hosts.
+    ...require('next-pwa/cache').filter(
+      (rule) => rule.options.cacheName !== 'cross-origin' && !rule.options.cacheName.startsWith('google-fonts')
+    ),
   ],
 });
 

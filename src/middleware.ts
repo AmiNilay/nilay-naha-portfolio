@@ -51,7 +51,9 @@ export async function middleware(request: NextRequest) {
   }
 
   const mutating = !['GET', 'HEAD', 'OPTIONS'].includes(request.method);
-  if (!mutating || publicApiRoutes.includes(path)) return NextResponse.next();
+  // The contact form is public to send; marking read and deleting are admin writes.
+  const isPublicWrite = publicApiRoutes.includes(path) && (path !== '/api/contact' || request.method === 'POST');
+  if (!mutating || isPublicWrite) return NextResponse.next();
 
   // 3. Every other mutating API call needs a valid admin session from this origin
   if (!isAdmin) {

@@ -4,7 +4,8 @@ import { revalidatePublicPages } from "@/lib/server/revalidate";
 import { cachedPublic } from "@/lib/server/publicCache";
 import Hero from "@/models/Hero";
 import { audit } from "@/lib/server/audit";
-import { uploadToGithub, deleteFromGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
+import { uploadToGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
+import { deleteUnusedAsset } from "@/lib/server/assets";
 import { sanitizeHeroHtml } from "@/lib/server/markdownProcessor";
 
 export const dynamic = "force-dynamic";
@@ -77,6 +78,11 @@ export async function PUT(req: Request) {
     const gDriveResume = formData.get("gDriveResume" ) as string;
     if (gDriveResume !== null) updateData.gDriveResume = formatGDriveUrl(gDriveResume);
 
+    // The uploaded file takes priority on the site, so a newly pasted Drive link replaces it.
+    const pasted = (key: "gDriveProfilePic" | "gDriveResume") => updateData[key] && updateData[key] !== currentHero[key];
+    if (pasted("gDriveProfilePic")) updateData.profilePic = "";
+    if (pasted("gDriveResume")) updateData.resumeUrl = "";
+
     // Handle Image Removal
     if (formData.get("removeImage") === "true") {
       updateData.profilePic = "";
@@ -110,7 +116,7 @@ export async function PUT(req: Request) {
     // Delete replaced/removed assets only after the new state is saved.
     for (const key of ["profilePic", "resumeUrl"] as const) {
       const old = currentHero[key];
-      if (old && updateData[key] !== undefined && updateData[key] !== old) await deleteFromGithub(old);
+      if (old && updateData[key] !== undefined && updateData[key] !== old) await deleteUnusedAsset(old);
     }
 
     revalidatePublicPages();

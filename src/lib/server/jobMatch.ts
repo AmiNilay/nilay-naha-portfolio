@@ -218,7 +218,7 @@ export async function buildTailoredResume(match: MatchResult | null): Promise<Ta
     })),
     education: (about.education || []).map((e: any) => ({
       degree: e.degree, institution: e.institution, year: e.year || "",
-      grade: e.cgpa ? `CGPA ${e.cgpa}` : e.percentage ? `${e.percentage}%` : "",
+      grade: e.cgpa ? `CGPA ${e.cgpa}` : e.percentage ? `${String(e.percentage).replace(/\s*%\s*$/, "")}%` : "",
     })),
     certifications: (about.certifications || []).map((c: any) => ({ name: c.name, issuer: c.issuer })),
   };

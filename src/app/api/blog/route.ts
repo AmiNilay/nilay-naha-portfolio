@@ -5,7 +5,8 @@ import { cachedPublic } from "@/lib/server/publicCache";
 import { audit, isObjectId, writeErrorResponse } from "@/lib/server/audit";
 import { readMinutes } from "@/lib/content";
 import Post from "@/models/Post";
-import { uploadToGithub, deleteFromGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
+import { uploadToGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
+import { deleteUnusedAsset } from "@/lib/server/assets";
 import { driveImageUrl } from "@/lib/driveMedia";
 import { includeDrafts, PUBLISHED_POST } from "@/lib/server/visibility";
 import { processContent } from "@/lib/server/markdownProcessor";
@@ -15,7 +16,8 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 // Drive share links → lh3 image URLs (deprecated uc?export=view no longer renders).
-const formatGDriveUrl = (url: string | null) => (url ? driveImageUrl(url) : "");
+// A link with a #gif / #video hint is kept as pasted so the cover keeps its type.
+const formatGDriveUrl = (url: string | null) => (!url ? "" : /#(gif|video)$/i.test(url) ? url : driveImageUrl(url));
 
 // Admin editor sends tags as a comma list.
 const parseTags = (raw: FormDataEntryValue | null) =>
@@ -28,8 +30,15 @@ const seoFields = (formData: FormData) => {
     const v = formData.get(key);
     if (typeof v === "string") out[key] = v.trim();
   }
-  if (out.canonicalUrl && !/^https?:\/\//i.test(out.canonicalUrl)) out.canonicalUrl = "";
   return out;
+};
+
+/** A canonical URL that would be dropped is reported instead. */
+const badCanonical = (formData: FormData) => {
+  const url = String(formData.get("canonicalUrl") || "").trim();
+  return url && !/^https?:\/\//i.test(url)
+    ? NextResponse.json({ error: "The canonical URL must start with http:// or https://" }, { status: 400 })
+    : null;
 };
 
 // Public post list, served from the data cache. Omits the full article body —
@@ -95,6 +104,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Title, Slug, and Content are required" }, { status: 400 });
     }
 
+    const rejected = badCanonical(formData);
+    if (rejected) return rejected;
+    if (await Post.exists({ slug })) return NextResponse.json({ error: "Slug already exists." }, { status: 400 });
+
     let coverImage = "";
     if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const uploadedUrl = await uploadToGithub(imageFile);
@@ -138,6 +151,13 @@ export async function PUT(req: Request) {
     const post = await Post.findById(id);
     if (!post) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
+    const rejected = badCanonical(formData);
+    if (rejected) return rejected;
+    const newSlug = formData.get("slug");
+    if (newSlug && newSlug !== post.slug && (await Post.exists({ slug: String(newSlug), _id: { $ne: post._id } }))) {
+      return NextResponse.json({ error: "Slug already exists." }, { status: 400 });
+    }
+
     post.title = formData.get("title") || post.title;
     post.slug = formData.get("slug") || post.slug;
     if (formData.has("excerpt")) post.excerpt = (formData.get("excerpt") as string) || ""; // clearable
@@ -170,7 +190,7 @@ export async function PUT(req: Request) {
 
     await post.save();
     // Delete the replaced cover only after the new one is saved.
-    if (oldCover && oldCover !== post.coverImage) await deleteFromGithub(oldCover);
+    if (oldCover && oldCover !== post.coverImage) await deleteUnusedAsset(oldCover);
     revalidatePublicPages();
     await audit(req, { actor: "admin", action: "post.update" });
     return NextResponse.json({ post }, { status: 200 });
@@ -189,7 +209,7 @@ export async function DELETE(req: Request) {
     const deleted = isObjectId(id) ? await Post.findByIdAndDelete(id) : null;
     if (!deleted) return NextResponse.json({ error: "Not found" }, { status: 404 });
     // Remove the cover from the assets repo too (no-op for non-GitHub URLs).
-    if (deleted?.coverImage) await deleteFromGithub(deleted.coverImage);
+    if (deleted?.coverImage) await deleteUnusedAsset(deleted.coverImage);
 
     revalidatePublicPages();
     await audit(req, { actor: "admin", action: "post.delete" });

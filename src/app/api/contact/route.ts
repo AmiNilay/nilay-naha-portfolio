@@ -72,7 +72,7 @@ export async function PATCH(req: NextRequest) {
     const { id, read } = await req.json().catch(() => ({}));
     if (!isObjectId(id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
     await connectToDB();
-    await Contact.findByIdAndUpdate(id, { read: Boolean(read) });
+    if (!(await Contact.findByIdAndUpdate(id, { read: Boolean(read) }))) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     await audit(req, { actor: 'admin', action: 'contact.update', target: id });
     return NextResponse.json({ success: true });
 }
@@ -85,7 +85,7 @@ export async function DELETE(req: NextRequest) {
     const id = req.nextUrl.searchParams.get('id');
     if (!isObjectId(id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
     await connectToDB();
-    await Contact.findByIdAndDelete(id);
+    if (!(await Contact.findByIdAndDelete(id))) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     await audit(req, { actor: 'admin', action: 'contact.delete', target: id });
     return NextResponse.json({ success: true });
 }

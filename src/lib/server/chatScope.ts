@@ -29,7 +29,8 @@ export const isAboutHim = (text: string) => ABOUT_HIM.test(text) || PORTFOLIO_HI
 
 /** The unrelated subject being asked about, "code" for a task request, else null. */
 export function offTopicSubject(text: string): string | null {
-  if (DO_MY_TASK.test(text) && !/\b(he|him|his|nilay)\b/i.test(text)) return "code";
+  // "Do you have code samples?" asks what exists; it is not a request for work.
+  if (DO_MY_TASK.test(text) && !/\b(he|him|his|nilay|(do|does) you have)\b/i.test(text)) return "code";
   if (PORTFOLIO_HINT.test(text)) return null;
   return OFF_TOPIC.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
 }

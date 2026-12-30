@@ -8,13 +8,16 @@ import { canonicalIframe, extractDriveId } from "@/lib/driveMedia";
 import Project from "@/models/Project";
 import { processContent } from "@/lib/server/markdownProcessor";
 import { rateLimit, MINUTE } from "@/lib/rateLimit";
-import { uploadToGithub, deleteFromGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
+import { uploadToGithub, uploadFailedResponse } from "@/lib/server/githubUpload";
+import { deleteUnusedAsset } from "@/lib/server/assets";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const formatGDriveUrl = (url: string | null) => {
   if (!url) return "";
+  // A #gif / #video hint says what the file is; keep the link as pasted.
+  if (/#(gif|video)$/i.test(url)) return url;
   // Pasted embed code: keep only an allow-listed iframe src (never raw HTML).
   if (url.includes("<iframe")) return canonicalIframe(url);
   // Only Drive links are rewritten; other URLs often contain long file names.
@@ -67,6 +70,14 @@ function caseStudyFields(formData: FormData) {
     };
   }
   return out;
+}
+
+/** A half-filled benchmark row would be saved as 0 or silently dropped, so it is rejected. */
+function incompleteBenchmark(formData: FormData) {
+  const rows = (parseJson(formData.get("evaluation")) as any)?.benchmarks;
+  const blank = (v: unknown) => v === undefined || v === null || String(v).trim() === "";
+  const bad = Array.isArray(rows) && rows.some((b) => b && blank(b.name) !== blank(b.score));
+  return bad ? NextResponse.json({ error: "Each benchmark needs both a name and a score." }, { status: 400 }) : null;
 }
 
 // Public catalog (no drafts), served from the data cache.
@@ -136,6 +147,10 @@ export async function POST(req: Request) {
     const demoEmbed = formData.get("demoEmbed") as string;
     const imageFile = formData.get("image") as File;
 
+    const rejected = incompleteBenchmark(formData);
+    if (rejected) return rejected;
+    if (slug && (await Project.exists({ slug }))) return NextResponse.json({ error: "Slug already exists." }, { status: 400 });
+
     let imageUrl = "";
     if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
       const uploaded = await uploadToGithub(imageFile);
@@ -180,6 +195,13 @@ export async function PUT(req: Request) {
 
     if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
+    const rejected = incompleteBenchmark(formData);
+    if (rejected) return rejected;
+    const newSlug = formData.get("slug");
+    if (newSlug && newSlug !== project.slug && (await Project.exists({ slug: String(newSlug), _id: { $ne: project._id } }))) {
+      return NextResponse.json({ error: "Slug already exists." }, { status: 400 });
+    }
+
     project.title = formData.get("title") || project.title;
     project.slug = formData.get("slug") || project.slug;
     project.description = formData.get("description") || project.description;
@@ -220,7 +242,7 @@ export async function PUT(req: Request) {
 
     await project.save();
     // Delete the replaced/removed asset only after the new state is saved.
-    if (oldImage && oldImage !== project.image) await deleteFromGithub(oldImage);
+    if (oldImage && oldImage !== project.image) await deleteUnusedAsset(oldImage);
 
     revalidatePublicPages();
     await audit(req, { actor: "admin", action: "project.update" });
@@ -241,7 +263,7 @@ export async function DELETE(req: Request) {
       : await Project.findOneAndDelete({ slug: id });
     if (!deleted) return NextResponse.json({ error: "Not found" }, { status: 404 });
     // Remove the image from the assets repo too (no-op for non-GitHub URLs).
-    if (deleted?.image) await deleteFromGithub(deleted.image);
+    if (deleted?.image) await deleteUnusedAsset(deleted.image);
     revalidatePublicPages();
     await audit(req, { actor: "admin", action: "project.delete" });
     return NextResponse.json({ message: "Deleted" }, { status: 200 });

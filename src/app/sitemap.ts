@@ -6,6 +6,9 @@ import { PUBLISHED_POST, PUBLISHED_PROJECT } from '@/lib/server/visibility';
 
 const SITE_URL = "https://nilay-naha-portfolio.vercel.app";
 
+// Rebuilt hourly, so new posts appear without a deploy.
+export const revalidate = 3600;
+
 export default async function sitemap( ): Promise<MetadataRoute.Sitemap> {
   try {
     await connectToDB();

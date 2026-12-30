@@ -86,7 +86,7 @@ export async function DELETE(req: NextRequest) {
     await connectToDB();
     const id = req.nextUrl.searchParams.get("id");
     if (!isObjectId(id)) return NextResponse.json({ error: "id is required" }, { status: 400 });
-    await Testimonial.findByIdAndDelete(id);
+    if (!(await Testimonial.findByIdAndDelete(id))) return NextResponse.json({ error: "Not found" }, { status: 404 });
     revalidatePublicPages();
     await audit(req, { actor: "admin", action: "testimonial.delete", target: id });
     return NextResponse.json({ success: true });

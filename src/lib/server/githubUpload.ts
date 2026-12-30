@@ -77,6 +77,12 @@ export async function deleteFromGithub(imageUrl: string) {
     const repo = match[2];
     const path = match[3];
 
+    // Only our uploads: a pasted URL must never delete a file elsewhere the token can write to.
+    // "nilay-naha-portfolio" holds uploads from before the dedicated assets repo.
+    const ownRepos = [process.env.GITHUB_REPO || DEFAULT_ASSETS_REPO, "nilay-naha-portfolio"];
+    const ownFile = /^(public\/)?uploads\/[^?#]+$/.test(path) && !path.includes("..") && !path.includes("%");
+    if (owner !== (process.env.GITHUB_USERNAME || "AmiNilay") || !ownRepos.includes(repo) || !ownFile) return;
+
     console.log(`>> Deleting file: ${path} from ${owner}/${repo}`);
 
     const getRes = await fetch(

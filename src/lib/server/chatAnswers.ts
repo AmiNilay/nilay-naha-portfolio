@@ -56,7 +56,7 @@ export function answerProject(p: any): ChatReply {
 
 export function answerPost(p: any): ChatReply {
   return {
-    reply: `**${p.title}**${p.readTime ? ` · ${p.readTime}` : ""}\n\n${summarize(p.excerpt || p.content, 380)}`,
+    reply: `**${p.title}**${p.readTime ? ` · ${parseInt(String(p.readTime), 10)} min read` : ""}\n\n${summarize(p.excerpt || p.content, 380)}`,
     links: [{ label: "Read the article", url: `/blog/${p.slug}` }],
     quickReplies: ["Show his other articles", "What projects has he built?"],
     context: `post:${p.slug}`,

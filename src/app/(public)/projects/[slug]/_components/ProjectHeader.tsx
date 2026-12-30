@@ -69,6 +69,7 @@ export default function ProjectHeader({
             <span className="flex items-center gap-1.5 font-medium">
               <Calendar size={13} />
               {new Date(project.publishDate || project.createdAt || Date.now()).toLocaleDateString("en-US", {
+                timeZone: "Asia/Kolkata",
                 month: "long",
                 day: "numeric",
                 year: "numeric",
@@ -131,6 +132,7 @@ export default function ProjectHeader({
             <span className="text-[10px] font-semibold tracking-wider uppercase text-zinc-500 dark:text-zinc-400">Timeline</span>
             <p className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               {new Date(project.publishDate || project.createdAt || Date.now()).toLocaleDateString("en-US", {
+                timeZone: "Asia/Kolkata",
                 month: "short",
                 year: "numeric"
               })}

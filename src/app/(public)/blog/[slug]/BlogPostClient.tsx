@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import HtmlContent from "@/components/ui/HtmlContent";
 import { plainText } from "@/lib/content";
 import { driveImageUrl } from "@/lib/driveMedia";
 import { useParams } from "next/navigation";
@@ -294,6 +295,7 @@ export default function BlogPostClient({ initialPost = null, initialHeroAuthor =
 
   const formattedDate = post.publishDate || post.createdAt
     ? new Date(post.publishDate || post.createdAt).toLocaleDateString("en-US", {
+        timeZone: "Asia/Kolkata",
         month: "short",
         day: "numeric",
         year: "numeric",
@@ -490,9 +492,9 @@ export default function BlogPostClient({ initialPost = null, initialHeroAuthor =
           <div className={`w-full min-w-0 transition-all duration-300 ${focusMode ? "max-w-2xl mx-auto" : "max-w-2xl lg:max-w-[680px] xl:max-w-[720px]"}`}>
             
             {/* The Markdown Content Container */}
-            <div
+            <HtmlContent
               className="blog-content rich-content prose prose-base sm:prose-lg dark:prose-invert max-w-none prose-headings:scroll-mt-28 prose-headings:tracking-tight prose-headings:font-bold prose-h2:text-2xl prose-h2:sm:text-3xl prose-h3:text-xl prose-h3:sm:text-2xl prose-p:leading-[1.8] prose-p:text-gray-800 dark:prose-p:text-gray-200 prose-a:text-primary prose-a:font-semibold prose-a:no-underline hover:prose-a:underline prose-code:font-mono prose-code:text-primary dark:prose-code:text-primary prose-code:bg-black/[0.04] dark:prose-code:bg-white/[0.08] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:before:content-none prose-code:after:content-none prose-blockquote:border-l-4 prose-blockquote:border-primary/80 prose-blockquote:bg-black/[0.02] dark:prose-blockquote:bg-white/[0.03] prose-blockquote:rounded-r-2xl prose-blockquote:py-2 prose-blockquote:px-5 prose-blockquote:italic"
-              dangerouslySetInnerHTML={{ __html: post.content }}
+              html={post.content}
             />
 
             {/* Article Tags */}
@@ -617,7 +619,7 @@ export default function BlogPostClient({ initialPost = null, initialHeroAuthor =
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.95 }}
             transition={appleSpring}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 rounded-full px-4 py-2 bg-white/85 dark:bg-[#12161f]/85 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.12] border-t-white/80 dark:border-t-white/20 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.18)] dark:shadow-[0_12px_40px_-10px_rgba(0,0,0,0.6)] flex items-center gap-3 text-xs max-w-[92vw] sm:max-w-md"
+            className="fixed bottom-6 inset-x-0 mx-auto w-fit z-40 rounded-full px-4 py-2 bg-white/85 dark:bg-[#12161f]/85 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.12] border-t-white/80 dark:border-t-white/20 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.18)] dark:shadow-[0_12px_40px_-10px_rgba(0,0,0,0.6)] flex items-center gap-3 text-xs max-w-[92vw] sm:max-w-md"
           >
             {/* Truncated Article Title */}
             <span className="font-semibold text-foreground truncate max-w-[140px] sm:max-w-[200px]">

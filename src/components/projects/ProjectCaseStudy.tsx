@@ -1,5 +1,6 @@
 "use client";
 
+import HtmlContent from "@/components/ui/HtmlContent";
 import { Target, Compass, TrendingUp, FlaskConical, Database, Ruler } from "lucide-react";
 
 export interface ProjectMetric {
@@ -93,7 +94,7 @@ export default function ProjectCaseStudy({
                     <Icon className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                   </span>
                   <h3 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100 mb-2">{title}</h3>
-                  <div className={PROSE} dangerouslySetInnerHTML={{ __html: html![key]! }} />
+                  <HtmlContent className={PROSE} html={html![key]!} />
                 </li>
               ))}
             </ol>
@@ -168,7 +169,7 @@ export default function ProjectCaseStudy({
             </div>
           )}
 
-          {html?.evaluation && <div className={PROSE} dangerouslySetInnerHTML={{ __html: html.evaluation }} />}
+          {html?.evaluation && <HtmlContent className={PROSE} html={html.evaluation} />}
         </div>
       )}
     </section>

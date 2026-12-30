@@ -91,7 +91,8 @@ export default function HomeClient({ initialHero = null }: { initialHero?: Recor
       // Modified arrows belong to the browser (Alt+Left = Back).
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const tag = (e.target as HTMLElement).tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if ((e.target as HTMLElement).closest?.('[role="dialog"]')) return;
       if (e.key === "ArrowRight") paginate(1);
       if (e.key === "ArrowLeft") paginate(-1);
     };
@@ -127,7 +128,9 @@ export default function HomeClient({ initialHero = null }: { initialHero?: Recor
   // ── Touch navigation — with ghost-swipe thresholds from AGENTS.md ───────
   const handleTouchStart = (e: React.TouchEvent) => {
     // A swipe on a sideways-scrolling row or code block scrolls it, not the slide.
-    if (startsInHorizontalScroller(e.target)) {
+    // Nor does a drag that selects text in a form field.
+    const inField = e.target instanceof Element && e.target.closest("input, textarea, select");
+    if (inField || startsInHorizontalScroller(e.target)) {
       touchStart.current = null;
       return;
     }

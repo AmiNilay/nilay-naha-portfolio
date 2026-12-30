@@ -392,6 +392,7 @@ export default function BlogClient() {
                             ? new Date(
                                 featuredPost.publishDate || featuredPost.createdAt
                               ).toLocaleDateString("en-US", {
+                                timeZone: "Asia/Kolkata",
                                 month: "short",
                                 day: "numeric",
                                 year: "numeric",
@@ -497,6 +498,7 @@ export default function BlogClient() {
                               <Calendar className="w-3.5 h-3.5 text-primary" />
                               {displayDate
                                 ? new Date(displayDate).toLocaleDateString("en-US", {
+                                    timeZone: "Asia/Kolkata",
                                     month: "short",
                                     day: "numeric",
                                     year: "numeric",

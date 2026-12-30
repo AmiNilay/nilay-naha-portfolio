@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import HtmlContent from "@/components/ui/HtmlContent";
 import { ArrowLeft, ArrowRight, Layers } from "lucide-react";
 import ProjectDemo from "@/components/projects/ProjectDemo";
 import ProjectCaseStudy, { type CaseStudyHTML } from "@/components/projects/ProjectCaseStudy";
@@ -20,7 +21,7 @@ export default function ProjectArticle({ project, processedHTML, caseStudyHTML, 
   return (
     // ARTICLE PROSE CONTENT
     <article className="w-full min-w-0">
-      <div
+      <HtmlContent
         className="project-content rich-content prose prose-zinc dark:prose-invert max-w-none w-full
                 prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-zinc-900 dark:prose-headings:text-zinc-100
                 prose-h2:text-2xl sm:prose-h2:text-3xl prose-h2:mt-12 prose-h2:mb-4 prose-h2:border-b prose-h2:border-zinc-200/80 dark:prose-h2:border-zinc-800/80 prose-h2:pb-2
@@ -32,7 +33,7 @@ export default function ProjectArticle({ project, processedHTML, caseStudyHTML, 
                 prose-table:w-full prose-table:border-collapse prose-table:text-xs sm:prose-table:text-sm
                 prose-th:p-3 prose-th:bg-zinc-100/80 dark:prose-th:bg-zinc-900/80 prose-th:text-zinc-900 dark:prose-th:text-zinc-100 prose-th:border prose-th:border-zinc-200 dark:prose-th:border-zinc-800
                 prose-td:p-3 prose-td:text-zinc-700 dark:prose-td:text-zinc-300 prose-td:border prose-td:border-zinc-200 dark:prose-td:border-zinc-800"
-        dangerouslySetInnerHTML={{ __html: processedHTML }}
+        html={processedHTML}
       />
 
       <ProjectDemo url={project.demoEmbed} title={project.title} />

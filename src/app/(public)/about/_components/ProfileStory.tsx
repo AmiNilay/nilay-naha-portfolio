@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
+import HtmlContent from "@/components/ui/HtmlContent";
 import { Check, Copy, Download, GraduationCap, Mail, MapPin, Terminal, User } from "lucide-react";
 import MediaFrame from "@/components/ui/MediaFrame";
 import type { AboutData } from "./types";
@@ -108,11 +109,9 @@ export default function ProfileStory({
               <Terminal className="w-4 h-4" /> Background & Vision
             </div>
 
-            <div
+            <HtmlContent
               className="rich-content prose prose-base sm:prose-lg dark:prose-invert max-w-none text-zinc-600 dark:text-zinc-300 leading-relaxed prose-headings:font-bold prose-headings:tracking-tight prose-a:text-cyan-600 dark:prose-a:text-cyan-400 prose-a:font-semibold hover:prose-a:underline prose-strong:text-zinc-900 dark:prose-strong:text-white"
-              dangerouslySetInnerHTML={{
-                __html: data.bioHtml || data.bio || "<p>Software developer dedicated to reliable software design.</p>",
-              }}
+              html={data.bioHtml || data.bio || "<p>Software developer dedicated to reliable software design.</p>"}
             />
           </div>
 

@@ -56,7 +56,7 @@ export default function ChatMessages({ scrollRef, messages, setMessages, waiting
                     <Download className="w-4 h-4" /> View / download resume
                   </a>
                 )}
-                {!m.animate && m.links && m.links.length > 0 && (
+                {!(m.animate && m === last) && m.links && m.links.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
                     {m.links.map((l) => (
                       <LinkChip key={l.url + l.label} link={l} onNavigate={closeIfCovering} />

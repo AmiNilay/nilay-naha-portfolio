@@ -33,7 +33,7 @@ export default function TableOfContents({
 
       setHeadings(items);
 
-      const observer = new IntersectionObserver(
+      observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
@@ -45,13 +45,14 @@ export default function TableOfContents({
       );
 
       found.forEach((el) => {
-        if (el.id) observer.observe(el);
+        if (el.id) observer?.observe(el);
       });
-
-      return () => observer.disconnect();
     }, 200);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      observer?.disconnect();
+    };
   }, [contentSelector]);
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {

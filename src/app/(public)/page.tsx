@@ -14,7 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
     const hero = await getHeroData();
 
     const title = hero?.siteTitle?.trim() || fallbackTitle;
-    const description = hero?.subtitle?.trim() || fallbackDesc;
+    // The subtitle may contain formatting; link previews need plain text.
+    const description = hero?.subtitle?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() || fallbackDesc;
 
     return {
       title,

@@ -45,6 +45,7 @@ export default function Chatbot() {
   const contextRef = useRef<string | undefined>(undefined);
   const askedRef = useRef<Set<string>>(new Set());
   const chatIdRef = useRef(0);
+  const closedRef = useRef(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -102,12 +103,14 @@ export default function Chatbot() {
   }, [input, isOpen]);
 
   const open = () => {
+    closedRef.current = false;
     setIsOpen(true);
     setTeaserDismissed(true);
     playSound("open");
   };
 
   const close = () => {
+    closedRef.current = true;
     setIsOpen(false);
     setMenuOpen(false);
     stopSpeaking();
@@ -136,7 +139,7 @@ export default function Chatbot() {
 
   const send = createSend({
     waiting, lang, speakOn, resumeUrl, rules, setRules, pathname, router, reduceMotion,
-    chatIdRef, askedRef, contextRef, setMessages, setInput, setWaiting, closeIfCovering,
+    chatIdRef, closedRef, askedRef, contextRef, setMessages, setInput, setWaiting, closeIfCovering,
   });
 
   const reset = () => {

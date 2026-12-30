@@ -66,7 +66,7 @@ export default function PageNavigation() {
       // Modified arrows belong to the browser (Alt+Left = Back).
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const target = e.target as HTMLElement;
-      if (["INPUT", "TEXTAREA"].includes(target.tagName)) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.closest?.('[role="dialog"]')) return;
       
       if (e.key === "ArrowRight" && currentIndex < pages.length - 1) {
         setShowGlobalHint(false);
@@ -82,7 +82,8 @@ export default function PageNavigation() {
     const handleTouchStart = (e: TouchEvent) => {
       // A swipe on a sideways-scrolling row or code block scrolls it, not the page.
       const inDialog = e.target instanceof Element && e.target.closest('[role="dialog"]');
-      if (inDialog || startsInHorizontalScroller(e.target)) {
+      const inField = e.target instanceof Element && e.target.closest("input, textarea, select");
+      if (inDialog || inField || startsInHorizontalScroller(e.target)) {
         touchStart.current = null;
         return;
       }

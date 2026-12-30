@@ -486,7 +486,7 @@ export default function ProjectsClient() {
                         <span className="flex items-center gap-1 font-semibold">
                           <Calendar size={11} />
                           {project.publishDate 
-                            ? new Date(project.publishDate).toLocaleDateString("en-US", { month: "short", year: "numeric" })
+                            ? new Date(project.publishDate).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
                             : "Archived"}
                         </span>
                         {project.role && (

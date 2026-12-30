@@ -24,6 +24,7 @@ interface SendDeps {
   router: AppRouterInstance;
   reduceMotion: boolean | null;
   chatIdRef: MutableRefObject<number>;
+  closedRef: MutableRefObject<boolean>;
   askedRef: MutableRefObject<Set<string>>;
   contextRef: MutableRefObject<string | undefined>;
   setMessages: Dispatch<SetStateAction<Message[]>>;
@@ -35,7 +36,7 @@ interface SendDeps {
 /** Builds the widget's send(): posts the question and shows the answer. */
 export function createSend({
   waiting, lang, speakOn, resumeUrl, rules, setRules, pathname, router, reduceMotion,
-  chatIdRef, askedRef, contextRef, setMessages, setInput, setWaiting, closeIfCovering,
+  chatIdRef, closedRef, askedRef, contextRef, setMessages, setInput, setWaiting, closeIfCovering,
 }: SendDeps) {
   const addBot = (msg: Omit<Message, "id" | "role">) =>
     setMessages((prev) => [...prev, { id: `${Date.now()}-b`, role: "bot", animate: !reduceMotion, ...msg }]);
@@ -69,7 +70,8 @@ export function createSend({
       note = NO_TRANSLATION_NOTE;
       return content;
     };
-    const say = (content: string) => speakOn && speak(content, note ? "en" : replyLang);
+    // An answer arriving after the chat was closed is kept, but not read aloud or acted on.
+    const say = (content: string) => speakOn && !closedRef.current && speak(content, note ? "en" : replyLang);
 
     if (RESUME_PATTERN.test(text) || RESUME_PATTERN.test(ask)) {
       await minDelay;
@@ -125,7 +127,7 @@ export function createSend({
       say(localized);
       if (goTo)
         setTimeout(() => {
-          if (stale()) return;
+          if (stale() || closedRef.current) return;
           router.push(goTo);
           closeIfCovering();
         }, 1200);

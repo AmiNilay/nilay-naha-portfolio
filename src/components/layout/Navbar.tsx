@@ -18,11 +18,6 @@ const appleSpring = {
 export default function Navbar() {
   const pathname = usePathname();
 
-  // If we are in the admin panel, do not show this public navbar
-  if (pathname?.startsWith("/admin")) {
-    return null;
-  }
-
   const [isOpen, setIsOpen] = useState(false);
   // resolvedTheme: the colours on screen, also while the preference is "system".
   const { resolvedTheme: theme, setTheme } = useTheme();
@@ -50,6 +45,9 @@ export default function Navbar() {
   useEffect(() => {
     setIsOpen(false);
   }, [pathname]);
+
+  // Admin pages have no public navbar. Returned after the hooks so their order never changes.
+  const isAdminPage = pathname?.startsWith("/admin");
 
   const navLinks = [
     { name: "Home", href: "/", slideIndex: 0 },

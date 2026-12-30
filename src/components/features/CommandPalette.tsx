@@ -165,7 +165,10 @@ export default function CommandPalette() {
   };
 
   const navigateTo = (path: string) => {
-    router.push(path);
+    // The home slider is already on "/", so a route push would not move it back to the first slide.
+    if (path === "/" && pathname === "/") {
+      window.dispatchEvent(new CustomEvent("portfolio-navigate-slide", { detail: { slideIndex: 0 } }));
+    } else router.push(path);
     setIsOpen(false);
     setQuery("");
   };
@@ -235,7 +238,7 @@ export default function CommandPalette() {
             role="dialog"
             aria-label="Command palette"
             onKeyDown={handleListKeys}
-            className="fixed top-[15%] left-1/2 -translate-x-1/2 z-[1000] w-full max-w-xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 overflow-hidden"
+            className="fixed top-[15%] inset-x-4 mx-auto z-[1000] max-w-xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 overflow-hidden"
           >
             {/* Search Input */}
             <div className="flex items-center px-4 py-4 border-b border-gray-200 dark:border-gray-800">

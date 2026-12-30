@@ -148,7 +148,7 @@ export default function ContactClient() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.95 }}
             transition={SPRING_SNAPPY}
-            className="fixed top-[72px] sm:top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-white/95 dark:bg-[#111827]/95 text-[#111827] dark:text-white backdrop-blur-xl border border-black/10 dark:border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5)] flex items-center gap-2"
+            className="fixed top-[72px] sm:top-20 inset-x-0 mx-auto w-fit z-50 px-4 py-2 rounded-full bg-white/95 dark:bg-[#111827]/95 text-[#111827] dark:text-white backdrop-blur-xl border border-black/10 dark:border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5)] flex items-center gap-2"
           >
             <div className="w-4 h-4 rounded-full bg-[#0F766E] dark:bg-[#F59E0B] text-white dark:text-[#0B0F14] flex items-center justify-center">
               <Check className="w-2.5 h-2.5 stroke-[3]" />

@@ -1,6 +1,7 @@
 "use client";
 
 import LoadError from "@/components/admin/LoadError";
+import { useUnsavedGuard } from "@/components/admin/useUnsavedGuard";
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Plus, Pencil, Trash2, Eye, EyeOff, X, Save } from "lucide-react";
 import Toast from "@/components/ui/Toast";
@@ -38,6 +39,11 @@ export default function TestimonialsAdminPage() {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<FormState | null>(null);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
+
+  const guard = useUnsavedGuard(JSON.stringify(form), form !== null, form?._id ?? "new");
+  const openForm = (next: FormState) => {
+    if (guard.confirmDiscard()) setForm(next);
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -91,6 +97,7 @@ export default function TestimonialsAdminPage() {
       body: JSON.stringify({ id: t._id, published: !t.published }),
     });
     // An open edit form of the same entry would otherwise save the old value back.
+    if (res.ok && form?._id === t._id) guard.patchSaved({ published: !t.published });
     if (res.ok) setForm((f) => (f && f._id === t._id ? { ...f, published: !t.published } : f));
     if (res.ok) await afterChange(t.published ? "Hidden from site." : "Published to site.");
     else setToast({ message: "Update failed.", type: "error" });
@@ -121,7 +128,7 @@ export default function TestimonialsAdminPage() {
           </p>
         </div>
         <button
-          onClick={() => setForm({ ...EMPTY_FORM, order: items.length })}
+          onClick={() => openForm({ ...EMPTY_FORM, order: items.length })}
           className="px-4 py-2 rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all"
         >
           <Plus className="w-4 h-4" /> Add recommendation
@@ -200,7 +207,7 @@ export default function TestimonialsAdminPage() {
               </div>
               <p className="text-sm text-zinc-600 dark:text-zinc-300 line-clamp-4">“{t.quote}”</p>
               <div className="flex items-center gap-2 mt-auto pt-2">
-                <button onClick={() => setForm({ ...t })} className="p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300" aria-label="Edit">
+                <button onClick={() => openForm({ ...t })} className="p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300" aria-label="Edit">
                   <Pencil className="w-4 h-4" />
                 </button>
                 <button onClick={() => togglePublished(t)} className="p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300" aria-label={t.published ? "Unpublish" : "Publish"}>

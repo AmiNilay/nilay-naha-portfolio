@@ -14,6 +14,7 @@ import {
 import { motion } from "framer-motion";
 import ChatbotGuide from "@/components/admin/ChatbotGuide";
 import LoadError from "@/components/admin/LoadError";
+import { useUnsavedGuard } from "@/components/admin/useUnsavedGuard";
 import { safeUrl } from "@/lib/utils";
 
 interface LinkItem {
@@ -41,6 +42,12 @@ export default function ManageChatbot() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+
+  const guard = useUnsavedGuard(
+    JSON.stringify([keywords, answer, quickReplies, links]),
+    !loading && !loadError,
+    editingId ?? "new"
+  );
 
   useEffect(() => {
     fetchRules();
@@ -101,6 +108,7 @@ export default function ManageChatbot() {
   };
 
   const handleEdit = (rule: Rule) => {
+    if (!guard.confirmDiscard()) return;
     setEditingId(rule._id);
     setKeywords(rule.keywords.join(", "));
     setAnswer(rule.answer);

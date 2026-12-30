@@ -9,12 +9,21 @@ const MESSAGE = "You have unsaved changes. Leave without saving?";
  * `snapshot` is a string of everything Save would send. Until the first click or key press it is
  * taken as the saved state, so loading and default values never count as changes.
  * Call the returned function after a successful save.
+ *
+ * For a form that opens, closes or switches between records: `ready` is false while it is closed,
+ * `formKey` names the record, and `confirmDiscard()` asks before another one replaces it.
+ * The browser Back button is not covered: the App Router has no way to block it.
  */
-export function useUnsavedGuard(snapshot: string, ready: boolean) {
+export function useUnsavedGuard(snapshot: string, ready: boolean, formKey?: string) {
   const saved = useRef(snapshot);
   const latest = useRef(snapshot);
   const touched = useRef(false);
+  const key = useRef(formKey);
   latest.current = snapshot;
+  if (!ready || key.current !== formKey) {
+    key.current = formKey;
+    touched.current = false;
+  }
   if (!touched.current) saved.current = snapshot;
 
   useEffect(() => {
@@ -47,5 +56,11 @@ export function useUnsavedGuard(snapshot: string, ready: boolean) {
     };
   }, [ready]);
 
-  return () => { saved.current = latest.current; };
+  return Object.assign(() => { saved.current = latest.current; }, {
+    confirmDiscard: () => latest.current === saved.current || window.confirm(MESSAGE),
+    /** For a field already stored outside Save (object snapshots only). */
+    patchSaved: (patch: object) => {
+      saved.current = JSON.stringify({ ...JSON.parse(saved.current), ...patch });
+    },
+  });
 }

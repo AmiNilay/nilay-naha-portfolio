@@ -52,6 +52,49 @@ test("bug 11: Cancel Edit drops unsaved link changes", async ({ page, admin }) =
   await expect(page.getByText("UNSAVED")).toHaveCount(0);
 });
 
+test("switching rules or leaving asks before dropping edits", async ({ page, admin }) => {
+  await admin.json("/api/chatbot", { keywords: "teamwork", answer: "Yes" });
+  await admin.signIn(page);
+  await page.goto("/admin/chatbot");
+  let asked = 0;
+  page.on("dialog", (dialog) => {
+    asked++;
+    dialog.dismiss();
+  });
+  const answer = page.getByPlaceholder("Write the clear, concise answer the bot should provide...");
+  await page.getByTitle("Edit Rule").click();
+  await page.getByTitle("Edit Rule").click();
+  expect(asked).toBe(0);
+  await answer.pressSequentially(" edited");
+  await page.getByTitle("Edit Rule").click();
+  await page.locator('a[href="/admin/testimonials"]').first().click();
+  expect(asked).toBe(2);
+  await expect(answer).toHaveValue(/edited/);
+});
+
+test("recommendation form asks only when it has unsaved edits", async ({ page, admin }) => {
+  await admin.json("/api/testimonials", { name: "Asha", quote: "Great" });
+  await admin.signIn(page);
+  await page.goto("/admin/testimonials");
+  let asked = 0;
+  page.on("dialog", (dialog) => {
+    asked++;
+    dialog.dismiss();
+  });
+  const name = page.getByPlaceholder("Name *");
+  await page.getByRole("button", { name: "Edit" }).click();
+  // Publishing from the card is already saved, so it is not an unsaved edit.
+  await page.getByRole("button", { name: "Unpublish" }).click();
+  await expect(page.getByRole("button", { name: "Publish", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Add recommendation" }).click();
+  expect(asked).toBe(0);
+  await expect(name).toHaveValue("");
+  await name.pressSequentially("Ravi");
+  await page.getByRole("button", { name: "Edit" }).click();
+  expect(asked).toBe(1);
+  await expect(name).toHaveValue("Ravi");
+});
+
 test("bug 12: declined questions don't count as answered", async ({ page, admin }) => {
   await admin.db.collection("chatlogs").insertOne({ question: "weather", normalized: "weather", offTopic: true, createdAt: new Date() });
   await admin.signIn(page);

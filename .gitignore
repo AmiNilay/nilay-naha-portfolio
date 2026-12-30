@@ -137,3 +137,8 @@ CLAUDE.local.md
 # Generated documents (kept on this computer, not published)
 # ==============================================================================
 docs/*.pdf
+
+# ==============================================================================
+# Local reference notes (kept on this computer, not published)
+# ==============================================================================
+/CODEBASE_MAP.md

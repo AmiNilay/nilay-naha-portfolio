@@ -17,6 +17,7 @@ import MediaCard from "./_components/MediaCard";
 import QuickLookPreview from "./_components/QuickLookPreview";
 import TagsCard from "./_components/TagsCard";
 import { buildProjectData, initialProjectForm } from "./_components/form";
+import { useUnsavedGuard } from "@/components/admin/useUnsavedGuard";
 
 export default function ProjectEditorPage() {
   const router = useRouter();
@@ -82,6 +83,11 @@ export default function ProjectEditorPage() {
       })
       .catch((err) => { console.error(err); setLoadError(true); setLoading(false); });
   }, [id, isNew]);
+
+  const markSaved = useUnsavedGuard(
+    JSON.stringify([formData, tags, caseStudy, newImage?.size ?? 0]),
+    !loading && !loadError
+  );
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -166,6 +172,8 @@ export default function ProjectEditorPage() {
       
       const res = await fetch("/api/projects", { method: isNew ? "POST" : "PUT", body: data });
       if (res.ok) {
+        // Save stays disabled until the redirect, so a second click cannot upload again.
+        markSaved();
         setToast({ message: isNew ? "Project created successfully!" : "Project updated successfully!", type: "success" });
         setTimeout(() => {
           router.push("/admin/projects");
@@ -174,10 +182,10 @@ export default function ProjectEditorPage() {
       } else {
         const errorData = await res.json();
         setToast({ message: `Error: ${errorData.error}`, type: "error" });
+        setSaving(false);
       }
     } catch {
       setToast({ message: "An unexpected error occurred while saving.", type: "error" });
-    } finally {
       setSaving(false);
     }
   };

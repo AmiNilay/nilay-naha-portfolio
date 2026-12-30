@@ -3,6 +3,8 @@
 import { toLocalInput } from "@/lib/content";
 import { useState, useEffect, ChangeEvent } from "react";
 import TopicChips from "@/components/admin/TopicChips";
+import { useUnsavedGuard } from "@/components/admin/useUnsavedGuard";
+import { tooLargeMessage } from "@/components/admin/uploadLimit";
 import { useRouter, useParams } from "next/navigation";
 import { 
   ArrowLeft, Save, Loader2, Upload, Calendar, Eye, Wand2, 
@@ -102,6 +104,11 @@ export default function EditBlogPostPage() {
     setReadTime(Math.ceil(words / 200) || 1);
   }, [formData.content]);
 
+  const markSaved = useUnsavedGuard(
+    JSON.stringify([formData, tags, removeCover, formData.image?.name ?? ""]),
+    !loading && !loadError
+  );
+
   const generateSlug = () => {
     const slug = formData.title.toLowerCase().trim().replace(/[^\w ]+/g, "").replace(/ +/g, "-");
     setFormData({ ...formData, slug });
@@ -123,6 +130,8 @@ export default function EditBlogPostPage() {
 
   const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
+    const tooLarge = file && tooLargeMessage(file);
+    if (tooLarge) return setToast({ message: tooLarge, type: "error" });
     setFormData({ ...formData, image: file });
     if (file) {
       const reader = new FileReader();
@@ -175,6 +184,8 @@ export default function EditBlogPostPage() {
     try {
       const res = await fetch(`/api/blog`, { method: isNew ? "POST" : "PUT", body: data });
       if (res.ok) {
+        // Save stays disabled until the redirect, so a second click cannot upload again.
+        markSaved();
         setToast({ message: "Article saved successfully!", type: "success" });
         setTimeout(() => router.push("/admin/blog"), 1200);
       } else {
@@ -183,7 +194,6 @@ export default function EditBlogPostPage() {
       }
     } catch (err: any) {
       setToast({ message: err?.message || "An error occurred while saving article.", type: "error" });
-    } finally {
       setSaving(false);
     }
   };
@@ -279,9 +289,10 @@ export default function EditBlogPostPage() {
                   </div>
                 )}
 
-                <div 
-                  className="prose prose-zinc dark:prose-invert max-w-none text-zinc-800 dark:text-zinc-200 leading-relaxed" 
-                  dangerouslySetInnerHTML={{ __html: formData.content || "<p class='text-zinc-400 italic'>No content yet...</p>" }} 
+                <RichPreview
+                  content={formData.content}
+                  empty="No content yet..."
+                  className="prose prose-zinc dark:prose-invert max-w-none text-zinc-800 dark:text-zinc-200 leading-relaxed"
                 />
               </div>
             </motion.div>
@@ -642,7 +653,13 @@ export default function EditBlogPostPage() {
                 <input 
                   value={tagInput} 
                   onChange={(e) => setTagInput(e.target.value)} 
-                  onKeyDown={handleTagKeyDown} 
+                  onKeyDown={handleTagKeyDown}
+                  onBlur={() => {
+                    // A typed tag is kept even without Enter.
+                    const tag = tagInput.trim();
+                    if (tag && !tags.includes(tag)) setTags([...tags, tag]);
+                    setTagInput("");
+                  }}
                   placeholder="Type tag & Enter..." 
                   className="flex-1 min-w-[100px] px-2 py-1 bg-transparent text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 outline-none" 
                 />

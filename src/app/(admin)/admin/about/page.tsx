@@ -21,6 +21,8 @@ import {
 import { Upload } from "lucide-react";
 import Toast from "@/components/ui/Toast";
 import LoadError from "@/components/admin/LoadError";
+import { useUnsavedGuard } from "@/components/admin/useUnsavedGuard";
+import { tooLargeMessage } from "@/components/admin/uploadLimit";
 import CompanyLogo, { resolveLogoUrl } from "@/components/ui/CompanyLogo";
 import MediaFrame from "@/components/ui/MediaFrame";
 import SkillPicker from "@/components/admin/SkillPicker";
@@ -106,6 +108,11 @@ export default function AdminAbout() {
       });
   }, []);
 
+  const markSaved = useUnsavedGuard(
+    JSON.stringify([bio, location, availability, gDriveProfilePic, selectedSkills, aiWorkflow, education, experience, certifications]),
+    !loading && !loadError
+  );
+
   const handleExtractImage = () => {
     if (!gDriveProfilePic) {
       setToast({ message: "Please paste a link first.", type: "error" });
@@ -117,6 +124,8 @@ export default function AdminAbout() {
 
   const [uploadingAboutImage, setUploadingAboutImage] = useState(false);
   const uploadAboutImage = async (file: File) => {
+    const tooLarge = tooLargeMessage(file);
+    if (tooLarge) return setToast({ message: tooLarge, type: "error" });
     setUploadingAboutImage(true);
     try {
       const body = new FormData();
@@ -170,12 +179,20 @@ export default function AdminAbout() {
       )
     );
   };
-  const removeEducation = (index: number) =>
-    setEducation(education.filter((_, i) => i !== index));
+  // Uploads are attached by list position, so the lists must not shift while one is running.
+  const uploadRunning = () => {
+    const running = uploadingAboutImage || uploadingCollege !== null || uploadingLogo !== null;
+    if (running) setToast({ message: "Please wait for the upload to finish.", type: "error" });
+    return running;
+  };
+  const removeEducation = (index: number) => {
+    if (!uploadRunning()) setEducation(education.filter((_, i) => i !== index));
+  };
   const moveEducation = (index: number, direction: "up" | "down") => {
     if (
       (direction === "up" && index === 0) ||
-      (direction === "down" && index === education.length - 1)
+      (direction === "down" && index === education.length - 1) ||
+      uploadRunning()
     )
       return;
     const newEdu = [...education];
@@ -185,6 +202,8 @@ export default function AdminAbout() {
   };
   const [uploadingCollege, setUploadingCollege] = useState<number | null>(null);
   const uploadCollegeImage = async (index: number, file: File) => {
+    const tooLarge = tooLargeMessage(file);
+    if (tooLarge) return setToast({ message: tooLarge, type: "error" });
     setUploadingCollege(index);
     try {
       const body = new FormData();
@@ -202,9 +221,11 @@ export default function AdminAbout() {
   };
   const removeCoursework = (eduIndex: number, courseIndex: number) => {
     const newEdu = [...education];
-    newEdu[eduIndex].relevantCoursework = newEdu[eduIndex].relevantCoursework.filter(
-      (_, i) => i !== courseIndex
-    );
+    // The chips skip blank entries, so the clicked position is counted the same way.
+    newEdu[eduIndex] = {
+      ...newEdu[eduIndex],
+      relevantCoursework: newEdu[eduIndex].relevantCoursework.filter((c) => c.trim()).filter((_, i) => i !== courseIndex),
+    };
     setEducation(newEdu);
   };
 
@@ -220,6 +241,8 @@ export default function AdminAbout() {
 
   const [uploadingLogo, setUploadingLogo] = useState<number | null>(null);
   const uploadCompanyLogo = async (index: number, file: File) => {
+    const tooLarge = tooLargeMessage(file);
+    if (tooLarge) return setToast({ message: tooLarge, type: "error" });
     setUploadingLogo(index);
     try {
       const body = new FormData();
@@ -235,8 +258,9 @@ export default function AdminAbout() {
       setUploadingLogo(null);
     }
   };
-  const removeExperience = (index: number) =>
-    setExperience(experience.filter((_, i) => i !== index));
+  const removeExperience = (index: number) => {
+    if (!uploadRunning()) setExperience(experience.filter((_, i) => i !== index));
+  };
 
   // Certification controls
   const addCertification = () =>
@@ -250,6 +274,7 @@ export default function AdminAbout() {
     setCertifications(certifications.filter((_, i) => i !== index));
 
   const handleSave = async () => {
+    if (uploadRunning()) return;
     setSaving(true);
     setToast(null);
     try {
@@ -268,8 +293,9 @@ export default function AdminAbout() {
           certifications,
         }),
       });
-      if (res.ok) setToast({ message: "About Page profile updated successfully!", type: "success" });
-      else throw new Error("Failed");
+      if (!res.ok) throw new Error("Failed");
+      markSaved();
+      setToast({ message: "About Page profile updated successfully!", type: "success" });
     } catch {
       setToast({ message: "Failed to update profile.", type: "error" });
     } finally {

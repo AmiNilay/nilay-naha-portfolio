@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import Toast from "@/components/ui/Toast";
 import LoadError from "@/components/admin/LoadError";
+import { useUnsavedGuard } from "@/components/admin/useUnsavedGuard";
+import { tooLargeMessage } from "@/components/admin/uploadLimit";
 import EditorHeader from "./_components/EditorHeader";
 import HeadlinesCard from "./_components/HeadlinesCard";
 import ImageCropper from "./_components/ImageCropper";
@@ -85,9 +87,17 @@ export default function AdminHome() {
       });
   }, []);
 
+  const markSaved = useUnsavedGuard(
+    JSON.stringify([formData, selectedImage?.size ?? 0, selectedResume?.name ?? ""]),
+    !loading && !loadError
+  );
+
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = ""; // so picking the same file again still fires a change
+    // Cropped photos are re-encoded much smaller; GIFs and videos upload as they are.
+    const tooLarge = file && (file.type === "image/gif" || file.type.startsWith("video/")) ? tooLargeMessage(file) : null;
+    if (tooLarge) return setToast({ message: tooLarge, type: "error" });
     // Cropping would flatten a GIF and cannot read a video: upload those as they are.
     if (file && (file.type === "image/gif" || file.type.startsWith("video/"))) {
       setSelectedImage(file);
@@ -124,7 +134,10 @@ export default function AdminHome() {
 
   const handleResumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) setSelectedResume(file);
+    if (!file) return;
+    const tooLarge = tooLargeMessage(file);
+    if (tooLarge) return setToast({ message: tooLarge, type: "error" });
+    setSelectedResume(file);
   };
 
   const extractGDriveId = (url: string) => {
@@ -169,6 +182,8 @@ export default function AdminHome() {
 
       setSelectedImage(null);
       setSelectedResume(null);
+      // Reset the baseline once the cleared file selections have rendered.
+      setTimeout(markSaved);
       setToast({ message: "Hero & Home Page updated successfully!", type: "success" });
     } catch (error) {
       setToast({ message: "Network Error or Save Failed.", type: "error" });

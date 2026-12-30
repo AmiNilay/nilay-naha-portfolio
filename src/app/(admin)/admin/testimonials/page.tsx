@@ -90,6 +90,8 @@ export default function TestimonialsAdminPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: t._id, published: !t.published }),
     });
+    // An open edit form of the same entry would otherwise save the old value back.
+    if (res.ok) setForm((f) => (f && f._id === t._id ? { ...f, published: !t.published } : f));
     if (res.ok) await afterChange(t.published ? "Hidden from site." : "Published to site.");
     else setToast({ message: "Update failed.", type: "error" });
   };

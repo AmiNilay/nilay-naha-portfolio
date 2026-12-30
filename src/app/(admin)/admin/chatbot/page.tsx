@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import ChatbotGuide from "@/components/admin/ChatbotGuide";
+import LoadError from "@/components/admin/LoadError";
 import { safeUrl } from "@/lib/utils";
 
 interface LinkItem {
@@ -31,6 +32,7 @@ interface Rule {
 export default function ManageChatbot() {
   const [rules, setRules] = useState<Rule[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   const [keywords, setKeywords] = useState("");
   const [answer, setAnswer] = useState("");
@@ -47,10 +49,12 @@ export default function ManageChatbot() {
   const fetchRules = async () => {
     try {
       const res = await fetch("/api/chatbot");
+      if (!res.ok) throw new Error(`Load failed (${res.status})`);
       const data = await res.json();
       if (data.rules) setRules(data.rules);
     } catch (error) {
       console.error(error);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -117,6 +121,7 @@ export default function ManageChatbot() {
     if (!confirm("Are you sure you want to delete this chatbot rule?")) return;
     const res = await fetch(`/api/chatbot?id=${id}`, { method: "DELETE" }).catch(() => null);
     if (!res?.ok) setError("The rule was not deleted.");
+    else if (id === editingId) cancelEdit();
     fetchRules();
   };
 
@@ -125,6 +130,8 @@ export default function ManageChatbot() {
     setLinks(links.map((l, i) => (i === index ? { ...l, [field]: value } : l)));
   };
   const removeLink = (index: number) => setLinks(links.filter((_, i) => i !== index));
+
+  if (loadError) return <LoadError what="the chatbot rules" />;
 
   if (loading) {
     return (

@@ -89,9 +89,10 @@ export default function AdminDashboard() {
             ? prev.unreadMessages + 1
             : Math.max(0, prev.unreadMessages - 1),
         }));
-      }
+      } else window.alert("The message was not updated. You may need to sign in again.");
     } catch (error) {
       console.error("Failed to update status", error);
+      window.alert("The message was not updated. Check your connection.");
     }
   };
 
@@ -102,9 +103,10 @@ export default function AdminDashboard() {
       if (res.ok) {
         setMessages((prev) => prev.filter((m) => m._id !== id));
         fetchDashboardData();
-      }
+      } else window.alert("The message was not deleted. You may need to sign in again.");
     } catch (error) {
       console.error("Failed to delete message", error);
+      window.alert("The message was not deleted. Check your connection.");
     }
   };
 

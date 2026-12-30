@@ -21,6 +21,13 @@ export default function TagsCard({ tags, setTags }: {
     }
   };
 
+  // A typed tag is kept even without Enter.
+  const commitTag = () => {
+    const tag = tagInput.trim();
+    if (tag && !tags.includes(tag)) setTags([...tags, tag]);
+    setTagInput("");
+  };
+
   const removeTag = (tagToRemove: string) => {
     setTags(tags.filter(t => t !== tagToRemove));
   };
@@ -43,6 +50,7 @@ export default function TagsCard({ tags, setTags }: {
           value={tagInput} 
           onChange={(e) => setTagInput(e.target.value)} 
           onKeyDown={handleTagKeyDown} 
+          onBlur={commitTag}
           placeholder="e.g. Next.js, PyTorch, GraphQL..." 
           className="flex-1 min-w-[140px] px-2 py-1 bg-transparent text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 outline-none" 
         />

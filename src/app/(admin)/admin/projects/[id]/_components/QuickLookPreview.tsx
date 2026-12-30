@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, X } from "lucide-react";
 import { SafeEmbed } from "@/components/ui/MediaFrame";
+import RichPreview from "@/components/admin/RichPreview";
 import type { ProjectForm } from "./form";
 
 /** Full-screen look at the project as typed, before saving. */
@@ -125,9 +126,10 @@ export default function QuickLookPreview({ open, formData, tags, image, onClose 
                 </div>
               )}
 
-              <div 
-                className="prose prose-zinc dark:prose-invert max-w-none text-zinc-800 dark:text-zinc-200 leading-relaxed" 
-                dangerouslySetInnerHTML={{ __html: formData.description || "<p class='text-zinc-400 italic'>No description provided yet...</p>" }} 
+              <RichPreview
+                content={formData.description}
+                empty="No description provided yet..."
+                className="prose prose-zinc dark:prose-invert max-w-none text-zinc-800 dark:text-zinc-200 leading-relaxed"
               />
             </div>
           </motion.div>

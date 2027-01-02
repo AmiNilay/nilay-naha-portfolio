@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import HomeClient from "./HomeClient";
 import { getHeroData } from "@/lib/server/publicData";
+import { getMergedPrsOrNull } from "@/lib/server/openSource";
 import { getProfile, SITE_URL } from "@/lib/server/profileData";
 
 export const revalidate = 60; // Revalidate every minute or on on-demand purge
@@ -63,7 +64,7 @@ async function personJsonLd() {
 }
 
 export default async function Page() {
-  const [hero, jsonLd] = await Promise.all([getHeroData(), personJsonLd()]);
+  const [hero, jsonLd, prs] = await Promise.all([getHeroData(), personJsonLd(), getMergedPrsOrNull()]);
   return (
     <>
       {jsonLd && (
@@ -73,7 +74,7 @@ export default async function Page() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       )}
-      <HomeClient initialHero={hero} />
+      <HomeClient initialHero={hero} initialPrs={prs?.items} />
     </>
   );
 }

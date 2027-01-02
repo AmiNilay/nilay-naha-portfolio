@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import AboutClient from "./AboutClient";
+import { getMergedPrsOrNull } from "@/lib/server/openSource";
+
+export const revalidate = 300; // the merged pull request list is built into the page
 
 export const metadata: Metadata = {
   title: "About",
@@ -14,6 +17,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Page() {
-  return <AboutClient />;
+export default async function Page() {
+  const prs = await getMergedPrsOrNull();
+  return <AboutClient initialPrs={prs?.items} />;
 }

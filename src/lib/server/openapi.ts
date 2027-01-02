@@ -201,7 +201,7 @@ export function buildOpenApiSpec(): Json {
         get: { tags: ["Public"], summary: "Recent GitHub activity", description: "Recent public events and recently pushed repos for the GitHub user in Hero. Cached 1 hour.", responses: { 200: ok("Activity", { type: "object", properties: { events: { type: "array", items: { type: "object" } }, repos: { type: "array", items: { type: "object" } } } }) } },
       },
       "/api/open-source": {
-        get: { tags: ["Public"], summary: "Merged open-source pull requests", description: "Merged pull requests the GitHub user in Hero sent to repositories they do not own (GitHub search API). Cached 1 hour. Rate limit: **60 / IP / hour**.", responses: { 200: ok("Contributions", { type: "object", properties: { user: { type: "string" }, items: { type: "array", items: { type: "object", properties: { project: { type: "string" }, title: { type: "string" }, number: { type: "integer" }, url: { type: "string" }, mergedAt: { type: "string", format: "date-time" } } } } } }), 429: ref("TooManyRequests") } },
+        get: { tags: ["Public"], summary: "Merged open-source pull requests", description: "Merged pull requests the GitHub user in Hero sent to repositories they do not own (GitHub search API). Cached 5 minutes. Rate limit: **60 / IP / hour**.", responses: { 200: ok("Contributions", { type: "object", properties: { user: { type: "string" }, items: { type: "array", items: { type: "object", properties: { project: { type: "string" }, title: { type: "string" }, number: { type: "integer" }, url: { type: "string" }, mergedAt: { type: "string", format: "date-time" } } } } } }), 429: ref("TooManyRequests") } },
       },
       "/api/contact": {
         post: {

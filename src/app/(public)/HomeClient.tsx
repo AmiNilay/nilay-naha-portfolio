@@ -10,6 +10,7 @@ import ProjectsPage from "./projects/ProjectsClient";
 import BlogPage from "./blog/BlogClient";
 import AboutPage from "./about/AboutClient";
 import ContactPage from "./contact/ContactClient";
+import type { MergedPr } from "@/lib/server/openSource";
 
 // Apple-spec: critically damped, no bounce
 const SLIDE_SPRING = { type: "spring", bounce: 0, duration: 0.45 } as const;
@@ -18,7 +19,13 @@ const SLIDE_SPRING = { type: "spring", bounce: 0, duration: 0.45 } as const;
 const SLIDE_HASHES = ["", "projects", "blog", "about", "contact"];
 const SCROLL_KEY = "home_slide_scroll";
 
-export default function HomeClient({ initialHero = null }: { initialHero?: Record<string, any> | null }) {
+export default function HomeClient({
+  initialHero = null,
+  initialPrs,
+}: {
+  initialHero?: Record<string, any> | null;
+  initialPrs?: MergedPr[];
+}) {
   // Runs during the first render, before any child effects, so About/Contact
   // slides reading "hero_data" hit the cache instead of the network.
   useState(() => primeCache("hero_data", initialHero));
@@ -183,7 +190,7 @@ export default function HomeClient({ initialHero = null }: { initialHero?: Recor
             {currentSlide === 0 && <Hero initialData={initialHero} />}
             {currentSlide === 1 && <ProjectsPage />}
             {currentSlide === 2 && <BlogPage />}
-            {currentSlide === 3 && <AboutPage />}
+            {currentSlide === 3 && <AboutPage initialPrs={initialPrs} />}
             {currentSlide === 4 && <ContactPage />}
           </div>
         </motion.div>

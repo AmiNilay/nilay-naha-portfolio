@@ -16,8 +16,9 @@ import CertificationsSection from "./_components/CertificationsSection";
 import EducationSection from "./_components/EducationSection";
 import ContactCta from "./_components/ContactCta";
 import type { AboutData, AboutProject, SectionLink } from "./_components/types";
+import type { MergedPr } from "@/lib/server/openSource";
 
-export default function AboutClient() {
+export default function AboutClient({ initialPrs }: { initialPrs?: MergedPr[] }) {
   const [data, setData] = useState<AboutData | null>(null);
   const [heroData, setHeroData] = useState<{
     profilePic?: string;
@@ -94,7 +95,7 @@ export default function AboutClient() {
         <div className="mt-9 min-w-0 md:mt-0">
           <Intro data={data} />
           {projects.length > 0 && <ProjectsSection projects={projects} />}
-          <OpenSourceSection />
+          <OpenSourceSection initialItems={initialPrs} />
           {experience.length > 0 && <ExperienceSection experience={experience} />}
           {skills.length > 0 && <SkillsSection skills={skills} />}
           {certifications.length > 0 && <CertificationsSection certifications={certifications} />}

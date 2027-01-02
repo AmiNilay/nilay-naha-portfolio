@@ -10,6 +10,7 @@ const PUBLIC_DATASETS: [key: string, url: string][] = [
   ["projects_catalog", "/api/projects"],
   ["blog_posts", "/api/blog"],
   ["testimonials", "/api/testimonials"],
+  ["open_source_prs", "/api/open-source"],
 ];
 
 /**

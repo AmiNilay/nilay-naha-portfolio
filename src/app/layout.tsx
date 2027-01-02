@@ -96,7 +96,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <ContentProtection /> {/* Anti-theft guard; self-disables on /admin and /resume */}
           <CursorTrail /> {/* ✅ Added Ghost Cursor Trail Background */}
           <PageFlowTracker /> {/* ✅ Phase 3: user-flow analytics */}

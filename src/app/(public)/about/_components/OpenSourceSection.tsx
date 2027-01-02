@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, type Variants } from "framer-motion";
-import { GitMerge, ExternalLink, Sparkles } from "lucide-react";
 import { fetchWithSessionCache } from "@/lib/clientCache";
+import { Section, Row, ROW_TITLE } from "./Section";
 
 interface MergedPr {
   project: string;
@@ -29,13 +28,7 @@ const FALLBACK: MergedPr[] = [
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-export default function OpenSourceSection({
-  sectionRef,
-  sectionVariant,
-}: {
-  sectionRef: React.RefObject<HTMLDivElement>;
-  sectionVariant: Variants;
-}) {
+export default function OpenSourceSection() {
   const [items, setItems] = useState<MergedPr[]>(FALLBACK);
 
   useEffect(() => {
@@ -46,63 +39,41 @@ export default function OpenSourceSection({
       .catch(() => {});
   }, []);
 
+  // One row per repository, in the order of its newest merged PR.
+  const repos = new Map<string, MergedPr[]>();
+  items.forEach((item) => {
+    const repo = item.url.split("/pull/")[0];
+    repos.set(repo, [...(repos.get(repo) || []), item]);
+  });
+
   return (
-    <section ref={sectionRef} className="mb-28 scroll-mt-32">
-      <div className="flex items-center gap-3 mb-10">
-        <div className="p-2.5 rounded-2xl bg-violet-500/10 text-violet-500">
-          <GitMerge className="w-6 h-6" />
-        </div>
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white tracking-tight">
-            Open Source Contributions
-          </h2>
-          <p className="text-xs text-zinc-400 font-medium">
-            Merged pull requests. Each one was AI-assisted.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {items.map((item) => (
-          <motion.div
-            key={item.url}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
-            variants={sectionVariant}
-            className="rounded-3xl p-6 sm:p-7 bg-white dark:bg-zinc-900/50 backdrop-blur-xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm hover:shadow-xl hover:border-zinc-300 dark:hover:border-zinc-700 transition-all duration-300 flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex items-start justify-between gap-3 mb-2">
-                <h3 className="text-base font-bold text-zinc-900 dark:text-white tracking-tight">
-                  {item.title}
-                </h3>
-                <GitMerge className="w-5 h-5 text-violet-500 shrink-0 mt-0.5" />
-              </div>
-              <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-4">
-                {item.project}
-              </p>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 mb-4">
-                <Sparkles className="w-3 h-3" /> AI-assisted
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between pt-4 border-t border-zinc-100 dark:border-zinc-800/80">
-              <span className="text-xs font-bold text-zinc-400">
-                Merged {formatDate(item.mergedAt)}
-              </span>
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:underline active:scale-95 transition-transform"
-              >
-                PR #{item.number} <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-    </section>
+    <Section id="about-open-source" title="Open source" subtitle="Pull requests merged into other people's projects.">
+      {Array.from(repos, ([repo, prs]) => (
+        <Row key={repo} label={<h3 className={ROW_TITLE}>{prs[0].project}</h3>}>
+          <ul className="-my-1.5">
+            {prs.map((pr) => (
+              <li key={pr.url}>
+                <a
+                  href={pr.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="-mx-2.5 flex items-start justify-between gap-4 rounded-[10px] px-2.5 py-1.5 transition-colors hover:bg-primary/10"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-medium leading-6 text-foreground">{pr.title}</span>
+                    <span className="block text-[13px] leading-5 text-gray-600 dark:text-gray-400">
+                      Merged {formatDate(pr.mergedAt)}. AI-assisted
+                    </span>
+                  </span>
+                  <span className="text-[15px] font-semibold leading-6 tabular-nums text-primary">
+                    <span className="sr-only">Pull request </span>#{pr.number}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Row>
+      ))}
+    </Section>
   );
 }

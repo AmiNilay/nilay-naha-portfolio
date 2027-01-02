@@ -3,13 +3,19 @@ import type { Page } from "@playwright/test";
 
 const DRIVE = "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWx/view";
 
+const PRS = [
+  { project: "toolbox", title: "Fix the hinge", number: 12, url: "https://github.com/acme/toolbox/pull/12", mergedAt: "2026-05-02T10:00:00Z" },
+  { project: "widget", title: "Add a spring", number: 7, url: "https://github.com/acme/widget/pull/7", mergedAt: "2026-05-01T10:00:00Z" },
+  { project: "toolbox", title: "Oil the lock", number: 9, url: "https://github.com/acme/toolbox/pull/9", mergedAt: "2026-04-01T10:00:00Z" },
+];
+
 /** Saves the About data (through the API, which also refreshes the public cache) and opens the page. */
 async function open(page: Page, admin: { json: (url: string, data: unknown, method: "PUT") => Promise<unknown> }, about: object) {
   await admin.json("/api/about", about, "PUT");
   // No calls to the real GitHub from the test.
-  await page.route("**/api/github", (route) => route.fulfill({ json: { activity: [], repos: [] } }));
+  await page.route("**/api/open-source", (route) => route.fulfill({ json: { items: PRS } }));
   await page.goto("/about");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Precision & Purpose.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("ship them as real releases.");
 }
 
 const section = (page: Page, heading: string) =>
@@ -17,6 +23,11 @@ const section = (page: Page, heading: string) =>
 
 test("about: every section shows the saved content", async ({ page, admin }) => {
   await admin.form("/api/hero", "PUT", { gDriveResume: DRIVE, gDriveProfilePic: "" });
+  await admin.form("/api/projects", "POST", {
+    title: "Gadget v2.0 - A Test Tool (Beta)",
+    slug: "gadget",
+    description: "**Gadget** is a Next.js app. It has a second sentence.",
+  });
   await open(page, admin, {
     bio: "A biography written for the test.",
     location: "Testville",
@@ -27,51 +38,55 @@ test("about: every section shows the saved content", async ({ page, admin }) => 
     certifications: [{ name: "Certified Tester", issuer: "Example Board", date: "May 2025", url: "https://example.com/verify" }],
   });
 
-  for (const name of ["Overview", "Experience", "Education", "Technical Arsenal", "Credentials"]) {
-    await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "On this page" });
+  for (const name of ["What I've built", "Open source", "Experience", "Skills", "Certifications", "Education"]) {
+    await expect(nav.getByRole("button", { name, exact: true })).toBeVisible();
   }
 
-  const story = page.locator("section").filter({ hasText: "Background & Vision" });
   for (const text of ["A biography written for the test.", "Testville", "Free from March"]) {
-    await expect(story.getByText(text, { exact: true })).toBeVisible();
+    await expect(page.getByText(text, { exact: true })).toBeVisible();
   }
-  await expect(story.getByRole("link", { name: "Download Resume", exact: true })).toBeVisible();
-  await expect(story.getByRole("button", { name: "Copy Email", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Resume", exact: true })).toHaveAttribute("href", DRIVE.replace("/view", "/preview"));
 
-  const glance = section(page, "Core Specialization");
-  await expect(glance.getByText("Free from March", { exact: true })).toBeVisible();
+  // The title is shortened, and only the first sentence of the description is shown.
+  const built = section(page, "What I've built");
+  await expect(built.getByRole("link", { name: "Gadget v2.0", exact: true })).toHaveAttribute("href", "/projects/gadget");
+  await expect(built.getByText("Gadget is a Next.js app.", { exact: true })).toBeVisible();
 
-  const experience = section(page, "Work Experience");
+  // Pull requests are grouped by repository, and each one is labelled.
+  const oss = section(page, "Open source");
+  await expect(oss.getByRole("heading", { level: 3 })).toHaveText(["toolbox", "widget"]);
+  await expect(oss.getByRole("link", { name: /Oil the lock/ })).toHaveAttribute("href", "https://github.com/acme/toolbox/pull/9");
+  await expect(oss.getByText("AI-assisted")).toHaveCount(3);
+
+  const experience = section(page, "Experience");
   for (const text of ["Test Engineer", "Acme Labs", "2024 - 2025", "Kept builds green."]) {
     await expect(experience.getByText(text, { exact: true })).toBeVisible();
   }
 
-  const education = section(page, "Education Journey");
-  for (const text of ["B.Tech in Testing", "Example Institute", "2026", "CGPA: 9.1", "Score: 88%", "Algorithms"]) {
+  const education = section(page, "Education");
+  for (const text of ["B.Tech in Testing", "Example Institute", "2026", "CGPA 9.1, Score 88%", "Coursework: Algorithms"]) {
     await expect(education.getByText(text, { exact: true })).toBeVisible();
   }
 
-  const skills = section(page, "Technical Arsenal");
+  const skills = section(page, "Skills");
   for (const text of ["Python", "Docker"]) await expect(skills.getByText(text, { exact: true })).toBeVisible();
 
-  const credentials = section(page, "Verified Certifications");
+  const credentials = section(page, "Certifications");
   for (const text of ["Certified Tester", "Example Board", "May 2025"]) {
     await expect(credentials.getByText(text, { exact: true })).toBeVisible();
   }
-  await expect(credentials.getByRole("link", { name: "Verify Credential", exact: true })).toHaveAttribute("href", "https://example.com/verify");
+  await expect(credentials.getByRole("link", { name: "Verify credential", exact: true })).toHaveAttribute("href", "https://example.com/verify");
 
-  await expect(page.getByRole("heading", { name: "Let's Build Something Exceptional.", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "View Resume", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Check job fit", exact: true })).toBeVisible();
 });
 
 test("about: sections without content are left out", async ({ page, admin }) => {
   await open(page, admin, { bio: "Only a biography." });
   await expect(page.getByText("Only a biography.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Technical Arsenal", exact: true })).toBeVisible();
-  for (const name of ["Experience", "Education", "Credentials"]) {
+  await expect(page.getByRole("button", { name: "Open source", exact: true })).toBeVisible();
+  for (const name of ["Experience", "Education", "Skills", "Certifications"]) {
     await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
-  }
-  for (const name of ["Work Experience", "Education Journey", "Verified Certifications"]) {
     await expect(page.getByRole("heading", { name, exact: true })).toHaveCount(0);
   }
 });

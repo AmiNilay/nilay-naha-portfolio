@@ -40,4 +40,4 @@ export interface AboutData {
   certifications?: Certification[];
 }
 
-export type SectionId = "story" | "experience" | "education" | "skills" | "certifications";
+export type SectionId = "story" | "experience" | "education" | "skills" | "certifications" | "openSource";

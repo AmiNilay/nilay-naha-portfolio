@@ -5,7 +5,7 @@ import { fetchWithSessionCache } from "@/lib/clientCache";
 import Testimonials from "@/components/sections/Testimonials";
 import GitHubActivity from "@/components/sections/GitHubActivity";
 import { useReducedMotion, type Variants } from "framer-motion";
-import { Cpu, GraduationCap, BadgeCheck, Briefcase, Sparkles } from "lucide-react";
+import { Cpu, GraduationCap, BadgeCheck, Briefcase, Sparkles, GitMerge } from "lucide-react";
 import LoadingScreen from "./_components/LoadingScreen";
 import LoadFailedScreen from "./_components/LoadFailedScreen";
 import NotConfiguredScreen from "./_components/NotConfiguredScreen";
@@ -17,6 +17,7 @@ import ExperienceSection from "./_components/ExperienceSection";
 import EducationSection from "./_components/EducationSection";
 import SkillsSection from "./_components/SkillsSection";
 import CertificationsSection from "./_components/CertificationsSection";
+import OpenSourceSection from "./_components/OpenSourceSection";
 import ContactCta from "./_components/ContactCta";
 import type { AboutData } from "./_components/types";
 
@@ -43,6 +44,7 @@ export default function AboutClient() {
     education: useRef<HTMLDivElement>(null),
     skills: useRef<HTMLDivElement>(null),
     certifications: useRef<HTMLDivElement>(null),
+    openSource: useRef<HTMLDivElement>(null),
   };
 
   useEffect(() => {
@@ -123,6 +125,7 @@ export default function AboutClient() {
     ...(data.certifications && data.certifications.length > 0
       ? [{ id: "certifications" as const, label: "Credentials", icon: BadgeCheck }]
       : []),
+    { id: "openSource" as const, label: "Open Source", icon: GitMerge },
   ];
 
   // Motion variants with strong cubic-bezier ease-out (animate skill recipe)
@@ -209,6 +212,9 @@ export default function AboutClient() {
             certifications={data.certifications}
           />
         )}
+
+        {/* Merged open-source pull requests */}
+        <OpenSourceSection sectionRef={sectionRefs.openSource} sectionVariant={sectionVariant} />
 
         {/* Recommendations (managed in /admin/testimonials) */}
         <Testimonials />

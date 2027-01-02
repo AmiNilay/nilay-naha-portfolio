@@ -40,4 +40,14 @@ export interface AboutData {
   certifications?: Certification[];
 }
 
-export type SectionId = "story" | "experience" | "education" | "skills" | "certifications" | "openSource";
+export interface AboutProject {
+  title: string;
+  slug: string;
+  description?: string;
+}
+
+/** A link in the side rail; `id` is the DOM id of its section. */
+export interface SectionLink {
+  id: string;
+  label: string;
+}

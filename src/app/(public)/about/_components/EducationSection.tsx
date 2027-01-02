@@ -1,38 +1,41 @@
-import type { Variants } from "framer-motion";
-import { BookOpen } from "lucide-react";
-import EducationCard from "./EducationCard";
+import { resolveLogoUrl } from "@/components/ui/CompanyLogo";
+import { safeUrl } from "@/lib/utils";
+import { Section, Row, ROW_META, ROW_TEXT, ROW_TITLE, TEXT_LINK } from "./Section";
 import type { EducationEntry } from "./types";
 
-export default function EducationSection({
-  sectionRef,
-  sectionVariant,
-  education,
-}: {
-  sectionRef: React.RefObject<HTMLDivElement>;
-  sectionVariant: Variants;
-  education: EducationEntry[];
-}) {
+export default function EducationSection({ education }: { education: EducationEntry[] }) {
   return (
-    <section ref={sectionRef} className="mb-28 scroll-mt-32">
-      <div className="flex items-center gap-3 mb-10">
-        <div className="p-2.5 rounded-2xl bg-purple-500/10 text-purple-500">
-          <BookOpen className="w-6 h-6" />
-        </div>
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white tracking-tight">
-            Education Journey
-          </h2>
-          <p className="text-xs text-zinc-400 font-medium">
-            Academic qualifications, coursework, and performance milestones.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {education.map((edu, idx) => (
-          <EducationCard key={idx} edu={edu} sectionVariant={sectionVariant} />
-        ))}
-      </div>
-    </section>
+    <Section id="about-education" title="Education">
+      {education.map((edu, idx) => {
+        const coursework = (edu.relevantCoursework || []).map((c) => c.trim()).filter(Boolean);
+        const scores = [edu.cgpa && `CGPA ${edu.cgpa}`, edu.percentage && `Score ${edu.percentage}`].filter(Boolean);
+        return (
+          <Row key={idx} label={<p className={ROW_META}>{edu.year}</p>}>
+            <h3 className={ROW_TITLE}>{edu.degree}</h3>
+            <p className={ROW_META}>
+              {safeUrl(edu.institutionLinkedin) ? (
+                <a href={safeUrl(edu.institutionLinkedin)} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+                  {edu.institution}
+                </a>
+              ) : (
+                edu.institution
+              )}
+              {edu.location && `, ${edu.location}`}
+            </p>
+            {scores.length > 0 && <p className={ROW_META}>{scores.join(", ")}</p>}
+            {coursework.length > 0 && <p className={`${ROW_TEXT} mt-1.5`}>Coursework: {coursework.join(", ")}</p>}
+            {edu.image && (
+              // eslint-disable-next-line @next/next/no-img-element -- admin-entered URLs can be any host
+              <img
+                src={resolveLogoUrl(edu.image)}
+                alt={`${edu.institution || "College"} campus`}
+                loading="lazy"
+                className="mt-3 aspect-video w-full max-w-sm rounded-2xl bg-muted object-cover"
+              />
+            )}
+          </Row>
+        );
+      })}
+    </Section>
   );
 }
